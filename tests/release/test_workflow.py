@@ -569,6 +569,7 @@ def test_runner_docs_say_a_public_repository_uses_only_github_hosted_runners() -
         (ROOT / "docs" / name).read_text(encoding="utf-8")
         for name in (
             "maintainers/releasing.md",
+            "design/00-brief.md",
             "design/04-testing.md",
             "design/05-review-checklists.md",
         )
