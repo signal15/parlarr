@@ -81,7 +81,7 @@ def test_unraid_icon_and_repository_point_at_the_brand_asset_and_the_published_i
     assert (template().findtext("Repository") or "").startswith("ghcr.io/signal15/parlarr:")
 
 
-def test_unraid_links_point_at_the_website_not_the_repository() -> None:
+def test_no_unraid_link_points_at_the_source_repository() -> None:
     assert template().findtext("Project") == "https://parlarr.app"
     assert (template().findtext("Support") or "").startswith("https://parlarr.app/docs/")
     for tag in ("Registry", "Support", "Project", "TemplateURL", "Icon"):
