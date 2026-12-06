@@ -43,11 +43,11 @@ job.
 
 ### Time
 
-Measured in the pull request that added these checks, on GitHub-hosted `ubuntu-latest` (Ubuntu
-26.04): the local check adds about 15 s to `build` (`apt-get install espeak-ng`, the cold-cache
-download of about 80 MB, and the transcription). `whisper-server` takes about 1 minute in total,
-mostly pulling the whisper.cpp image (about 500 MB compressed) and installing ffmpeg. Both stay
-far inside their timeouts (45 and 15 minutes), and `whisper-server` runs in parallel with `build`.
+Measured when these checks were added, on GitHub-hosted `ubuntu-latest` (Ubuntu 26.04): the local
+check adds about 15 s to `build` (`apt-get install espeak-ng`, the cold-cache download of about
+80 MB, and the transcription). `whisper-server` takes about 1 minute in total, mostly pulling the
+whisper.cpp image (about 500 MB compressed) and installing ffmpeg. Both stay far inside their
+timeouts (45 and 15 minutes), and `whisper-server` runs in parallel with `build`.
 
 ### Updating the pins
 
@@ -84,8 +84,7 @@ reaches its limit is cancelled, and the check goes red although no test failed. 
 at least about 25% above the job's recent maximum duration; when a job grows closer than that,
 raise its limit in the same change that notices it.
 
-Measured over the last 150 workflow runs (successful jobs on GitHub-hosted
-`ubuntu-latest`, November 2026):
+Measured over 150 workflow runs in November 2026 (successful jobs on GitHub-hosted `ubuntu-latest`):
 
 | Job | Median | Maximum | Limit |
 |---|---|---|---|
@@ -110,10 +109,11 @@ To measure again: `gh run list --limit 150 --json databaseId`, then
 
 The ruleset `protect-staging-and-main` requires these status checks on `staging` and `main`:
 `lint`, `test`, `test-postgres`, `media-check` (workflow `backend`), `unit`, `screenshots`
-(workflow `frontend`), and `build`, `trivy` (workflow `docker`). `docs/maintainers/releasing.md`
-covers the extra release checks on `main`. `usage-test` (workflow `usage`: the usage collector's
-type check, tests and deploy dry run, [Usage collector](usage.md)) runs on every pull request
-without a `paths` filter, so it can be added to the required checks.
+(workflow `frontend`), `e2e`, `python-e2e` (workflow `e2e`), and `build`, `trivy`,
+`whisper-server` (workflow `docker`). `docs/maintainers/releasing.md` covers the extra release
+checks on `main`. `usage-test` (workflow `usage`: the usage collector's type check, tests and
+deploy dry run, [Usage collector](usage.md)) runs on every pull request without a `paths` filter,
+so it can be added to the required checks.
 
 GitHub matches required checks by name only, so every job reports a check name that no other
 workflow uses (`tests/ci/test_check_names.py` fails otherwise). A skipped namesake would otherwise
@@ -126,12 +126,11 @@ Decision for the real transcription checks:
 
 - The local check is a step of `build`, so it is required from the start. It has to be: a
   broken local backend in the image must block the merge, and `build` already gates the image.
-- `whisper-server` (workflow `docker`) becomes required too: add it to the status checks of
-  `protect-staging-and-main` once the pull request that added these checks is on `staging`.
-  Both checks are stable. The image is pinned by digest, the models by checksum, the clip is
-  generated from fixed text, and only one robust word is asserted. In that pull request,
-  `whisper-server` passed all 6 runs. The local check passed all 4 runs with the current clip;
-  it failed once with the first clip (see above).
+- `whisper-server` (workflow `docker`) is required too: it is one of the status checks of
+  `protect-staging-and-main`. Both checks are stable. The image is pinned by digest, the models
+  by checksum, the clip is generated from fixed text, and only one robust word is asserted. When
+  the checks were added, `whisper-server` passed all 6 runs. The local check passed all 4 runs
+  with the current clip; it failed once with the first clip (see above).
   `whisper-server` runs on every pull request, and `docker.yml` has no `paths` filter, so it
   always reports. Its only outside dependencies are ghcr.io (the image pull; `build` already
   pulls its base images from registries) and, on a cache miss, Hugging Face.
