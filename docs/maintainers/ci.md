@@ -43,11 +43,11 @@ job.
 
 ### Time
 
-Measured on GitHub-hosted `ubuntu-latest` (Ubuntu 26.04): the local check adds
-about 15 s to `build` (`apt-get install espeak-ng`, the cold-cache download of about 80 MB, and
-the transcription). `whisper-server` takes about 1 minute in total, mostly pulling the
-whisper.cpp image (about 500 MB compressed) and installing ffmpeg. Both stay far inside their
-timeouts (45 and 15 minutes), and `whisper-server` runs in parallel with `build`.
+Measured in the pull request that added these checks, on GitHub-hosted `ubuntu-latest` (Ubuntu
+26.04): the local check adds about 15 s to `build` (`apt-get install espeak-ng`, the cold-cache
+download of about 80 MB, and the transcription). `whisper-server` takes about 1 minute in total,
+mostly pulling the whisper.cpp image (about 500 MB compressed) and installing ffmpeg. Both stay
+far inside their timeouts (45 and 15 minutes), and `whisper-server` runs in parallel with `build`.
 
 ### Updating the pins
 
@@ -127,11 +127,11 @@ Decision for the real transcription checks:
 - The local check is a step of `build`, so it is required from the start. It has to be: a
   broken local backend in the image must block the merge, and `build` already gates the image.
 - `whisper-server` (workflow `docker`) becomes required too: add it to the status checks of
-  `protect-staging-and-main` once this change is on `staging`. Both checks are stable. The image
-  is pinned by digest, the models by checksum, the clip is generated from fixed text, and only
-  one robust word is asserted. In the pull request that added these checks, `whisper-server`
-  passed all 6 runs. The local check passed all 4 runs with the current clip; it failed once
-  with the first clip (see above).
+  `protect-staging-and-main` once the pull request that added these checks is on `staging`.
+  Both checks are stable. The image is pinned by digest, the models by checksum, the clip is
+  generated from fixed text, and only one robust word is asserted. In that pull request,
+  `whisper-server` passed all 6 runs. The local check passed all 4 runs with the current clip;
+  it failed once with the first clip (see above).
   `whisper-server` runs on every pull request, and `docker.yml` has no `paths` filter, so it
   always reports. Its only outside dependencies are ghcr.io (the image pull; `build` already
   pulls its base images from registries) and, on a cache miss, Hugging Face.
