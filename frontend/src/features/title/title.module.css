@@ -1,0 +1,120 @@
+/* Title detail (03-ui.md §5.4, §12). */
+.band {
+  position: relative;
+  margin-bottom: var(--mantine-spacing-md);
+  min-height: 240px;
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--parlarr-bg-raised);
+  background-size: cover;
+  background-position: center 25%;
+  overflow: hidden;
+}
+/* Fanart darkened by a 70 % surface overlay, so text keeps its contrast in both themes. */
+.band[data-fanart]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--parlarr-bg-surface) 70%, transparent);
+}
+.bandInner {
+  position: relative;
+  display: flex;
+  gap: var(--mantine-spacing-lg);
+  padding: var(--mantine-spacing-lg);
+}
+.bandText {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 48em) {
+  /* The stacked band is tall and narrow: fanart would be cropped to noise behind the text. */
+  .band[data-fanart] {
+    background-image: none !important;
+  }
+  .band[data-fanart]::before {
+    display: none;
+  }
+  .bandInner {
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
+    padding: var(--mantine-spacing-md);
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px var(--mantine-spacing-md);
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.facts > div {
+  display: contents;
+}
+.facts dt {
+  color: var(--parlarr-text-secondary);
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+@media (max-width: 36em) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .facts dd {
+    margin-bottom: 6px;
+  }
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.inlineIcon {
+  display: inline-flex;
+  color: var(--parlarr-text-secondary);
+}
+
+.section {
+  background: var(--parlarr-bg-surface);
+  border-color: var(--parlarr-border);
+  min-width: 0;
+}
+
+.reasons {
+  margin: 0;
+  padding-inline-start: 14px;
+  max-width: 36ch;
+}
+
+.cueSet {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--parlarr-border);
+}
+.cueSet:last-child {
+  border-bottom: 0;
+}
+
+.activeJob {
+  background: var(--parlarr-bg-selected);
+  border-color: color-mix(in srgb, var(--parlarr-accent) 40%, transparent);
+}
+
+.iconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--parlarr-text-secondary);
+}
+.iconLink:hover {
+  background: var(--parlarr-bg-hover);
+  color: var(--parlarr-text);
+}

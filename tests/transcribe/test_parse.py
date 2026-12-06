@@ -1,0 +1,194 @@
+import json
+from typing import Any
+
+import pytest
+
+from parlarr.transcribe import TranscriptionError, parse_verbose_json
+from tests.helpers import TESTS_DIR
+
+TRANSCRIPTS = TESTS_DIR / "fixtures" / "transcripts"
+
+
+def load(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((TRANSCRIPTS / name).read_text(encoding="utf-8"))
+    return data
+
+
+def words_of(data: dict[str, Any], offset_ms: int = 0) -> list[tuple[int, int, str]]:
+    transcript = parse_verbose_json(data, offset_ms=offset_ms)
+    return [(w.start_ms, w.end_ms, w.text) for s in transcript.segments for w in s.words]
+
+
+def test_nested_whispercpp_tokens_merge_into_words() -> None:
+    transcript = parse_verbose_json(load("nested_words.json"))
+    assert transcript.language == "fr"
+    assert transcript.duration_ms == 6200
+    first, second = transcript.segments
+    assert first.text == "Salut Inès, tu viens ce soir ?"
+    assert [w.text for w in first.words] == [
+        " Salut",
+        " Inès,",
+        " tu",
+        " viens",
+        " ce",
+        " soir",
+        " ?",
+    ]
+    ines = first.words[1]
+    assert (ines.start_ms, ines.end_ms, ines.probability) == (900, 1320, 0.64)
+    assert [w.text for w in second.words] == [" Oui,", " j'arrive", " vers", " huit", " heures."]
+    assert "".join(w.text for w in second.words).strip() == second.text
+    assert (first.avg_logprob, first.no_speech_prob, first.compression_ratio) == (-0.31, 0.01, None)
+
+
+def test_openai_top_level_words_are_assigned_to_segments_by_time() -> None:
+    transcript = parse_verbose_json(load("openai_top_level_words.json"))
+    first, second = transcript.segments
+    assert [w.text for w in first.words] == [" Salut", " Inès,", " tu", " viens", " ce", " soir ?"]
+    assert [w.text for w in second.words] == [" Oui,", " j'arrive", " vers", " huit", " heures."]
+    for seg in transcript.segments:
+        assert "".join(w.text for w in seg.words).strip() == seg.text
+        assert all(w.probability is None for w in seg.words)
+    assert first.compression_ratio == 1.12
+
+
+def test_nested_and_top_level_forms_give_the_same_word_starts() -> None:
+    nested = [s for s, _, _ in words_of(load("nested_words.json"))]
+    top = [s for s, _, _ in words_of(load("openai_top_level_words.json"))]
+    assert nested == [*top[:6], 2600, *top[6:]]  # OpenAI has no separate " ?" token
+
+
+def test_without_words() -> None:
+    data = load("openai_top_level_words.json")
+    del data["words"]
+    transcript = parse_verbose_json(data)
+    assert [s.text for s in transcript.segments] == [
+        "Salut Inès, tu viens ce soir ?",
+        "Oui, j'arrive vers huit heures.",
+    ]
+    assert all(not s.words for s in transcript.segments)
+    assert (transcript.segments[1].start_ms, transcript.segments[1].end_ms) == (3400, 6000)
+
+
+def test_offset_is_added_to_every_time_but_not_to_the_duration() -> None:
+    transcript = parse_verbose_json(load("nested_words.json"), offset_ms=60_000)
+    assert transcript.segments[0].start_ms == 60_500
+    assert transcript.segments[0].words[0].start_ms == 60_520
+    assert transcript.duration_ms == 6200
+
+
+def test_top_level_words_without_segments_form_one_segment() -> None:
+    data = {
+        "language": "fr",
+        "text": "Bonjour Yanis.",
+        "segments": [],
+        "words": [
+            {"word": "Bonjour", "start": 0.1, "end": 0.5},
+            {"word": "Yanis", "start": 0.6, "end": 1.0},
+        ],
+    }
+    (segment,) = parse_verbose_json(data).segments
+    assert (segment.start_ms, segment.end_ms, segment.text) == (100, 1000, "Bonjour Yanis.")
+    assert [w.text for w in segment.words] == [" Bonjour", " Yanis."]
+
+
+def test_unspaced_script_tokens_stay_separate() -> None:
+    data = {
+        "language": "japanese",
+        "segments": [
+            {
+                "start": 0.0,
+                "end": 1.0,
+                "text": " 明日、行きます。",
+                "words": [
+                    {"word": " 明日", "start": 0.0, "end": 0.3},
+                    {"word": "、", "start": 0.3, "end": 0.35},
+                    {"word": "行きます", "start": 0.35, "end": 0.8},
+                    {"word": "。", "start": 0.8, "end": 0.8},
+                ],
+            }
+        ],
+    }
+    transcript = parse_verbose_json(data)
+    assert transcript.language == "ja"
+    words = [w.text for w in transcript.segments[0].words]
+    assert words == [" 明日、", "行きます。"]
+
+
+def test_values_are_normalised() -> None:
+    data = {
+        "language": "fr",
+        "segments": [
+            {
+                "start": 2.0,
+                "end": 1.5,  # end before start: clamped
+                "text": " Allez.",
+                "no_speech_prob": 1.2,
+                "words": [
+                    {"word": " Allez.", "start": 2.0, "end": 1.9, "probability": 1.0000001},
+                    {"word": "  ", "start": 2.0, "end": 2.1, "probability": 0.5},
+                ],
+            },
+            {"start": 0.0, "end": 1.0, "text": "Avant."},
+        ],
+    }
+    transcript = parse_verbose_json(data)
+    assert [s.text for s in transcript.segments] == ["Avant.", "Allez."]
+    seg = transcript.segments[1]
+    assert (seg.start_ms, seg.end_ms, seg.no_speech_prob) == (2000, 2000, 1.0)
+    assert [(w.start_ms, w.end_ms, w.probability) for w in seg.words] == [(2000, 2000, 1.0)]
+
+
+@pytest.mark.parametrize(
+    ("language", "code"),
+    [("french", "fr"), ("fr", "fr"), ("Portuguese", "pt"), ("klingon", None), (None, None)],
+)
+def test_language_name_or_code(language: str | None, code: str | None) -> None:
+    assert parse_verbose_json({"language": language, "segments": []}).language == code
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"text": "Bonjour."},  # plain json format: the server ignored verbose_json
+        {"segments": "nope"},
+        {"segments": [{"text": "no times"}]},
+        {"segments": [{"start": "soon", "end": 1}]},
+        {"segments": [], "words": [{"word": "x"}]},
+        {"segments": [{"start": 1e400, "end": 1}]},  # response.json() gives inf
+        {"segments": [{"start": 10**400, "end": 1}]},  # an int float() cannot hold
+        {"segments": [{"start": 0, "end": 1}], "words": [{"word": "a", "start": 10**400}]},
+        {"segments": [], "duration": 10**400},
+        {"segments": [{"start": 0, "end": float("inf")}]},
+        {"segments": [{"start": 0, "end": 1, "avg_logprob": float("nan")}]},
+        {"segments": [{"start": 0, "end": 1, "words": [{"word": " a", "start": "inf", "end": 1}]}]},
+        {"segments": [{"start": 0, "end": 1, "words": ["hi"]}]},
+        {"segments": ["hi"]},
+        {"segments": [{"start": 0, "end": 1}], "words": "abc"},
+        {"segments": [{"start": 0, "end": 1}], "words": ["hi"]},
+        {"segments": [], "duration": "x"},
+    ],
+)
+def test_unsupported_responses(data: dict[str, Any]) -> None:
+    with pytest.raises(TranscriptionError) as info:
+        parse_verbose_json(data)
+    assert info.value.code == "unsupported_response"
+    assert not info.value.retryable
+
+
+def test_top_level_word_missing_from_the_text_gets_a_space() -> None:
+    data = {
+        "segments": [{"start": 0, "end": 1, "text": "Bonjour."}],
+        "words": [
+            {"word": "Salut", "start": 0.0, "end": 0.4},
+            {"word": "Bonjour", "start": 0.5, "end": 0.9},
+        ],
+    }
+    words = parse_verbose_json(data).segments[0].words
+    assert [w.text for w in words] == [" Salut", " Bonjour."]
+
+
+def test_words_both_nested_and_top_level_are_not_doubled() -> None:
+    data = load("nested_words.json")
+    data["words"] = [w for s in data["segments"] for w in s["words"]]
+    assert words_of(data) == words_of(load("nested_words.json"))

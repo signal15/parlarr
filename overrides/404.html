@@ -1,0 +1,14 @@
+{#-
+  The not-found page. scripts/build_site.py also serves it at /404.html for every missing path
+  outside /docs/, so its links are absolute and scripts/check_site.py checks that they resolve.
+-#}
+{% extends "main.html" %}
+{% block content %}
+  <h1>404 - Not found</h1>
+  <p>There is no page at this address. It may have moved, or the link may be mistyped.</p>
+  <p>
+    Go to the <a href="/">Parlarr home page</a> or the
+    <a href="/docs/">documentation</a>, or use the search at the top of the
+    page to find what you were looking for.
+  </p>
+{% endblock %}

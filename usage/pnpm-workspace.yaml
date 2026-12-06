@@ -1,0 +1,10 @@
+# esbuild and workerd ship their binaries as platform packages, so wrangler runs without their
+# install scripts; pnpm runs no dependency scripts here.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# miniflare (wrangler's local runtime) pins ws 8.21.0, which has GHSA-37g9-w4hg-h9qr (fixed in
+# 8.23.0). Remove this once wrangler depends on a fixed ws.
+overrides:
+  ws: 8.23.1

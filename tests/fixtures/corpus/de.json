@@ -1,0 +1,6 @@
+{"language": "de", "native": "en", "translit_scheme": null, "lines": [
+{"id": "de-001", "text": "Hast du heute Abend Zeit?", "tokens": ["Hast", "du", "heute", "Abend", "Zeit?"], "translit": null, "vocalized": null, "lit": [["have", 0], ["you", 1], ["today", 2], ["evening", 3], ["time", 4]], "natural": "Are you free tonight?", "notes": [], "tags": ["question"]},
+{"id": "de-002", "text": "Ich habe den Zug verpasst.", "tokens": ["Ich", "habe", "den", "Zug", "verpasst."], "translit": null, "vocalized": null, "lit": [["I", 0], ["have", 1], ["the", 2], ["train", 3], ["missed", 4]], "natural": "I missed the train.", "notes": [], "tags": []},
+{"id": "de-003", "text": "Ruf mich an, wenn du angekommen bist.", "tokens": ["Ruf", "mich", "an,", "wenn", "du", "angekommen", "bist."], "translit": null, "vocalized": null, "lit": [["call", 0], ["me", 1], ["when", 3], ["you", 4], ["arrived", 5], ["are", 6]], "natural": "Call me when you've arrived.", "notes": [], "tags": ["many_to_one", "no_gloss"]},
+{"id": "de-004", "text": "Das Wetter ist heute wunderschön.", "tokens": ["Das", "Wetter", "ist", "heute", "wunderschön."], "translit": null, "vocalized": null, "lit": [["the", 0], ["weather", 1], ["is", 2], ["today", 3], ["beautiful", 4]], "natural": "The weather is beautiful today.", "notes": [], "tags": []}
+]}

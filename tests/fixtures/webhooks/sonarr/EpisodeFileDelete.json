@@ -1,0 +1,26 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "EpisodeFileDelete",
+  "series": {
+    "id": 1,
+    "title": "Les Escargots de Minuit",
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)",
+    "tvdbId": 8001,
+    "imdbId": "tt9000001"
+  },
+  "episodes": [
+    {
+      "id": 112,
+      "seasonNumber": 1,
+      "episodeNumber": 2,
+      "title": "Le Phare"
+    }
+  ],
+  "episodeFile": {
+    "id": 1102,
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)/Season 01/Les Escargots de Minuit - S01E02 - Le Phare.mkv",
+    "relativePath": "Season 01/Les Escargots de Minuit - S01E02 - Le Phare.mkv"
+  },
+  "deleteReason": "manual"
+}

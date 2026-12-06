@@ -1,0 +1,194 @@
+/* Cue review editor (03-ui.md §5.6, §12). */
+.summary {
+  min-width: 0;
+}
+.fileLine {
+  overflow-wrap: anywhere;
+}
+
+.card {
+  padding: var(--mantine-spacing-md);
+  background: var(--parlarr-bg-surface);
+  /* j / k focus a card: keep its header clear of the sticky toolbar. */
+  scroll-margin-top: 72px;
+}
+.card:focus-visible,
+.card:focus {
+  outline: 2px solid var(--parlarr-accent);
+  outline-offset: 2px;
+}
+.card[data-dirty] {
+  border-color: color-mix(in srgb, var(--parlarr-warning) 60%, var(--parlarr-border));
+}
+.cardHeader {
+  padding-bottom: var(--mantine-spacing-xs);
+  margin-bottom: var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--parlarr-border);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--mantine-spacing-md);
+}
+.column {
+  min-width: 0;
+}
+.columnLabel {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--parlarr-text-secondary);
+  margin-bottom: 4px;
+}
+
+.diff {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.added,
+.removed {
+  border-radius: 3px;
+  padding: 0 3px;
+  text-decoration-thickness: 1px;
+}
+.added {
+  text-decoration: none;
+  background: color-mix(in srgb, var(--parlarr-success) 18%, var(--parlarr-bg-surface));
+  color: var(--parlarr-text);
+}
+.removed {
+  text-decoration: line-through;
+  background: color-mix(in srgb, var(--parlarr-danger) 18%, var(--parlarr-bg-surface));
+  color: var(--parlarr-text);
+}
+.diffSummary {
+  display: block;
+  margin-top: 2px;
+}
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--mantine-spacing-xs);
+}
+.token {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--parlarr-border);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  background: var(--parlarr-bg-raised);
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+.chipIndex {
+  font-size: 10px;
+  font-family: var(--mantine-font-family-monospace);
+  color: var(--parlarr-text-secondary);
+}
+.translit {
+  width: 96px;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--mantine-spacing-md);
+  margin-top: var(--mantine-spacing-md);
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px dashed var(--parlarr-border);
+}
+.glosses {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.glossRow {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--parlarr-border-input);
+}
+.naturalBlock {
+  min-width: 0;
+}
+.timeField {
+  flex: 1;
+  max-width: 150px;
+}
+.time {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+/* The preview stands for a video frame: dark in both themes, outlined text like the .ass output. */
+.preview {
+  margin: 0;
+  align-self: start;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  background: #0e1116;
+  text-align: center;
+  text-shadow:
+    0 0 2px #000,
+    1px 1px 2px #000;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lineA {
+  font-size: 22px;
+}
+.lineB {
+  font-size: 15px;
+}
+.lineC {
+  font-size: 16px;
+}
+.lineD {
+  font-size: 17px;
+  margin-top: 2px;
+}
+
+.meter {
+  display: inline-flex;
+  gap: 2px;
+}
+.meter span {
+  width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--parlarr-border-input);
+}
+
+@media (max-width: 62em) {
+  .columns,
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 48em) {
+  .card {
+    padding: var(--mantine-spacing-sm);
+  }
+}
+
+.refetchError {
+  margin-bottom: var(--mantine-spacing-md);
+}

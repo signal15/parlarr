@@ -1,0 +1,21 @@
+{
+  "instanceName": "Radarr",
+  "applicationUrl": "",
+  "eventType": "Rename",
+  "movie": {
+    "id": 1,
+    "title": "Le Dernier Croissant",
+    "year": 2022,
+    "folderPath": "$media_root/movies/Le Dernier Croissant (2022)",
+    "tmdbId": 7001,
+    "imdbId": "tt7000001"
+  },
+  "renamedMovieFiles": [
+    {
+      "id": 101,
+      "path": "$media_root/movies/Le Dernier Croissant (2022)/Le Dernier Croissant (2022) Bluray-1080p.mkv",
+      "previousPath": "$media_root/movies/Le Dernier Croissant (2022)/Le Dernier Croissant (2022).mkv",
+      "relativePath": "Le Dernier Croissant (2022) Bluray-1080p.mkv"
+    }
+  ]
+}

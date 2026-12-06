@@ -1,0 +1,62 @@
+{
+  "palette": {
+    "presets": "Presets",
+    "presetActive": "Preset: {{name}}",
+    "presetsFailed": "Presets could not be loaded",
+    "colorblindSafe": "Colour-blind safe",
+    "colour": "Colour {{number}}",
+    "moveUp": "Move colour {{number}} up",
+    "moveDown": "Move colour {{number}} down",
+    "remove": "Remove colour {{number}}",
+    "add": "Add colour",
+    "allDistinct": "Neighbouring colours stay distinct in normal vision and with protanopia, deuteranopia and tritanopia, and contrast well with the outline.",
+    "close": {
+      "normal": "Colours {{first}} and {{second}} are hard to tell apart (difference {{distance}}; aim for 25 or more).",
+      "protan": "Colours {{first}} and {{second}} look alike with protanopia (red-blind; difference {{distance}}, aim for 25 or more).",
+      "deutan": "Colours {{first}} and {{second}} look alike with deuteranopia (green-blind; difference {{distance}}, aim for 25 or more).",
+      "tritan": "Colours {{first}} and {{second}} look alike with tritanopia (blue-blind; difference {{distance}}, aim for 25 or more)."
+    },
+    "contrast": "Colour {{number}} has low contrast against the outline ({{ratio}}:1; aim for {{minimum}}:1 or more)."
+  },
+  "fonts": {
+    "key": "Language or script, row {{number}}",
+    "keyPlaceholder": "he or Arabic",
+    "family": "Font family, row {{number}}",
+    "familyPlaceholder": "Choose a font",
+    "nothingFound": "No installed font matches",
+    "notInstalledOption": "{{family}} (not installed)",
+    "missing": "{{family}} is not installed: the default Noto font is used instead.",
+    "empty": "No overrides: each script uses its bundled Noto font.",
+    "loadFailed": "The installed fonts could not be listed."
+  },
+  "preview": {
+    "title": "Live preview",
+    "fullSize": "Open full size",
+    "collapse": "Hide preview",
+    "expand": "Show preview",
+    "unavailableTitle": "Preview unavailable",
+    "noLibass": "Rendering the preview needs ffmpeg built with libass. The Parlarr Docker image includes it; Homebrew's ffmpeg does not.",
+    "noFonts": "No font is installed for the column layout. Add fonts to the fonts folder in the config directory.",
+    "systemStatus": "Check System → Status",
+    "pickVideo": "Choose a video from the library",
+    "alt": "Subtitle preview with the current style",
+    "updating": "Updating preview",
+    "invalid": "Some values are invalid: the preview shows the last valid style.",
+    "layout": "Layout",
+    "language": "Language",
+    "source": "Background",
+    "neutral": "Neutral",
+    "video": "Video frame",
+    "file": "File",
+    "noVideo": "No video chosen",
+    "browse": "Browse",
+    "clearVideo": "Use the neutral background",
+    "position": "Position",
+    "note": "Rendered on the server with ffmpeg and libass, as libass-based players draw it. The sample dialogue is invented; unsaved changes are previewed too.",
+    "outOfDateNote": "Saving a style change marks existing subtitle files out of date. Generate re-renders them for free, without transcription or translation.",
+    "layoutName": "Preview layout",
+    "languageName": "Preview language",
+    "sourceName": "Preview background",
+    "positionName": "Preview position"
+  }
+}

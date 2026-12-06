@@ -1,0 +1,14 @@
+{
+ "ar.ala_lc": {
+  "ar-001": ["ṣabāḥ", "al-khayr", "yā", "sārah."],
+  "ar-002": ["ayna", "al-maḥaṭṭah?"],
+  "ar-003": ["anā", "jāʼiʻ", "jiddan."],
+  "ar-004": ["sanadhhab", "ilá", "al-baḥr", "ghadan."]
+ },
+ "ar.practical": {
+  "ar-001": ["sabah", "al-khayr", "ya", "sara."],
+  "ar-002": ["ayna", "al-mahatta?"],
+  "ar-003": ["ana", "ja'i'", "jiddan."],
+  "ar-004": ["sanadhhab", "ila", "al-bahr", "ghadan."]
+ }
+}

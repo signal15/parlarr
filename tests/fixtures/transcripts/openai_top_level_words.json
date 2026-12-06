@@ -1,0 +1,45 @@
+{
+  "task": "transcribe",
+  "language": "french",
+  "duration": 6.2,
+  "text": "Salut Inès, tu viens ce soir ? Oui, j'arrive vers huit heures.",
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0.5,
+      "end": 2.9,
+      "text": " Salut Inès, tu viens ce soir ?",
+      "tokens": [50364, 50365],
+      "temperature": 0.0,
+      "avg_logprob": -0.31,
+      "compression_ratio": 1.12,
+      "no_speech_prob": 0.01
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 3.4,
+      "end": 6.0,
+      "text": " Oui, j'arrive vers huit heures.",
+      "tokens": [50366],
+      "temperature": 0.0,
+      "avg_logprob": -0.22,
+      "compression_ratio": 1.12,
+      "no_speech_prob": 0.0
+    }
+  ],
+  "words": [
+    {"word": "Salut", "start": 0.52, "end": 0.9},
+    {"word": "Inès", "start": 0.9, "end": 1.3},
+    {"word": "tu", "start": 1.5, "end": 1.62},
+    {"word": "viens", "start": 1.62, "end": 1.95},
+    {"word": "ce", "start": 1.95, "end": 2.05},
+    {"word": "soir", "start": 2.05, "end": 2.5},
+    {"word": "Oui", "start": 3.42, "end": 3.7},
+    {"word": "j'arrive", "start": 3.9, "end": 4.4},
+    {"word": "vers", "start": 4.5, "end": 4.75},
+    {"word": "huit", "start": 4.8, "end": 5.1},
+    {"word": "heures", "start": 5.1, "end": 5.6}
+  ]
+}

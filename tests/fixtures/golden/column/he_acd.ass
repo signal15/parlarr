@@ -1,0 +1,39 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,80,80,50,-1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1062,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HE4917D&}‏בוקר
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1062,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎morning
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(935,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&H0582D7&}‏טוב{\fnNoto Sans},
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(935,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎good
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(833,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HF9B100&}‏דני{\fnNoto Sans}.
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(833,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}‎Dani
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎Good morning, Dani.
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1051,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HE4917D&}‏איפה
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1051,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎where
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(897,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&H0582D7&}‏התחנה{\fnNoto Sans}?
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(897,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎the station
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎Where is the station?
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1092,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HE4917D&}‏אני
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1092,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎I
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(985,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&H0582D7&}‏רעב
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(985,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎hungry
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(853,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HF9B100&}‏מאוד{\fnNoto Sans}.
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(853,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}‎very
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎I'm very hungry.
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1123,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HE4917D&}‏נלך
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1123,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎we will go
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(961,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&H0582D7&}‏לים
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(961,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎to the sea
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(798,942)\q2\fnNoto Sans Hebrew\fs58\b1\i0\c&HF9B100&}‏מחר{\fnNoto Sans}.
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(798,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}‎tomorrow
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎We'll go to the sea tomorrow.

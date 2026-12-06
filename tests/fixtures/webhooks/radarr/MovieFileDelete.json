@@ -1,0 +1,19 @@
+{
+  "instanceName": "Radarr",
+  "applicationUrl": "",
+  "eventType": "MovieFileDelete",
+  "movie": {
+    "id": 1,
+    "title": "Le Dernier Croissant",
+    "year": 2022,
+    "folderPath": "$media_root/movies/Le Dernier Croissant (2022)",
+    "tmdbId": 7001,
+    "imdbId": "tt7000001"
+  },
+  "movieFile": {
+    "id": 101,
+    "path": "$media_root/movies/Le Dernier Croissant (2022)/Le Dernier Croissant (2022).mkv",
+    "relativePath": "Le Dernier Croissant (2022).mkv"
+  },
+  "deleteReason": "manual"
+}

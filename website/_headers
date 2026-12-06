@@ -1,0 +1,55 @@
+# Response headers of https://parlarr.app (Cloudflare Workers static assets, `_headers` syntax).
+# scripts/build_site.py copies this file to site/_headers.
+#
+# Every rule whose pattern matches a request adds its headers, in file order, and a header that two
+# rules set is joined with a comma. So a narrower rule comes after the broad one and detaches the
+# header ("! Name") before it sets its own value. scripts/check_site.py checks that every kind of
+# response gets exactly one Content-Security-Policy and at most one Cache-Control.
+#
+# The documentation's policy is the default; the landing page (/) gets its stricter one. No page
+# runs inline scripts (the build moves the docs theme's into files). The docs allow inline styles,
+# because the theme's search adds a <style> element while it runs, and data: images for its icons.
+# Both policies allow Cloudflare Web Analytics (the beacon script and the endpoint it reports to)
+# and no other origin.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: no-cache
+
+/index.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: no-cache
+
+# The landing page's assets carry a content hash in their names (name.<hash>.ext), so they never
+# change under the same URL; og.png, the font licence and the favicon keep fixed names.
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/og.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/fonts/OFL.txt
+  Cache-Control: public, max-age=86400
+
+/favicon.ico
+  Cache-Control: public, max-age=86400

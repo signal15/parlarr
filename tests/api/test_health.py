@@ -1,0 +1,269 @@
+"""``GET /api/v1/system/health`` and the health refresher (02-contracts.md section 13.2, D-A23,
+PR-15 acceptance 8)."""
+
+import asyncio
+import time
+from collections.abc import AsyncIterator
+from types import SimpleNamespace
+from typing import Any
+
+import httpx2
+import pytest
+from fastapi import FastAPI
+
+from parlarr.api import testers
+from parlarr.api.models import HealthCheck
+from parlarr.api.routes import health
+from parlarr.core import events, ffmpeg
+from parlarr.core.config import load_bootstrap
+from parlarr.core.health import CheckResult
+from parlarr.core.models import CamelModel
+from tests.plugins.app import SetupDone, make_client, running_app
+from tests.plugins.jobs import put_settings, wait_until
+
+pytestmark = pytest.mark.anyio
+
+
+@pytest.fixture
+async def client(app: FastAPI, setup_done: SetupDone) -> AsyncIterator[httpx2.AsyncClient]:
+    async with make_client(app, api_key=setup_done.api_key) as http:
+        yield http
+
+
+class Counter:
+    """A HEALTH_SOURCES entry that counts its runs."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def __call__(self) -> list[HealthCheck]:
+        self.calls += 1
+        return [HealthCheck(source="probe", type="ok", message=f"run {self.calls}")]
+
+
+@pytest.fixture
+def counter(monkeypatch: pytest.MonkeyPatch) -> Counter:
+    source = Counter()
+    monkeypatch.setitem(testers.HEALTH_SOURCES, "probe", source)
+    return source
+
+
+def caps(has_libass: bool) -> ffmpeg.FfmpegCapabilities:
+    return ffmpeg.FfmpegCapabilities(
+        version="7.1-test",
+        has_libass=has_libass,
+        subtitle_encoders=frozenset(),
+        subtitle_decoders=frozenset(),
+        filters=frozenset(),
+    )
+
+
+async def test_health_needs_the_api_key(app: FastAPI, setup_done: SetupDone) -> None:
+    async with make_client(app) as anon:
+        response = await anon.get("/api/v1/system/health")
+    assert (response.status_code, response.json()["code"]) == (401, "unauthorized")
+
+
+async def test_health_is_served_from_the_cache(
+    counter: Counter, app: FastAPI, client: httpx2.AsyncClient
+) -> None:
+    """Acceptance 8: GET only reads the cache (no check, so no outbound request, per call)."""
+
+    async def refreshed() -> bool:
+        return counter.calls == 1 and bool(health._cache)
+
+    await wait_until(refreshed)
+    for _ in range(3):
+        response = await client.get("/api/v1/system/health")
+        assert response.status_code == 200
+    assert counter.calls == 1
+    sources = {entry["source"]: entry for entry in response.json()}
+    assert sources["probe"] == {"source": "probe", "type": "ok", "message": "run 1"}
+    assert {"ffmpeg", "disk", "probe"} <= set(sources)
+    assert "tesseract" not in sources  # OCR is off by default
+
+
+async def test_hanging_and_failing_checks_become_errors_without_delaying_others(
+    app: FastAPI, client: httpx2.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Acceptance 8: a hanging tester, a hanging source and a raising source each yield one
+    error entry attributed to its key; the fast checks still report."""
+    monkeypatch.setattr(health, "CHECK_TIMEOUT_S", 0.2)
+
+    async def hang(*args: Any) -> Any:
+        await asyncio.Event().wait()
+
+    async def boom() -> list[HealthCheck]:
+        raise RuntimeError("connection refused for http://u:hunter2@nas.example/")
+
+    async def fast() -> list[HealthCheck]:
+        return [HealthCheck(source="connection:sonarr", type="ok", message="Sonarr 4.0")]
+
+    async def untested(section: CamelModel) -> CheckResult:
+        raise AssertionError("a section that was never saved is not tested")
+
+    monkeypatch.setitem(testers.SECTION_TESTERS, "transcription", hang)
+    monkeypatch.setitem(testers.SECTION_TESTERS, "translation", untested)
+    monkeypatch.setitem(testers.HEALTH_SOURCES, "hangs", hang)
+    monkeypatch.setitem(testers.HEALTH_SOURCES, "raises", boom)
+    monkeypatch.setitem(testers.HEALTH_SOURCES, "connections", fast)
+    section = (await client.get("/api/v1/settings/transcription")).json()
+    assert (await client.put("/api/v1/settings/transcription", json=section)).status_code == 200
+
+    started = time.monotonic()
+    result = await health.refresh(app)
+    assert time.monotonic() - started < 2  # concurrent: one timeout, not three
+    by_source = {entry.source: entry for entry in result}
+    assert by_source["transcription"] == HealthCheck(
+        source="transcription", type="error", message="no response within 0.2 s"
+    )
+    assert by_source["hangs"].type == "error" and "0.2 s" in by_source["hangs"].message
+    assert by_source["raises"].type == "error" and "hunter2" not in by_source["raises"].message
+    assert by_source["connection:sonarr"].type == "ok"
+    assert "translation" not in by_source
+    assert (await client.get("/api/v1/system/health")).json() == [
+        entry.model_dump(by_alias=True) for entry in result
+    ]
+
+
+async def test_saved_section_testers_report_their_result(
+    app: FastAPI, client: httpx2.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def failing(section: CamelModel) -> CheckResult:
+        return CheckResult(ok=False, message="whisper-server did not answer")
+
+    monkeypatch.setitem(testers.SECTION_TESTERS, "transcription", failing)
+    await put_settings("transcription")
+    result = await health.refresh(app)
+    assert (
+        HealthCheck(source="transcription", type="error", message="whisper-server did not answer")
+        in result
+    )
+
+
+async def test_settings_change_triggers_one_debounced_refresh(
+    counter: Counter, monkeypatch: pytest.MonkeyPatch, app: FastAPI
+) -> None:
+    """Acceptance 8: a burst of settings.updated (the contract's "settings changed" event) and
+    connections.changed events gives one refresh after the debounce delay."""
+    monkeypatch.setattr(health, "DEBOUNCE_S", 0.1)
+
+    def calls(n: int) -> Any:
+        async def check() -> bool:
+            return counter.calls == n
+
+        return check
+
+    await wait_until(calls(1))
+    for _ in range(3):
+        events.bus.publish(events.EventType.SETTINGS_UPDATED, events.SettingsUpdated(section="ui"))
+    events.bus.publish(
+        events.EventType.CONNECTIONS_CHANGED,
+        events.ConnectionsChanged(id=1, kind="sonarr", change="updated"),
+    )
+    await wait_until(calls(2))
+    await asyncio.sleep(0.3)  # a second refresh would have happened by now
+    assert counter.calls == 2
+
+
+async def test_refresher_runs_on_its_interval(
+    counter: Counter, monkeypatch: pytest.MonkeyPatch, db_url: str
+) -> None:
+    monkeypatch.setattr(health, "REFRESH_INTERVAL_S", 0.05)
+    async with running_app():
+
+        async def three() -> bool:
+            return counter.calls >= 3
+
+        await wait_until(three)
+    assert health._task is None  # stopped with the app
+
+
+async def test_stopping_waits_for_every_check_of_a_running_refresh(
+    monkeypatch: pytest.MonkeyPatch, db_url: str
+) -> None:
+    """Issue #82: with gather, the first check to end its cancellation ended the refresh and the
+    others (some mid-query) outlived the app."""
+    started: set[str] = set()
+    finished: list[str] = []
+
+    def blocking(name: str, cleanup_s: float) -> Any:
+        async def check() -> list[HealthCheck]:
+            started.add(name)
+            try:
+                await asyncio.Event().wait()
+            finally:
+                await asyncio.sleep(cleanup_s)  # like a rollback after a cancelled query
+                finished.append(name)
+            return []
+
+        return check
+
+    monkeypatch.setitem(testers.HEALTH_SOURCES, "quick", blocking("quick", 0))
+    monkeypatch.setitem(testers.HEALTH_SOURCES, "slow", blocking("slow", 0.3))
+    async with running_app():
+
+        async def both_running() -> bool:
+            return started == {"quick", "slow"}
+
+        await wait_until(both_running)
+    assert sorted(finished) == ["quick", "slow"]
+
+
+async def test_untrusted_proxy_peers_are_reported(app: FastAPI, setup_done: SetupDone) -> None:
+    testers.UNTRUSTED_PROXY_PEERS.add("192.168.1.50")
+    result = await health.refresh(app)
+    assert (
+        HealthCheck(
+            source="auth",
+            type="warning",
+            message="proxy headers from untrusted peer 192.168.1.50; add it to trusted proxies",
+        )
+        in result
+    )
+
+
+def fake_app(**state: Any) -> Any:
+    return SimpleNamespace(state=SimpleNamespace(**state))
+
+
+async def test_ffmpeg_check() -> None:
+    missing = await health.ffmpeg_check(fake_app(ffmpeg=None))
+    assert [(e.type, e.message.split(";")[0]) for e in missing] == [
+        ("error", "ffmpeg was not found")
+    ]
+    no_libass = await health.ffmpeg_check(fake_app(ffmpeg=caps(False)))
+    assert no_libass[0].type == "warning" and "no libass" in no_libass[0].message
+    good = await health.ffmpeg_check(fake_app(ffmpeg=caps(True)))
+    assert good == [HealthCheck(source="ffmpeg", type="ok", message="ffmpeg 7.1-test with libass")]
+
+
+async def test_tesseract_is_checked_only_when_ocr_is_enabled(app: FastAPI) -> None:
+    state = fake_app(tesseract={"available": False, "version": None, "languages": []})
+    assert await health.tesseract_check(state) == []
+    sources = (await health.get_service().get_by_name("sources")).model_dump(by_alias=True)
+    for item in sources["priority"]:
+        item["enabled"] = True
+    await put_settings("sources", **sources)
+    result = await health.tesseract_check(state)
+    assert [(e.source, e.type) for e in result] == [("tesseract", "error")]
+    state.state.tesseract = {"available": True, "version": "5.5.0", "languages": ["eng"]}
+    assert (await health.tesseract_check(state))[0].message == "tesseract 5.5.0"
+
+
+async def test_disk_check_warns_under_1_gb_and_reports_work_folder_size(
+    config_dir: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = load_bootstrap()
+    (config.work_dir / "12").mkdir(parents=True)
+    (config.work_dir / "12" / "transcript.json").write_bytes(b"x" * 3 * 1024**2)
+
+    class Usage:
+        free = 512 * 1024**2
+
+    monkeypatch.setattr(health.shutil, "disk_usage", lambda path: Usage)
+    [entry] = await health.disk_check(fake_app(config=config))
+    assert entry.type == "warning"
+    assert entry.message == f"512.0 MiB free on {config.config_dir}; job work folders use 3.0 MiB"
+    Usage.free = 50 * 1024**3
+    assert (await health.disk_check(fake_app(config=config)))[0].type == "ok"

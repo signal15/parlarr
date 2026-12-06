@@ -1,0 +1,13 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "SeriesDelete",
+  "series": {
+    "id": 2,
+    "title": "Tokyo Bento Club",
+    "path": "$media_root/tv/Tokyo Bento Club (2022)",
+    "tvdbId": 8002,
+    "imdbId": "tt9000002"
+  },
+  "deletedFiles": true
+}

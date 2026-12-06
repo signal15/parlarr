@@ -1,0 +1,133 @@
+{
+  "provider": {
+    "anthropic": "Anthropic",
+    "openai_compatible": "OpenAI-compatible",
+    "remote_whisper": "Remote Whisper",
+    "local_whisper": "Local Whisper"
+  },
+  "jobStatus": {
+    "queued": "Queued",
+    "running": "Running",
+    "paused": "Paused",
+    "completed": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "stageStatus": {
+    "pending": "Pending",
+    "running": "Running",
+    "completed": "Completed",
+    "skipped": "Skipped",
+    "failed": "Failed"
+  },
+  "stage": {
+    "probe": "Probing",
+    "select": "Selecting source",
+    "transcribe": "Transcribing",
+    "acquire": "Reading subtitles",
+    "fuse": "Fusing sources",
+    "segment": "Segmenting",
+    "clean": "Cleaning",
+    "translate": "Translating",
+    "transliterate": "Transliterating",
+    "verify": "Verifying",
+    "render": "Rendering",
+    "write": "Writing files"
+  },
+  "jobType": {
+    "generate": "Generate subtitles",
+    "probe": "Probe file",
+    "library_sync": "Library sync",
+    "auto_generate": "Auto-generate",
+    "recommendations_refresh": "Refresh recommendations",
+    "backup": "Backup",
+    "update_check": "Check for updates",
+    "cleanup": "Cleanup",
+    "usage_ping": "Anonymous usage data"
+  },
+  "lane": {
+    "media": "Media",
+    "probe": "Probe",
+    "system": "System"
+  },
+  "pauseReason": {
+    "user": "paused by a user",
+    "budget_job": "job budget reached",
+    "budget_daily": "daily budget reached",
+    "budget_monthly": "monthly budget reached",
+    "price_unknown": "model price unknown"
+  },
+  "requestedBy": {
+    "ui": "Web UI",
+    "api": "API",
+    "webhook": "Webhook",
+    "rule": "Rule",
+    "schedule": "Schedule",
+    "cli": "Command line",
+    "system": "System"
+  },
+  "sourceKind": {
+    "hybrid": "Hybrid (subtitles + Whisper)",
+    "embedded": "Embedded subtitles",
+    "sidecar": "Subtitle file",
+    "bazarr": "Bazarr",
+    "whisper": "Whisper",
+    "ocr": "OCR"
+  },
+  "generationStatus": {
+    "none": "Not generated",
+    "queued": "Queued",
+    "running": "Generating",
+    "generated": "Generated",
+    "out_of_date": "Out of date",
+    "failed": "Failed"
+  },
+  "textTrack": {
+    "full": "Full text track",
+    "forced_only": "Forced only",
+    "image_only": "Image only",
+    "none": "No text track",
+    "unknown": "Not probed"
+  },
+  "titleFlag": {
+    "needsWhisper": "Needs Whisper",
+    "foreign": "Foreign",
+    "blocklisted": "Blocklisted"
+  },
+  "outputStatus": {
+    "ok": "OK",
+    "missing": "Missing",
+    "modified": "Modified by someone else; Parlarr will not overwrite it",
+    "out_of_date": "Out of date"
+  },
+  "trackVerdict": {
+    "accepted": "Accepted",
+    "rejected": "Rejected"
+  },
+  "healthCheck": {
+    "ok": "OK",
+    "warning": "Warning",
+    "error": "Error"
+  },
+  "cueFlag": {
+    "low_confidence": "Low confidence",
+    "source_fixed": "Source fixed",
+    "translit_mismatch": "Transliteration mismatch",
+    "contamination_suspect": "Possible mix-up",
+    "music": "Music",
+    "sdh_stripped": "SDH removed"
+  },
+  "layout": {
+    "inline": "Inline",
+    "column": "Columns",
+    "both": "Inline and columns"
+  },
+  "hints": {
+    "generationStatus": {
+      "out_of_date": "The video changed, a subtitle file was edited or is missing, the cues were edited, or the style changed. Generate brings it up to date; after a cue or style change it re-renders for free."
+    },
+    "outputStatus": {
+      "out_of_date": "The video changed, the cues were edited, or the style changed since this file was written. Generate brings it up to date; after a cue or style change it re-renders for free."
+    }
+  }
+}

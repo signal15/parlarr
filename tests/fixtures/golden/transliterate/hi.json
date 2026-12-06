@@ -1,0 +1,26 @@
+{
+ "indic.iast": {
+  "hi-001": ["namaste,", "āp", "kaise", "haiṃ?"],
+  "hi-002": ["sṭeśan", "kahām̐", "hai?"],
+  "hi-003": ["mujhe", "bahut", "bhūkh", "lagī", "hai."],
+  "hi-004": ["kal", "ham", "samudra", "jāem̐ge."]
+ },
+ "indic.iso15919": {
+  "hi-001": ["namastē,", "āp", "kaisē", "haiṁ?"],
+  "hi-002": ["sṭēśan", "kahām̐", "hai?"],
+  "hi-003": ["mujhē", "bahut", "bhūkh", "lagī", "hai."],
+  "hi-004": ["kal", "ham", "samudra", "jāēm̐gē."]
+ },
+ "indic.hk": {
+  "hi-001": ["namaste,", "Ap", "kaise", "haiM?"],
+  "hi-002": ["sTezan", "kahA~", "hai?"],
+  "hi-003": ["mujhe", "bahut", "bhUkh", "lagI", "hai."],
+  "hi-004": ["kal", "ham", "samudra", "jAe~ge."]
+ },
+ "indic.itrans": {
+  "hi-001": ["namaste,", "Ap", "kaise", "haiM?"],
+  "hi-002": ["sTeshan", "kahA.N", "hai?"],
+  "hi-003": ["mujhe", "bahut", "bhUkh", "lagI", "hai."],
+  "hi-004": ["kal", "ham", "samudra", "jAe.Nge."]
+ }
+}

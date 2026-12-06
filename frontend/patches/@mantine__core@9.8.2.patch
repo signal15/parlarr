@@ -1,0 +1,64 @@
+diff --git a/cjs/components/Combobox/use-combobox/use-combobox.cjs b/cjs/components/Combobox/use-combobox/use-combobox.cjs
+index 2defadc1378b399a14a556bf34b03ff94edbab06..5f940e63fd58e15c510ddfae8b5021ac4347ca13 100644
+--- a/cjs/components/Combobox/use-combobox/use-combobox.cjs
++++ b/cjs/components/Combobox/use-combobox/use-combobox.cjs
+@@ -13,6 +13,9 @@ function useCombobox({ defaultOpened, opened, onOpenedChange, onDropdownClose, o
+ 	});
+ 	const listId = (0, react.useRef)(null);
+ 	const selectedOptionIndex = (0, react.useRef)(-1);
++	// Parlarr patch: counts keyboard/option selections so a deferred index sync that was
++	// scheduled before a newer selection does not overwrite it (Enter would pick a stale option).
++	const selectionCount = (0, react.useRef)(0);
+ 	const searchRef = (0, react.useRef)(null);
+ 	const targetRef = (0, react.useRef)(null);
+ 	const focusSearchTimeout = (0, react.useRef)(-1);
+@@ -55,6 +58,7 @@ function useCombobox({ defaultOpened, opened, onOpenedChange, onDropdownClose, o
+ 		const list = require_find_element_in_shadow_dom.findElementBySelector(`#${listId.current}`, root);
+ 		const items = list ? require_find_element_in_shadow_dom.findElementsBySelector("[data-combobox-option]", list) : null;
+ 		if (!items) return null;
++		selectionCount.current += 1;
+ 		const nextIndex = index >= items.length ? 0 : index < 0 ? items.length - 1 : index;
+ 		selectedOptionIndex.current = nextIndex;
+ 		if (items?.[nextIndex] && !items[nextIndex].hasAttribute("data-combobox-disabled")) {
+@@ -103,7 +107,9 @@ function useCombobox({ defaultOpened, opened, onOpenedChange, onDropdownClose, o
+ 			});
+ 			return;
+ 		}
++		const scheduledAt = selectionCount.current;
+ 		selectedIndexUpdateTimeout.current = window.setTimeout(() => {
++			if (selectionCount.current !== scheduledAt) return;
+ 			const root = require_find_element_in_shadow_dom.getRootElement(targetRef.current);
+ 			const items = require_find_element_in_shadow_dom.findElementsBySelector(`#${listId.current} [data-combobox-option]`, root);
+ 			const index = items.findIndex((option) => option.hasAttribute(`data-combobox-${target}`));
+diff --git a/esm/components/Combobox/use-combobox/use-combobox.mjs b/esm/components/Combobox/use-combobox/use-combobox.mjs
+index 832a6d0eadfc3657aea1a6569a8028db6093ed0f..ace9668368be105f8592a2229ed797497c03a663 100644
+--- a/esm/components/Combobox/use-combobox/use-combobox.mjs
++++ b/esm/components/Combobox/use-combobox/use-combobox.mjs
+@@ -13,6 +13,9 @@ function useCombobox({ defaultOpened, opened, onOpenedChange, onDropdownClose, o
+ 	});
+ 	const listId = useRef(null);
+ 	const selectedOptionIndex = useRef(-1);
++	// Parlarr patch: counts keyboard/option selections so a deferred index sync that was
++	// scheduled before a newer selection does not overwrite it (Enter would pick a stale option).
++	const selectionCount = useRef(0);
+ 	const searchRef = useRef(null);
+ 	const targetRef = useRef(null);
+ 	const focusSearchTimeout = useRef(-1);
+@@ -55,6 +58,7 @@ function useCombobox({ defaultOpened, opened, onOpenedChange, onDropdownClose, o
+ 		const list = findElementBySelector(`#${listId.current}`, root);
+ 		const items = list ? findElementsBySelector("[data-combobox-option]", list) : null;
+ 		if (!items) return null;
++		selectionCount.current += 1;
+ 		const nextIndex = index >= items.length ? 0 : index < 0 ? items.length - 1 : index;
+ 		selectedOptionIndex.current = nextIndex;
+ 		if (items?.[nextIndex] && !items[nextIndex].hasAttribute("data-combobox-disabled")) {
+@@ -103,7 +107,9 @@ function useCombobox({ defaultOpened, opened, onOpenedChange, onDropdownClose, o
+ 			});
+ 			return;
+ 		}
++		const scheduledAt = selectionCount.current;
+ 		selectedIndexUpdateTimeout.current = window.setTimeout(() => {
++			if (selectionCount.current !== scheduledAt) return;
+ 			const root = getRootElement(targetRef.current);
+ 			const items = findElementsBySelector(`#${listId.current} [data-combobox-option]`, root);
+ 			const index = items.findIndex((option) => option.hasAttribute(`data-combobox-${target}`));

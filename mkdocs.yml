@@ -1,0 +1,113 @@
+# Documentation site, built by Zensical (the successor of Material for MkDocs, which reads this
+# file): `make docs` builds it into site/docs/, `make docs-serve` serves it with live reload, and
+# `make site` builds the whole website (landing page at /, these docs under /docs/,
+# docs/maintainers/docs-site.md).
+# Pages under docs/ share their text with README.md through pymdownx.snippets
+# (`--8<-- "README.md:<section>"`), so the README and the site never drift apart.
+site_name: Parlarr
+site_description: Colour-coded language-learning subtitles for your Sonarr and Radarr library.
+site_url: https://parlarr.app/docs/
+copyright: >-
+  Copyright © 2026 Snow Automation, LLC. Parlarr is free software under the AGPL-3.0-or-later
+  licence. This site counts visits with Cloudflare Web Analytics, without cookies: see
+  <a href="/docs/privacy/">Privacy</a>. Parlarr is not affiliated with or endorsed by any app or
+  service named here.
+# The logo in the header leads to the landing page at https://parlarr.app/.
+extra:
+  homepage: https://parlarr.app/
+  # The GitHub link in the footer of every page, the 404 page included. Not repo_url: with it the
+  # theme's script asks api.github.com for the repository's stars and forks, and the site makes no
+  # third-party request. A social link is a plain link with an inline icon.
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/signal15/parlarr
+      name: GitHub
+
+docs_dir: docs
+site_dir: site/docs
+# Design documents and the build plan live in docs/ but are not site pages.
+exclude_docs: |
+  design/
+  milestones/
+
+theme:
+  name: material
+  # Template overrides: overrides/404.html gives the not-found page (served for every missing
+  # path on the site) an explanation and links back to the landing page and the docs.
+  custom_dir: overrides
+  # No web fonts: the theme would load them from Google, and the site makes no third-party
+  # request (the headers in website/_headers forbid it). The system fonts are used instead.
+  font: false
+  # The small mark is the brand's 16 to 32 px variant (assets/brand/README.md); the header logo
+  # is about 24 px.
+  logo: assets/parlarr-mark-small.svg
+  favicon: assets/parlarr-mark-small.svg
+  # Custom colours: the app's parlarr accent, defined in docs/assets/extra.css.
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to the light theme
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to the dark theme
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+
+extra_css:
+  - assets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Installation: install.md
+  - First-run setup: setup.md
+  - Guides:
+      - Integrations: guides/integrations.md
+      - Transcription: guides/transcription.md
+      - Translation and costs: guides/translation.md
+      - Output files and transliteration: guides/output.md
+      - Reverse proxy: guides/reverse-proxy.md
+      - Backups and security: guides/security.md
+  - Player compatibility: players.md
+  - FAQ: faq.md
+  - Troubleshooting: troubleshooting.md
+  - Privacy: privacy.md
+  - Reference:
+      - Configuration: reference/configuration.md
+      - API: reference/api.md
+  - Maintainers:
+      - Continuous integration: maintainers/ci.md
+      - Releasing: maintainers/releasing.md
+      - Usage collector: maintainers/usage.md
+      - Documentation site: maintainers/docs-site.md

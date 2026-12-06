@@ -1,0 +1,102 @@
+{
+  "documentTitle": "{{step}} · Set up · Parlarr",
+  "progress": "Step {{current}} of {{total}}",
+  "actions": {
+    "next": "Save and continue",
+    "skip": "Skip for now",
+    "finish": "Finish setup"
+  },
+  "steps": {
+    "account": {
+      "label": "Account",
+      "title": "Create your account",
+      "description": "This username and password protect the Parlarr web interface. You can change them later in Settings → General."
+    },
+    "languages": {
+      "label": "Languages",
+      "title": "Your languages",
+      "description": "Your own language is used for the word-by-word gloss and the natural translation. Add the languages you are learning, most important first."
+    },
+    "library": {
+      "label": "Library",
+      "title": "Connect your library",
+      "description": "Parlarr reads your movies and series from Sonarr and Radarr and writes subtitles next to the videos.",
+      "settingsTab": "Settings → Connect and Settings → Media Management"
+    },
+    "transcription": {
+      "label": "Transcription",
+      "title": "Speech recognition",
+      "description": "When a video has no usable subtitles in the language you are learning, Parlarr transcribes its audio with Whisper.",
+      "settingsTab": "Settings → Transcription"
+    },
+    "translation": {
+      "label": "Translation",
+      "title": "Translation model",
+      "description": "A language model writes the word-by-word gloss and the natural translation of every line.",
+      "settingsTab": "Settings → Translation"
+    },
+    "finish": {
+      "label": "Finish",
+      "title": "Ready to go",
+      "description": "Check what is configured, copy the API key and the webhook URLs, and open your library."
+    }
+  },
+  "languages": {
+    "learningRequired": "Add at least one language you are learning."
+  },
+  "library": {
+    "servers": "Sonarr and Radarr",
+    "serversHelp": "Add one or both. You find the API key in Sonarr or Radarr under Settings → General.",
+    "add": "Add {{kind}}",
+    "rootFolders": "Root folders",
+    "useAsRoot": "Use as library root",
+    "notAccessibleHint": "Parlarr cannot read this folder. Mount it into the Parlarr container, or add a path mapping below that points to where Parlarr sees it.",
+    "inRoots": "Library root",
+    "roots": "Library roots and path mappings",
+    "rootsHelp": "Parlarr only reads and writes inside these folders. If Sonarr or Radarr see your media under other paths (for example in another container), add a path mapping.",
+    "rootsRequired": "Add at least one library root, or skip this step for now."
+  },
+  "translation": {
+    "provider": "Provider",
+    "providers": {
+      "anthropic": "Anthropic",
+      "openai_compatible": "OpenAI-compatible"
+    },
+    "privacy": "Subtitle text is sent to the provider you choose; audio and video never are.",
+    "budgets": "Budgets",
+    "budgetsHelp": "Jobs pause when they would spend more than these limits. Leave a field empty for no limit.",
+    "model": "Translation model",
+    "modelHelp": "The model ID as the provider names it, for example a Claude model or a model served by Ollama.",
+    "showAdvanced": "Show advanced"
+  },
+  "finish": {
+    "languages": "{{native}} → {{learning}}",
+    "library_one": "{{servers}} · {{count}} library root",
+    "library_other": "{{servers}} · {{count}} library roots",
+    "noServers": "No servers",
+    "skipped": "Skipped. You can finish this later in {{tab}}.",
+    "backends": {
+      "remote": "Remote server",
+      "local": "Local (faster-whisper)",
+      "none": "No transcription"
+    },
+    "budgets": "Job {{job}} · Day {{day}} · Month {{month}}",
+    "noLimit": "no limit",
+    "apiKey": "API key",
+    "apiKeyHelp": "Other apps use this key to talk to Parlarr. It is also shown in Settings → General.",
+    "webhook": "Webhook URL for {{name}}",
+    "webhookHelp": "In {{kind}}, add it under Settings → Connect → Webhook so new imports are processed automatically.",
+    "sync": "Start a library sync now",
+    "syncHelp": "Imports your movies and series from Sonarr and Radarr in the background.",
+    "syncNoConnection": "Add Sonarr or Radarr first to sync a library.",
+    "syncFailed": "The library sync did not start"
+  },
+  "testFailed": {
+    "title": "Continue without a working connection?",
+    "message": "The test failed. Continue anyway? Parlarr saves these settings as they are; you can fix them later in {{tab}}.",
+    "confirm": "Continue anyway"
+  },
+  "guard": {
+    "message": "This step has changes that are not saved. Leave it and discard them?"
+  }
+}

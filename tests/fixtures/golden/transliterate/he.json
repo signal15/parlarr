@@ -1,0 +1,14 @@
+{
+ "he.sbl": {
+  "he-001": ["boqer", "tov,", "dani."],
+  "he-002": ["eifo", "hattakhanah?"],
+  "he-003": ["ani", "ra'ev", "me'od."],
+  "he-004": ["nelekh", "layyam", "makhar."]
+ },
+ "he.practical": {
+  "he-001": ["boker", "tov,", "dani."],
+  "he-002": ["eifo", "hatakhana?"],
+  "he-003": ["ani", "ra'ev", "me'od."],
+  "he-004": ["nelekh", "layam", "makhar."]
+ }
+}

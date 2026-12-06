@@ -1,0 +1,21 @@
+{
+  "name": "parlarr-usage",
+  "private": true,
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "author": "Snow Automation, LLC",
+  "type": "module",
+  "engines": {
+    "node": ">=24.14.1"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "dry-run": "wrangler deploy --dry-run --outdir dist",
+    "test": "node --test --test-reporter=dot \"test/*.test.js\"",
+    "typecheck": "wrangler types --include-env=false && tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "wrangler": "4.170.0"
+  }
+}

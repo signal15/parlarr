@@ -1,0 +1,21 @@
+// The website https://parlarr.app: a Worker with static assets only, no code
+// (docs/maintainers/docs-site.md). `make site` builds site/; release.yml deploys it with the
+// wrangler of usage/pnpm-lock.yaml, and docs.yml checks this file with `wrangler deploy --dry-run`.
+{
+  "name": "parlarr-site",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./site",
+    // A missing path gets the nearest 404.html: site/docs/404.html under /docs/, else the copy at
+    // site/404.html. Both are the documentation's 404 page.
+    "not_found_handling": "404-page",
+    // /docs/install answers with a redirect to /docs/install/, which serves its index.html.
+    "html_handling": "auto-trailing-slash"
+  },
+  // The apex as a Custom Domain: Cloudflare creates its DNS record and certificate. www.parlarr.app
+  // redirects here through a Single Redirect rule (scripts/cf_www_redirect.py).
+  "routes": [{ "pattern": "parlarr.app", "custom_domain": true }],
+  // Only the custom domain serves the site: no *.workers.dev address, no preview URLs.
+  "workers_dev": false,
+  "preview_urls": false
+}

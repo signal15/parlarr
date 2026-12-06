@@ -1,0 +1,176 @@
+/* Library views (03-ui.md §6.1, §12). */
+.posterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--poster-min, 160px), 1fr));
+  gap: var(--mantine-spacing-md);
+}
+@media (max-width: 48em) {
+  .posterGrid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: var(--mantine-spacing-sm);
+  }
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+}
+
+.cardMain {
+  position: relative;
+  display: block;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mantine-radius-sm);
+}
+.cardMain:hover .cardTitle {
+  color: var(--parlarr-accent);
+}
+.card[data-selected] .posterWrap {
+  outline: 3px solid var(--parlarr-accent);
+  outline-offset: 2px;
+}
+
+.posterWrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--parlarr-bg-raised);
+  box-shadow: var(--mantine-shadow-sm);
+}
+/* The poster fills the grid cell; PosterImage sets an explicit size for layout stability. The
+   placeholder keeps its own flex layout, which puts the title at the bottom, clear of the
+   select checkbox. */
+.posterWrap > img,
+.posterWrap > [role='img']:first-child {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 2 / 3;
+}
+.posterWrap > img {
+  display: block;
+}
+/* Keep the placeholder title above the 18 px status strip. */
+.posterWrap > [role='img']:first-child {
+  padding-bottom: 26px;
+}
+
+.strip {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 6px;
+  color: var(--parlarr-bg-surface);
+}
+
+.check {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 2px solid var(--mantine-color-white);
+  background: color-mix(in srgb, var(--mantine-color-dark-9) 55%, transparent);
+  color: var(--mantine-color-white);
+}
+[data-checked] > .check {
+  background: var(--parlarr-accent-filled);
+  border-color: var(--parlarr-accent-filled);
+}
+
+/* Flag badges show over the poster on hover or keyboard focus; below sm (and on touch screens)
+   they sit under the card, always visible (03-ui.md §6.1). */
+.cardBadges {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.card[data-selecting] .cardBadges {
+  top: 34px;
+}
+.card:hover .cardBadges,
+.card:focus-within .cardBadges {
+  opacity: 1;
+}
+@media (max-width: 48em), (hover: none) {
+  .cardBadges,
+  .card[data-selecting] .cardBadges {
+    position: static;
+    margin-top: 4px;
+    opacity: 1;
+  }
+}
+
+/* Title table: one line per cell except the title; badges keep their full label. */
+.titleTable td {
+  white-space: nowrap;
+}
+.titleTable td a {
+  white-space: normal;
+}
+.titleTable :global(.mantine-Badge-root) {
+  flex-shrink: 0;
+  max-width: none;
+}
+.titleTable :global(.mantine-Badge-label) {
+  overflow: visible;
+}
+
+.overviewRow {
+  display: flex;
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm);
+  background: var(--parlarr-bg-surface);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-md);
+}
+.overviewRow[data-selected] {
+  background: var(--parlarr-bg-selected);
+  border-color: var(--parlarr-accent);
+}
+.overviewPoster {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  flex: 0 0 100px;
+  align-self: flex-start;
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+}
+.overviewBody {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 36em) {
+  .overviewRow {
+    flex-direction: column;
+  }
+  /* In a column the flex basis would become the height and crop the 2:3 poster. */
+  .overviewPoster {
+    flex: none;
+    width: 100px;
+  }
+}
+
+/* Bulk action bar: sticks to the bottom of the viewport while the list scrolls (03-ui.md §6.5). */
+.bulkSticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: var(--mantine-spacing-sm);
+}
+.bulkSticky > * {
+  margin-bottom: 0;
+}

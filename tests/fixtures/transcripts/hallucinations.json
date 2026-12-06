@@ -1,0 +1,21 @@
+{
+  "task": "transcribe",
+  "language": "french",
+  "duration": 60.0,
+  "text": "",
+  "segments": [
+    {"id": 0, "start": 0.0, "end": 2.0, "text": " ...", "avg_logprob": -0.9, "no_speech_prob": 0.3, "compression_ratio": 1.0},
+    {"id": 1, "start": 2.0, "end": 5.0, "text": " Sous-titrage : Société Imaginaire", "avg_logprob": -0.4, "no_speech_prob": 0.1, "compression_ratio": 1.1},
+    {"id": 2, "start": 5.0, "end": 6.0, "text": " On y va.", "avg_logprob": -0.2, "no_speech_prob": 0.05, "compression_ratio": 1.0},
+    {"id": 3, "start": 6.0, "end": 7.0, "text": " On y va.", "avg_logprob": -0.2, "no_speech_prob": 0.05, "compression_ratio": 1.0},
+    {"id": 4, "start": 7.0, "end": 8.0, "text": " On y va.", "avg_logprob": -0.2, "no_speech_prob": 0.05, "compression_ratio": 1.0},
+    {"id": 5, "start": 8.0, "end": 9.0, "text": " On y va.", "avg_logprob": -0.2, "no_speech_prob": 0.05, "compression_ratio": 1.0},
+    {"id": 6, "start": 9.0, "end": 10.0, "text": " On y va.", "avg_logprob": -0.2, "no_speech_prob": 0.05, "compression_ratio": 1.0},
+    {"id": 7, "start": 12.0, "end": 14.0, "text": " Arrête, Yanis, arrête tout de suite !", "avg_logprob": -0.35, "no_speech_prob": 0.02, "compression_ratio": 2.8},
+    {"id": 8, "start": 14.0, "end": 16.0, "text": " Non, c'est toi qui arrêtes, Margaux !", "avg_logprob": -0.35, "no_speech_prob": 0.02, "compression_ratio": 2.8},
+    {"id": 9, "start": 16.0, "end": 18.0, "text": " Arrête ! Arrête ! Tu ne comprends rien !", "avg_logprob": -0.4, "no_speech_prob": 0.03, "compression_ratio": 2.8},
+    {"id": 10, "start": 25.0, "end": 30.0, "text": " Bon appétit.", "avg_logprob": -1.5, "no_speech_prob": 0.9, "compression_ratio": 1.0},
+    {"id": 11, "start": 55.0, "end": 57.0, "text": " Merci d'avoir regardé !", "avg_logprob": -0.5, "no_speech_prob": 0.2, "compression_ratio": 1.0},
+    {"id": 12, "start": 57.0, "end": 60.0, "text": " Amara.org", "avg_logprob": -0.6, "no_speech_prob": 0.2, "compression_ratio": 1.0}
+  ]
+}

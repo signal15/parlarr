@@ -1,0 +1,14 @@
+Title: Invented Film (2021)
+
+Previous cues (read-only context):
+[]
+
+Set `translit` to null.
+Set `vocalized` to null.
+
+Translate these 3 cues:
+[
+{"i": 1, "text": "Salut Margaux, t'as vu mon vélo ?"},
+{"i": 2, "text": "Non, j'sais pas où il est."},
+{"i": 3, "text": "Je ne crois pas que ce soit une bonne idée."}
+]

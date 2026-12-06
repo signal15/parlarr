@@ -1,0 +1,24 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "Grab",
+  "series": {
+    "id": 1,
+    "title": "Les Escargots de Minuit",
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)",
+    "tvdbId": 8001,
+    "imdbId": "tt9000001"
+  },
+  "episodes": [
+    {
+      "id": 113,
+      "seasonNumber": 1,
+      "episodeNumber": 3,
+      "title": "Le Marché"
+    }
+  ],
+  "release": {
+    "releaseTitle": "Les.Escargots.de.Minuit.S01E03.1080p",
+    "indexer": "Invented Indexer"
+  }
+}

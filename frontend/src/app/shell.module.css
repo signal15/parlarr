@@ -1,0 +1,221 @@
+/* App shell (03-ui.md §3): header 56 px, sidebar 216 px. */
+.appHeader {
+  background: var(--parlarr-bg-header);
+  border-bottom: 1px solid var(--parlarr-border);
+}
+[data-mantine-color-scheme='dark'] .appHeader {
+  border-bottom-color: transparent;
+}
+
+.appNavbar {
+  background: var(--parlarr-bg-sidebar);
+  border-right: 1px solid var(--parlarr-border);
+}
+
+.header {
+  position: relative;
+}
+
+.brandArea {
+  flex-shrink: 0;
+  min-width: 0;
+}
+@media (min-width: 48em) {
+  .brandArea {
+    width: calc(216px - var(--mantine-spacing-md));
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  color: var(--parlarr-text);
+  text-decoration: none;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.searchArea {
+  flex: 1;
+  max-width: 440px;
+}
+
+.searchOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--mantine-spacing-md);
+  background: var(--parlarr-bg-header);
+}
+
+.socketDot {
+  width: 12px;
+  height: 12px;
+  margin: 0 8px;
+  border-radius: 50%;
+  border: 2px solid var(--parlarr-bg-header);
+  outline-offset: 3px;
+}
+.socketDot[data-tone='warning'] {
+  background: var(--parlarr-warning);
+}
+.socketDot[data-tone='danger'] {
+  background: var(--parlarr-danger);
+}
+
+.syncIcon {
+  display: flex;
+  padding: 8px;
+  color: var(--parlarr-accent);
+  border-radius: var(--mantine-radius-sm);
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sidebar (03-ui.md §3.2) */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.group + .group {
+  margin-top: 2px;
+}
+
+.groupButton {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--mantine-spacing-md);
+  color: var(--parlarr-text-secondary);
+  font-weight: 500;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.groupButton > span {
+  flex: 1;
+}
+.groupButton:hover {
+  background: var(--parlarr-bg-hover);
+  color: var(--parlarr-text);
+}
+/* The ScrollArea viewport clips anything outside the row, so draw the focus ring inside it. */
+.sidebar .groupButton:focus-visible,
+.sidebar .item:focus-visible {
+  outline-offset: -2px;
+}
+.group[data-active] > .groupButton {
+  color: var(--parlarr-text);
+}
+.group[data-active] > .groupButton > svg:first-child {
+  color: var(--parlarr-accent);
+}
+
+.chevron {
+  opacity: 0.7;
+  transition: transform 150ms ease;
+}
+.chevron[data-expanded] {
+  transform: rotate(90deg);
+}
+
+.items {
+  margin: 0;
+  padding: 2px 0 6px;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  min-height: 32px;
+  padding: 0 var(--mantine-spacing-md) 0 calc(var(--mantine-spacing-md) + 32px);
+  color: var(--parlarr-text-secondary);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.item:hover {
+  background: var(--parlarr-bg-hover);
+  color: var(--parlarr-text);
+}
+.item[aria-current='page'] {
+  border-left-color: var(--parlarr-accent);
+  background: var(--parlarr-bg-selected);
+  color: var(--parlarr-text);
+  font-weight: 500;
+}
+
+@media (max-width: 48em) {
+  .groupButton,
+  .item {
+    min-height: 44px;
+  }
+}
+
+.sidebarFooter {
+  border-top: 1px solid var(--parlarr-border);
+}
+
+/* Donate link (issue #210): a quiet footer row, secondary to the navigation above it. */
+.donate {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  min-height: 36px;
+  padding: 0 var(--mantine-spacing-md);
+  color: var(--parlarr-text-dimmed);
+  text-decoration: none;
+  /* Same 3 px inset and gap as the nav rows, so the heart and label line up with the column above. */
+  border-left: 3px solid transparent;
+}
+/* The 16 px heart sits in the 20 px box the nav icons use, so its centre and the label match theirs. */
+.donate > svg {
+  margin-inline: 2px;
+}
+.donate:hover {
+  background: var(--parlarr-bg-hover);
+  color: var(--parlarr-text);
+}
+.donate:hover > svg {
+  color: var(--parlarr-danger);
+}
+/* The navbar clips outside its box, so draw the focus ring inside the row like the nav items. */
+.donate:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 48em) {
+  .donate {
+    min-height: 44px;
+  }
+}
+
+/* Source code link next to the version (AGPL-3.0 section 13, issue #112): as quiet as the version,
+   and underlined so it reads as a link without relying on colour. */
+.source {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--parlarr-text-dimmed);
+  text-underline-offset: 2px;
+}
+.source:hover {
+  color: var(--parlarr-text);
+}
+@media (max-width: 48em) {
+  .source {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

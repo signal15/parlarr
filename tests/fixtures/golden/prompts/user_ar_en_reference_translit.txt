@@ -1,0 +1,16 @@
+Title: an unknown title
+
+Previous cues (read-only context):
+[{"i": 9, "text": "سطر سابق مخترع", "natural": "An invented earlier line."}]
+
+Reference: existing native-language subtitles that overlap these cues. You may consult them for the natural line; the gloss must still follow the source words.
+[{"start_ms": 1000, "end_ms": 2500, "text": "An invented native line."}]
+
+Use the invented test romanization. Fill `translit` with one entry per token.
+Fill `vocalized` with one entry per token: the token written with its full vowel marks.
+
+Translate these 2 cues:
+[
+{"i": 10, "text": "صباح الخير يا سارة."},
+{"i": 11, "text": "أين المحطة؟"}
+]

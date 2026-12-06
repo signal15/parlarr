@@ -1,0 +1,6 @@
+{"language": "hi", "native": "en", "translit_scheme": "indic.iast", "lines": [
+{"id": "hi-001", "text": "नमस्ते, आप कैसे हैं?", "tokens": ["नमस्ते,", "आप", "कैसे", "हैं?"], "translit": ["namaste,", "āp", "kaise", "haiṃ?"], "vocalized": null, "lit": [["hello", 0], ["you", 1], ["how", 2], ["are", 3]], "natural": "Hello, how are you?", "notes": [], "tags": ["schwa", "question"]},
+{"id": "hi-002", "text": "स्टेशन कहाँ है?", "tokens": ["स्टेशन", "कहाँ", "है?"], "translit": ["sṭeśan", "kahāṃ", "hai?"], "vocalized": null, "lit": [["station", 0], ["where", 1], ["is", 2]], "natural": "Where is the station?", "notes": [], "tags": ["schwa", "question"]},
+{"id": "hi-003", "text": "मुझे बहुत भूख लगी है।", "tokens": ["मुझे", "बहुत", "भूख", "लगी", "है।"], "translit": ["mujhe", "bahut", "bhūkh", "lagī", "hai."], "vocalized": null, "lit": [["me", 0], ["very", 1], ["hunger", 2], ["struck", 3], ["is", 4]], "natural": "I'm very hungry.", "notes": [], "tags": ["schwa"]},
+{"id": "hi-004", "text": "कल हम समुद्र जाएँगे।", "tokens": ["कल", "हम", "समुद्र", "जाएँगे।"], "translit": ["kal", "ham", "samudra", "jāeṃge."], "vocalized": null, "lit": [["tomorrow", 0], ["we", 1], ["sea", 2], ["will", 3], ["go", 3]], "natural": "We'll go to the sea tomorrow.", "notes": [], "tags": ["schwa", "one_to_many"]}
+]}

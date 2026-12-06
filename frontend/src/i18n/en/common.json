@@ -1,0 +1,55 @@
+{
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "continue": "Continue",
+    "copied": "Copied",
+    "copy": "Copy",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "hide": "Hide",
+    "more": "More",
+    "retry": "Retry",
+    "save": "Save",
+    "show": "Show",
+    "clearFilters": "Clear filters"
+  },
+  "states": {
+    "loading": "Loading…",
+    "refreshing": "Refreshing",
+    "estimating": "Estimating…",
+    "unknownPrice": "Unknown price",
+    "pageError": "This page could not be loaded",
+    "sectionError": "This section could not be loaded",
+    "requestId": "Request ID"
+  },
+  "placeholder": {
+    "title": "Coming soon",
+    "body": "This page is part of Parlarr but has not been built yet."
+  },
+  "toolbar": {
+    "label": "Page actions"
+  },
+  "table": {
+    "range": "{{from}}–{{to}} of {{total}}",
+    "pageSize": "Rows per page",
+    "selectRow": "Select row",
+    "selectPage": "Select all rows on this page",
+    "rowActions": "Actions",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page"
+  },
+  "views": {
+    "label": "View",
+    "poster": "Posters",
+    "table": "Table",
+    "overview": "Overview"
+  },
+  "progress": {
+    "label": "{{label}}, {{percent}}"
+  }
+}

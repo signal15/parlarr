@@ -1,0 +1,212 @@
+{
+  "title": {
+    "movie": "Movies",
+    "series": "Series"
+  },
+  "search": {
+    "movie": "Search movies",
+    "series": "Search series"
+  },
+  "toolbar": {
+    "sync": "Sync library",
+    "fullSync": "Full sync",
+    "select": "Select",
+    "selectDone": "Done selecting",
+    "sort": "Sort",
+    "filter": "Filter",
+    "options": "Options"
+  },
+  "sync": {
+    "queued": "Library sync queued",
+    "finished": "Library sync finished",
+    "counts": "{{added}} added, {{updated}} updated, {{removed}} removed.",
+    "errors_one": "{{count}} error: {{first}}",
+    "errors_other": "{{count}} errors, the first: {{first}}"
+  },
+  "sort": {
+    "asc": "Ascending",
+    "desc": "Descending",
+    "keys": {
+      "sortTitle": "Title",
+      "year": "Year",
+      "originalLanguage": "Original language",
+      "rating": "Rating",
+      "popularity": "Popularity",
+      "episodeFileCount": "Episodes",
+      "lastGeneratedAt": "Last generated"
+    }
+  },
+  "filters": {
+    "presets": "Filter presets",
+    "custom": "Custom",
+    "any": "Any",
+    "chip": "{{filter}}: {{value}}",
+    "remove": "Remove filter {{filter}}",
+    "connectionId": "Instance",
+    "language": "Language",
+    "monitored": "Monitored",
+    "flag": "Flag",
+    "textTrack": "Text track",
+    "generation": "Generation",
+    "monitoredOnly": "Monitored",
+    "unmonitoredOnly": "Not monitored",
+    "flagValues": {
+      "foreign": "Foreign",
+      "learning": "Learning language"
+    },
+    "preset": {
+      "all": "All",
+      "monitored": "Monitored",
+      "foreign": "Foreign",
+      "learning": "Learning language",
+      "notGenerated": "Not generated",
+      "outOfDate": "Out of date",
+      "failed": "Failed"
+    }
+  },
+  "options": {
+    "posterSize": "Poster size",
+    "sizes": {
+      "s": "Small",
+      "m": "Medium",
+      "l": "Large"
+    },
+    "columns": "Columns",
+    "columnShown": "{{column}}: shown",
+    "columnHidden": "{{column}}: hidden"
+  },
+  "columns": {
+    "generation": "Status",
+    "title": "Title",
+    "year": "Year",
+    "originalLanguage": "Original language",
+    "effectiveLanguage": "Learning in",
+    "textTrack": "Text track",
+    "needsWhisper": "Needs Whisper",
+    "quality": "Quality",
+    "size": "Size",
+    "lastGenerated": "Last generated",
+    "network": "Network",
+    "seasons": "Seasons",
+    "episodes": "Episodes"
+  },
+  "badges": {
+    "learning": "Learning · {{code}}",
+    "plus": "+{{count}}",
+    "more_one": "Show {{count}} more badge",
+    "more_other": "Show {{count}} more badges"
+  },
+  "overrideMarker": "Language set by you (override)",
+  "noFile": "No file",
+  "yes": "Yes",
+  "no": "No",
+  "seasons_one": "{{count}} season",
+  "seasons_other": "{{count}} seasons",
+  "episodes_one": "{{count}} episode file",
+  "episodes_other": "{{count}} episode files",
+  "episodesGenerated_one": "{{generated}} of {{count}} episode file generated",
+  "episodesGenerated_other": "{{generated}} of {{count}} episode files generated",
+  "actions": {
+    "generate": "Generate",
+    "generateTitle": "Generate subtitles for {{title}}"
+  },
+  "empty": {
+    "filtered": {
+      "title": "No titles match",
+      "body": "Nothing in the library matches the search and filters."
+    },
+    "noConnection": {
+      "movie": {
+        "title": "No Radarr connection",
+        "body": "Connect Radarr so Parlarr can list your movies.",
+        "action": "Connect Radarr"
+      },
+      "series": {
+        "title": "No Sonarr connection",
+        "body": "Connect Sonarr so Parlarr can list your series.",
+        "action": "Connect Sonarr"
+      }
+    },
+    "noTitles": {
+      "movie": {
+        "title": "No movies yet"
+      },
+      "series": {
+        "title": "No series yet"
+      },
+      "body": "The library has not been synced yet. Sync it to fetch the titles."
+    }
+  },
+  "bulk": {
+    "selected": {
+      "movie_one": "{{count}} movie selected",
+      "movie_other": "{{count}} movies selected",
+      "series_one": "{{count}} series selected",
+      "series_other": "{{count}} series selected"
+    },
+    "generate": "Generate",
+    "selectPage": "Select page",
+    "clearSelection": "Clear",
+    "setLanguage": "Set language override",
+    "setLayout": "Set layout override",
+    "clearOverrides": "Clear overrides",
+    "languageLabel": "Language to learn",
+    "layoutLabel": "Layout",
+    "noOverride": "No override",
+    "overrideHelp_one": "Applies to {{count}} selected title. Leave empty to remove the override.",
+    "overrideHelp_other": "Applies to {{count}} selected titles. Leave empty to remove the override.",
+    "updated_one": "{{count}} title updated",
+    "updated_other": "{{count}} titles updated",
+    "limit": "At most {{count}} titles can be selected at once.",
+    "subject": {
+      "movie_one": "{{count}} movie",
+      "movie_other": "{{count}} movies",
+      "series_one": "{{count}} series",
+      "series_other": "{{count}} series"
+    }
+  },
+  "generate": {
+    "title": {
+      "generate": "Generate: {{subject}}",
+      "regenerate": "Regenerate: {{subject}}",
+      "source": "Change source: {{subject}}"
+    },
+    "submit": {
+      "generate": "Generate",
+      "regenerate": "Regenerate",
+      "source": "Generate with this source"
+    },
+    "automatic": "Automatic",
+    "fromSettings": "From settings",
+    "language": "Language",
+    "layout": "Layout",
+    "source": "Source",
+    "track": "Track",
+    "rejectedTrack": "{{label}} (rejected: {{reason}})",
+    "priority": "Priority",
+    "priorities": {
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    },
+    "regenerate": "Replace existing outputs",
+    "regenerateHelp": "Overwrites only files Parlarr wrote and nobody changed since.",
+    "estimate": "Estimated cost {{cost}} ({{low}}–{{high}}), about {{duration}}.",
+    "estimateUnknownPrice": "Cost unknown (no price for the model), about {{duration}}.",
+    "estimateUnavailable": "Estimate unavailable.",
+    "overJobLimit": "Above the per-job budget of {{limit}}: the job will pause for your approval.",
+    "overDailyLimit": "Above what is left of today's budget ({{remaining}}): jobs will pause when it runs out.",
+    "privacy": "Audio will be sent to {{host}} outside your local network.",
+    "remoteHost": "the transcription service",
+    "result": {
+      "title_one": "{{count}} job queued",
+      "title_other": "{{count}} jobs queued",
+      "alreadyQueued_one": "{{count}} was already queued.",
+      "alreadyQueued_other": "{{count}} were already queued.",
+      "skipped_one": "{{count}} file skipped",
+      "skipped_other": "{{count}} files skipped",
+      "skippedItem": "{{path}}: {{reason}}",
+      "openJob": "Open the job"
+    }
+  }
+}

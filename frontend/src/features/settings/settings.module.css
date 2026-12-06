@@ -1,0 +1,365 @@
+/* Settings forms (03-ui.md §7, §12): *arr layout with labels in a left column, stacked below `sm`. */
+.section {
+  max-width: 1080px;
+  scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + var(--parlarr-toolbar-height) + 16px);
+}
+.section + .section {
+  margin-top: var(--mantine-spacing-xl);
+}
+
+/* Hierarchy: page h1 (22 px) > section h2 (18 px, underlined) > group (15 px) > nested object (rail). */
+.sectionTitle {
+  margin: 0 0 var(--mantine-spacing-sm);
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--parlarr-border);
+  font-size: var(--mantine-h2-font-size);
+  line-height: var(--mantine-h2-line-height);
+  font-weight: 600;
+}
+
+.group {
+  margin: 0 0 var(--mantine-spacing-lg);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.group > legend {
+  width: 100%;
+  margin-bottom: var(--mantine-spacing-xs);
+  padding: 0;
+  color: var(--parlarr-text);
+  font-size: var(--mantine-h3-font-size);
+  line-height: var(--mantine-h3-line-height);
+  font-weight: 600;
+}
+/* A group inside a nested object is a plain sub-heading, not a second underlined level. */
+.nested .group > legend {
+  color: var(--parlarr-text-secondary);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* Nested object: smaller heading and an indent line. */
+.nested {
+  margin: var(--mantine-spacing-xs) 0 var(--mantine-spacing-md);
+  padding: 0 0 0 var(--mantine-spacing-md);
+  border: 0;
+  border-left: 2px solid var(--parlarr-border);
+  min-width: 0;
+}
+.nested > legend {
+  padding: 0;
+  margin-bottom: var(--mantine-spacing-xs);
+  color: var(--parlarr-text);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
+  gap: 4px var(--mantine-spacing-lg);
+  align-items: start;
+  padding: 6px 0;
+}
+
+.labelCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-top: 7px;
+  text-align: right;
+  min-width: 0;
+}
+
+.labelLine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* "Reset to default" sits left of the label, outside the flow, so every label ends at the same edge. */
+.labelLine > .reset {
+  position: absolute;
+  top: calc(50% - 11px);
+  right: calc(100% + 2px);
+}
+
+.label {
+  color: var(--parlarr-text);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.flag {
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+}
+
+.inputCol {
+  min-width: 0;
+}
+
+/* A nested object is indented; its label column shrinks by the indent so inputs stay aligned. */
+.nested .row {
+  grid-template-columns: minmax(132px, calc(240px - var(--mantine-spacing-md) - 2px)) minmax(0, 1fr);
+}
+
+/* "Reset to default" shows on hover or keyboard focus of its row (always on touch screens). */
+@media (hover: hover) {
+  .reset {
+    opacity: 0;
+  }
+  .row:hover .reset,
+  .row:focus-within .reset {
+    opacity: 1;
+  }
+}
+
+.help {
+  margin-top: 4px;
+  color: var(--parlarr-text-secondary);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.4;
+}
+
+/* "What is sent" toggle of the anonymous-usage widget: chevron and text on one line. */
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.short {
+  max-width: 220px;
+}
+.medium {
+  max-width: 380px;
+}
+.long {
+  max-width: 600px;
+}
+.wide {
+  max-width: 880px;
+}
+
+.listRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--parlarr-bg-surface);
+}
+.listRow[data-dragging] {
+  opacity: 0.6;
+}
+.listRow + .listRow {
+  margin-top: 6px;
+}
+
+.arrayItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+  padding: 2px var(--mantine-spacing-sm) 6px;
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--parlarr-bg-surface);
+}
+.arrayItem + .arrayItem {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+/* Fields of one array item sit side by side, labels above (compact rows). */
+.itemFields {
+  flex: 1;
+  min-width: 0;
+}
+.itemFields > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mantine-spacing-md);
+}
+.itemFields .row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 1 180px;
+  gap: 2px;
+  padding: 4px 0;
+}
+.itemFields .labelCol {
+  align-items: flex-start;
+  padding-top: 0;
+  text-align: left;
+}
+.itemFields .labelLine {
+  justify-content: flex-start;
+}
+.itemFields .labelLine > .reset {
+  position: static;
+}
+
+.dragHandle {
+  display: inline-flex;
+  color: var(--parlarr-text-dimmed);
+  cursor: grab;
+}
+
+.mapping {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+/* One row of a table-like widget as a card below `sm` (03-ui.md §12). */
+.itemCard {
+  padding: 2px var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-sm);
+  margin-bottom: var(--mantine-spacing-xs);
+  background: var(--parlarr-bg-surface);
+}
+
+.mono textarea,
+.mono input {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.readOnly {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
+  gap: 4px var(--mantine-spacing-lg);
+  padding: 6px 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.readOnly dt {
+  color: var(--parlarr-text);
+  font-weight: 500;
+  text-align: right;
+}
+.readOnly dd {
+  margin: 0;
+  color: var(--parlarr-text-secondary);
+  font-family: var(--mantine-font-family-monospace);
+  overflow-wrap: anywhere;
+}
+
+/* File browser */
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+}
+.entry:hover {
+  background: var(--parlarr-bg-hover);
+}
+
+/* Connect tab */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 104px;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--parlarr-bg-surface);
+  color: inherit;
+  text-align: left;
+  min-width: 0;
+}
+.cardButton {
+  cursor: pointer;
+}
+.cardButton:hover {
+  background: var(--parlarr-bg-hover);
+}
+
+/* The card title is the edit button; its ::after makes the whole card clickable. */
+.cardTitle {
+  color: var(--parlarr-text);
+  font-weight: 600;
+  font-size: var(--mantine-font-size-md);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.cardTitle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+}
+.card:has(.cardTitle:hover) {
+  background: var(--parlarr-bg-hover);
+}
+.cardActions {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+}
+
+.addCard {
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  color: var(--parlarr-text-secondary);
+  font-weight: 500;
+}
+
+.command {
+  margin: 0;
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--parlarr-bg-body);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48em) {
+  .row,
+  .nested .row,
+  .readOnly {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .labelLine {
+    justify-content: flex-start;
+  }
+  .labelLine > .reset {
+    position: static;
+  }
+  .labelCol,
+  .readOnly dt {
+    align-items: flex-start;
+    padding-top: 0;
+    text-align: left;
+  }
+  .addCard {
+    min-height: 64px;
+  }
+}

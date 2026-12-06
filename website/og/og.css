@@ -1,0 +1,15 @@
+@font-face { font-family: N; src: url(/fonts/noto-sans.woff2); font-weight: 400 900; font-stretch: 62.5% 100%; }
+@font-face { font-family: N; src: url(/fonts/noto-sans-italic.woff2); font-weight: 400 700; font-style: italic; }
+html, body { margin: 0; }
+body { width: 1200px; height: 630px; background: #141D3A; color: #fff; font-family: N; overflow: hidden; }
+.card { box-sizing: border-box; height: 100%; padding: 56px 72px 58px; display: flex; flex-direction: column; }
+.logo { height: 50px; width: auto; align-self: flex-start; }
+.cues { margin-top: auto; }
+.c1 { --c: #7D91E4 } .c2 { --c: #D78205 } .c3 { --c: #00B1F9 } .c4 { --c: #FE632A } .c5 { --c: #B975FF } .c6 { --c: #1DAD00 } .c7 { --c: #FF4BC1 } .c8 { --c: #55FF00 }
+.cue { display: flex; gap: 16px; margin: 0; font-size: 90px; font-weight: 900; font-stretch: 62.5%; line-height: 1; }
+.cue + .cue { margin-top: 20px; }
+.u { display: flex; flex-direction: column; align-items: center; }
+.w { position: relative; color: var(--c); padding: 0 .12em .22em; }
+.w::after { content: ""; position: absolute; left: .12em; right: .12em; top: 1.23em; height: .085em; border-radius: 1em; background: var(--c); }
+.g { margin-top: 22px; color: var(--c); font-style: italic; font-weight: 500; font-stretch: 100%; font-size: 28px; line-height: 1; }
+.tr { margin: 38px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -.015em; color: #EEF1F8; }

@@ -1,0 +1,6 @@
+{"language": "he", "native": "en", "translit_scheme": "he.sbl", "lines": [
+{"id": "he-001", "text": "בוקר טוב, דני.", "tokens": ["בוקר", "טוב,", "דני."], "translit": ["boqer", "tov,", "Dani."], "vocalized": ["בֹּקֶר", "טוֹב,", "דָּנִי."], "lit": [["morning", 0], ["good", 1], ["Dani", 2]], "natural": "Good morning, Dani.", "notes": [], "tags": ["rtl"]},
+{"id": "he-002", "text": "איפה התחנה?", "tokens": ["איפה", "התחנה?"], "translit": ["eifo", "hatakhanah?"], "vocalized": ["אֵיפֹה", "הַתַּחֲנָה?"], "lit": [["where", 0], ["the", 1], ["station", 1]], "natural": "Where is the station?", "notes": [], "tags": ["rtl", "one_to_many", "question"]},
+{"id": "he-003", "text": "אני רעב מאוד.", "tokens": ["אני", "רעב", "מאוד."], "translit": ["ani", "ra'ev", "me'od."], "vocalized": ["אֲנִי", "רָעֵב", "מְאֹד."], "lit": [["I", 0], ["hungry", 1], ["very", 2]], "natural": "I'm very hungry.", "notes": [], "tags": ["rtl"]},
+{"id": "he-004", "text": "נלך לים מחר.", "tokens": ["נלך", "לים", "מחר."], "translit": ["nelekh", "layam", "makhar."], "vocalized": ["נֵלֵךְ", "לַיָּם", "מָחָר."], "lit": [["we", 0], ["will", 0], ["go", 0], ["to", 1], ["the", 1], ["sea", 1], ["tomorrow", 2]], "natural": "We'll go to the sea tomorrow.", "notes": [], "tags": ["rtl", "one_to_many"]}
+]}

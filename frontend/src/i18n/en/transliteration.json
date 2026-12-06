@@ -1,0 +1,64 @@
+{
+  "languages": {
+    "title": "Learning languages",
+    "description": "Line B under each learning language: turn it on or off and pick the romanisation. Changes here are saved right away.",
+    "openLanguages": "Add or reorder languages",
+    "caption": "Transliteration per learning language",
+    "columns": {
+      "language": "Language",
+      "lineB": "Line B",
+      "scheme": "Scheme",
+      "source": "Written by",
+      "about": "About the scheme"
+    },
+    "rtl": "RTL",
+    "toggle": "Line B for {{language}}",
+    "schemeLabel": "Scheme for {{language}}",
+    "notNeeded": "Not needed",
+    "llmScheme": "Translation model",
+    "llmAbout": "The translation model romanises each word; no library checks it.",
+    "sources": {
+      "library": "Library",
+      "model": "Translation model",
+      "off": "Off",
+      "none": "Nobody"
+    },
+    "missingExtra": "Install the {{extra}} extra for the library",
+    "fallbackOff": "No library is installed and the model fallback is off",
+    "extraTitle": "Transliteration library not installed",
+    "extraMessage": "{{languages}}: the translation model writes line B until the {{extra}} extra is installed. The Docker image includes it.",
+    "saved": "Languages saved",
+    "saveFailed": "Could not save the languages",
+    "empty": {
+      "title": "No learning languages yet",
+      "description": "Add the languages you are learning; each one that needs a transliteration line shows up here.",
+      "action": "Add learning languages"
+    }
+  },
+  "preview": {
+    "title": "Preview",
+    "language": "Language",
+    "text": "Sample line",
+    "resetSample": "Restore the sample line",
+    "vocalized": "With vowel marks (optional)",
+    "vocalizedHelpModel": "Leave it empty and the translation model restores the vowels (one model call).",
+    "vocalizedHelpNone": "Vowel restoration is off: without vowel marks the letters are read as written.",
+    "scheme": "Scheme: {{scheme}}",
+    "usesModel": "each change asks the translation model",
+    "saveFirst": "save to preview the new vowel restoration setting",
+    "result": "Words of the line with line B under each",
+    "updating": "Updating the preview",
+    "noLanguages": "None of the languages needs a transliteration line.",
+    "openTranslation": "Open Settings → Translation",
+    "provider": {
+      "title": "No translation model set up",
+      "message": "This preview needs the translation model. Set up a provider first."
+    },
+    "budget": {
+      "title": "Translation budget used up"
+    },
+    "price": {
+      "title": "The translation model has no price"
+    }
+  }
+}

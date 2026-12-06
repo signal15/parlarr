@@ -1,0 +1,225 @@
+.nowrap {
+  white-space: nowrap;
+}
+
+.titleCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.thumb {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 32px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--parlarr-bg-raised);
+}
+
+.titleText {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titleLink {
+  overflow-wrap: anywhere;
+}
+
+.titleMeta {
+  color: var(--parlarr-text-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--mantine-radius-sm);
+}
+.score:hover {
+  background: var(--parlarr-bg-hover);
+}
+.score:focus-visible {
+  outline: 2px solid var(--parlarr-accent);
+  outline-offset: 2px;
+}
+
+.scoreNumber {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.factors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.factor + .factor {
+  padding-top: var(--mantine-spacing-xs);
+  border-top: 1px solid var(--parlarr-border);
+}
+
+.bulkBar {
+  position: sticky;
+  bottom: var(--mantine-spacing-md);
+  z-index: 5;
+  margin-top: var(--mantine-spacing-sm);
+  background: var(--parlarr-bg-selected);
+  border-color: color-mix(in srgb, var(--parlarr-accent) 40%, transparent);
+  box-shadow: var(--parlarr-shadow-overlay);
+}
+
+.filters {
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+/* Mobile: the filters open from a toolbar button that shows how many are active. */
+.filterButton {
+  position: relative;
+  overflow: visible;
+}
+.filterCount {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--parlarr-accent-filled);
+  color: var(--mantine-color-white);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.slider {
+  width: 200px;
+  max-width: 100%;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 4px var(--mantine-spacing-md);
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.facts > div {
+  display: contents;
+}
+.facts dt {
+  color: var(--parlarr-text-dimmed);
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.amount {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--mantine-spacing-md);
+}
+@media (max-width: 48em) {
+  /* 03-ui.md section 12: 110 px cards, 3 columns at 390 px. */
+  .results {
+    gap: var(--mantine-spacing-xs);
+  }
+}
+
+/* The poster fills its card; !important overrides PosterImage's fixed inline size. */
+.resultPoster > * {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 2 / 3;
+}
+
+.resultCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.resultCard:hover {
+  background: var(--parlarr-bg-hover);
+}
+.resultCard:focus-visible {
+  outline: 2px solid var(--parlarr-accent);
+  outline-offset: 2px;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  min-height: 40px;
+  padding: 4px var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-sm);
+}
+.entry:hover {
+  background: var(--parlarr-bg-hover);
+}
+.entry:focus-visible {
+  outline: 2px solid var(--parlarr-accent);
+  outline-offset: -2px;
+}
+
+.entryName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.crumbs {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* Rule editor actions stay visible while the form and its preview scroll. */
+.editorFooter {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-inline: calc(-1 * var(--mb-padding, var(--mantine-spacing-md)));
+  padding: var(--mantine-spacing-sm) var(--mb-padding, var(--mantine-spacing-md));
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--parlarr-border);
+}
+
+.previewList {
+  margin: 0;
+  padding-left: var(--mantine-spacing-lg);
+  font-size: var(--mantine-font-size-sm);
+}
+
+button.entry {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

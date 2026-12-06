@@ -1,0 +1,52 @@
+{
+  "label": "Main",
+  "version": "Version {{version}}",
+  "donate": {
+    "label": "Donate",
+    "ariaLabel": "Donate with PayPal (opens in a new tab)"
+  },
+  "source": {
+    "label": "Source code",
+    "ariaLabel": "Source code (opens in a new tab)"
+  },
+  "groups": {
+    "library": "Library",
+    "recommendations": "Recommendations",
+    "activity": "Activity",
+    "settings": "Settings",
+    "system": "System"
+  },
+  "items": {
+    "movies": "Movies",
+    "series": "Series",
+    "recommended": "Recommended",
+    "addManually": "Add manually",
+    "rules": "Rules",
+    "queue": "Queue",
+    "history": "History",
+    "failed": "Failed",
+    "blocklist": "Blocklist",
+    "costs": "Costs",
+    "general": "General",
+    "languages": "Languages",
+    "mediaManagement": "Media Management",
+    "sources": "Sources",
+    "transcription": "Transcription",
+    "translation": "Translation",
+    "transliteration": "Transliteration",
+    "outputStyle": "Output & Style",
+    "connect": "Connect",
+    "ui": "UI",
+    "status": "Status",
+    "tasks": "Tasks",
+    "logs": "Logs",
+    "backup": "Backup",
+    "updates": "Updates"
+  },
+  "pages": {
+    "movie": "Movie",
+    "series": "Series",
+    "file": "Episode file",
+    "review": "Cue review"
+  }
+}

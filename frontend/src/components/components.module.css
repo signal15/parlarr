@@ -1,0 +1,134 @@
+/* Page toolbar (03-ui.md §3.1): sticky under the header, 48 px. */
+.toolbar {
+  position: sticky;
+  top: var(--app-shell-header-offset, 0);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  min-height: var(--parlarr-toolbar-height);
+  padding: 0 var(--mantine-spacing-md);
+  background: var(--parlarr-bg-surface);
+  border-bottom: 1px solid var(--parlarr-border);
+}
+
+.toolbarButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+  height: var(--parlarr-toolbar-height);
+  padding: 0 var(--mantine-spacing-sm);
+  color: var(--parlarr-text-secondary);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  border-radius: var(--mantine-radius-sm);
+}
+.toolbarButton:hover:not(:disabled) {
+  background: var(--parlarr-bg-hover);
+  color: var(--parlarr-text);
+}
+.toolbarButton[data-primary] {
+  background: var(--parlarr-accent-filled);
+  color: var(--mantine-color-white);
+}
+.toolbarButton[data-primary]:hover:not(:disabled) {
+  background: var(--parlarr-accent-filled);
+  color: var(--mantine-color-white);
+  filter: brightness(1.1);
+}
+.toolbarButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* DataTable (03-ui.md §6.2) */
+.table {
+  --table-border-color: var(--parlarr-border);
+  --table-hover-color: var(--parlarr-bg-hover);
+  background: var(--parlarr-bg-surface);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.3;
+}
+.table th {
+  height: var(--parlarr-row-height);
+  padding: 6px 10px;
+  color: var(--parlarr-text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--parlarr-bg-surface);
+}
+.table td {
+  height: var(--parlarr-row-height);
+  padding: 6px 10px;
+}
+.table tr[data-selected] td {
+  background: var(--parlarr-bg-selected);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+}
+
+@media (max-width: 62em) {
+  .lowPriority {
+    display: none;
+  }
+}
+
+.cardFields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px var(--mantine-spacing-md);
+  margin: var(--mantine-spacing-xs) 0 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.cardFields > div {
+  display: contents;
+}
+.cardFields dt {
+  color: var(--parlarr-text-dimmed);
+}
+.cardFields dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Posters: 3 px radius, generated placeholder (03-ui.md §6.1). */
+.poster {
+  display: block;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--parlarr-bg-raised);
+}
+.posterPlaceholder {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding: 8px;
+  text-decoration: none;
+  overflow: hidden;
+  border-radius: 3px;
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,47 @@
+name: usage
+
+# Anonymous usage collector (usage/, docs/maintainers/usage.md): type check, the tests (node --test,
+# one of them in the real Workers runtime) and an offline `wrangler deploy --dry-run` that bundles
+# the Worker without credentials. Nothing is deployed from here: the deploy job is `usage` in
+# release.yml, behind PUBLISH_ENABLED (brief D17).
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PNPM_VERSION: 12.15.0
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  usage-test:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: usage/pnpm-lock.yaml
+      - run: pnpm --dir usage install --frozen-lockfile
+      - run: pnpm --dir usage typecheck
+      - run: pnpm --dir usage test
+      - name: Deploy dry run (offline, no Cloudflare credentials)
+        run: pnpm --dir usage dry-run

@@ -1,0 +1,200 @@
+{
+  "pageTitle": {
+    "movie": "Movie",
+    "series": "Series",
+    "file": "Episode file"
+  },
+  "notFound": {
+    "movie": "This movie is no longer in the library",
+    "series": "This series is no longer in the library",
+    "file": "This file is no longer in the library",
+    "body": "It may have been removed in Radarr or Sonarr since the last sync.",
+    "back": {
+      "movie": "Back to Movies",
+      "series": "Back to Series",
+      "file": "Back to Series"
+    }
+  },
+  "noFile": {
+    "title": "No file yet",
+    "body": "Radarr has no file for this movie yet. Generate becomes available once the file exists."
+  },
+  "breadcrumb": "Location",
+  "actions": {
+    "generate": "Generate",
+    "regenerate": "Regenerate",
+    "changeSource": "Change source",
+    "changeLayout": "Change layout",
+    "reprobe": "Re-probe",
+    "editOverrides": "Edit overrides",
+    "editLanguage": "Change the language to learn",
+    "generateSeries": "Generate series",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
+  },
+  "header": {
+    "language": "Language",
+    "original": "Original: {{language}}",
+    "learning": "Learning {{language}}",
+    "override": "Override",
+    "unknownLanguage": "unknown",
+    "monitored": "Monitored",
+    "unmonitored": "Not monitored",
+    "rating": "{{rating}} / 10",
+    "episodes": "Episodes",
+    "qualityProfile": "Quality profile",
+    "tags": "Tags",
+    "path": "Path"
+  },
+  "sections": {
+    "file": "File",
+    "tracks": "Tracks",
+    "sourceChain": "Source chain",
+    "outputs": "Outputs",
+    "cueSets": "Cue sets",
+    "cost": "Cost",
+    "history": "History",
+    "seasons": "Seasons"
+  },
+  "file": {
+    "path": "Path",
+    "size": "Size",
+    "quality": "Quality",
+    "runtime": "Runtime",
+    "audio": "Audio languages",
+    "subtitles": "Subtitle languages"
+  },
+  "tracks": {
+    "notProbed": "Not probed yet. Re-probe to read the tracks and judge them.",
+    "evaluatedFor": "Verdicts for learning {{language}}.",
+    "track": "Track",
+    "stream": "Stream #{{index}}",
+    "kinds": {
+      "audio": "Audio",
+      "subtitle": "Embedded subtitles",
+      "sidecar": "Subtitle file"
+    },
+    "codec": "Format",
+    "language": "Language",
+    "untagged": "Untagged",
+    "title": "Title",
+    "flags": "Flags",
+    "forced": "Forced",
+    "default": "Default",
+    "sdh": "For the hearing impaired",
+    "verdict": "Verdict",
+    "cues": "Cues",
+    "cuesOf": "{{cues}} of {{reference}}",
+    "provisional": "Provisional",
+    "provisionalHint": "Provisional: only some checks could run in this preview. A job reads the whole track and can reach a different verdict, for example when the track is partial or in another language.",
+    "share": "In language"
+  },
+  "chain": {
+    "notProbed": "Not probed yet.",
+    "noPlan": "No source is available for the language to learn (see the tracks and skipped sources).",
+    "primary": "Primary",
+    "reference": "Hybrid reference",
+    "nativeReference": "Native-language reference: {{track}}",
+    "fallback": "Fallback",
+    "skipped": "Skipped {{kind}}: {{reason}}"
+  },
+  "outputs": {
+    "none": "Nothing generated for this file yet.",
+    "file": "File",
+    "kind": "Type",
+    "layout": "Layout",
+    "size": "Size",
+    "status": "Status",
+    "updated": "Updated",
+    "download": "Download",
+    "downloadFile": "Download {{file}}",
+    "deleteFile": "Delete {{file}}",
+    "deleteAll": "Delete all outputs",
+    "confirmTitle_one": "Delete output",
+    "confirmTitle_other": "Delete {{count}} outputs",
+    "confirmOne": "Delete {{file}}? Parlarr removes the file from disk.",
+    "confirmAll": "Delete all {{count}} outputs of this file? Files someone changed since Parlarr wrote them are kept."
+  },
+  "cueSets": {
+    "none": "No cue sets yet.",
+    "cues_one": "{{count}} cue",
+    "cues_other": "{{count}} cues",
+    "current": "Current",
+    "review_one": "Review {{count}} flagged cue",
+    "review_other": "Review {{count}} flagged cues",
+    "nothingFlagged": "Nothing flagged"
+  },
+  "cost": {
+    "spent": "Spent on this file so far: {{cost}}",
+    "seriesSpent": "Spent on this series so far: {{cost}}",
+    "next": "Next generation: about {{cost}}, {{duration}}",
+    "nextUnknown": "Next generation: price unknown, about {{duration}}"
+  },
+  "history": {
+    "none": "No jobs for this title yet.",
+    "status": "Status",
+    "job": "Job",
+    "language": "Language",
+    "cost": "Cost",
+    "when": "When"
+  },
+  "seasons": {
+    "none": "Sonarr lists no seasons for this series.",
+    "season": "Season {{number}}",
+    "specials": "Specials",
+    "generated": "{{generated}} / {{count}} generated",
+    "generateSeason": "Generate season {{number}}",
+    "subject": "{{title}} season {{number}}"
+  },
+  "episodes": {
+    "caption": "Episodes",
+    "number": "#",
+    "title": "Title",
+    "untitled": "Episode {{number}}",
+    "airDate": "Aired",
+    "file": "File",
+    "hasFile": "On disk",
+    "noFile": "No file",
+    "generation": "Status",
+    "textTrack": "Text track",
+    "details": "Details",
+    "detailsOf": "Details of episode {{number}}",
+    "generateEpisode": "Generate episode {{number}}",
+    "subject": "{{title}} S{{season}}E{{number}}"
+  },
+  "overrides": {
+    "title": "Overrides: {{title}}",
+    "language": "Language to learn",
+    "languageHelp": "Used instead of the original language from Radarr or Sonarr.",
+    "languageNone": "Original language",
+    "layout": "Layout",
+    "layoutHelp": "Used instead of the layout in Settings → Output & Style.",
+    "layoutNone": "From settings"
+  },
+  "layout": {
+    "title": "Change layout",
+    "label": "Layout for this title",
+    "fromSettings": "From settings",
+    "help": {
+      "inline": "Coloured words with the gloss and translation on lines below.",
+      "column": "Each gloss directly under its word.",
+      "both": "Write both files.",
+      "none": "Use the layout chosen in Settings → Output & Style."
+    },
+    "rerenderHelp_one": "Saving re-renders the current cue set in the new layout. No translation is repeated, so it costs nothing.",
+    "rerenderHelp_other": "Saving re-renders the {{count}} current cue sets in the new layout. No translation is repeated, so it costs nothing.",
+    "nextGeneration": "Nothing has been generated yet: the next generation uses this layout.",
+    "saveOnly": "Save only",
+    "saveAndRender": "Save and re-render"
+  },
+  "toast": {
+    "probed": "File probed",
+    "rerenderQueued_one": "Re-render queued",
+    "rerenderQueued_other": "{{count}} re-renders queued",
+    "deleted_one": "Output deleted",
+    "deleted_other": "{{count}} outputs deleted",
+    "deletedKept": "{{count}} deleted; {{kept}} kept because someone changed them",
+    "kept_one": "File kept because someone changed it; only Parlarr's record of it was removed",
+    "kept_other": "{{count}} files kept because someone changed them; only Parlarr's records of them were removed"
+  }
+}

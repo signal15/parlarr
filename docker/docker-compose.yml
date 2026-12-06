@@ -1,0 +1,79 @@
+# Example stack: Parlarr next to Sonarr, Radarr and Bazarr (LinuxServer.io images).
+#
+#   cd docker
+#   docker compose up -d          then open http://<host>:9797 and follow the setup wizard
+#
+# Settings come from the environment or a .env file next to this file:
+#   MEDIA_DIR   your media library (default ./media). Every container mounts it at /data/media,
+#               so the paths Sonarr and Radarr send to Parlarr need no path mappings.
+#   PUID, PGID  owner of the media files (`id -u`, `id -g`); default 1000.
+#   TZ          time zone, for example Europe/Paris; default Etc/UTC.
+# Each app keeps its configuration in ./config/<app>. In Parlarr, add Sonarr at
+# http://sonarr:8989 and Radarr at http://radarr:7878 (Settings → Connect). Inside the stack the
+# other apps reach Parlarr at http://parlarr:9797: in the webhook URL Parlarr shows for Sonarr
+# and Radarr, replace the address your browser used (for example http://127.0.0.1:9797) with it.
+#
+# "Authentication required: Disabled for local addresses" still asks for the login when the
+# published port is reached through Docker Desktop or the container's gateway, because every
+# client then arrives from the forwarder's address (Settings → General → Trusted port forwarders).
+#
+# Transcribing on a Mac with whisper-server instead of inside the container: see
+# docker-compose.mac-whisper.yml.
+
+name: parlarr
+
+x-common-env: &common-env
+  PUID: ${PUID:-1000}
+  PGID: ${PGID:-1000}
+  TZ: ${TZ:-Etc/UTC}
+
+services:
+  parlarr:
+    image: ghcr.io/signal15/parlarr:latest
+    # From a source checkout, `docker compose up --build` builds the image instead.
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      <<: *common-env
+      UMASK: "022"
+      # PARLARR_URL_BASE: /parlarr        # when served under a sub-path by a reverse proxy
+      # PARLARR_DATABASE_URL: postgresql://parlarr:secret@postgres:5432/parlarr
+    volumes:
+      # Parlarr takes ownership of /config at start (PUID:PGID) but not of mounts nested under it
+      # (for example a shared model cache at /config/models): make those writable by PUID:PGID.
+      - ./config/parlarr:/config
+      - ${MEDIA_DIR:-./media}:/data/media
+    ports:
+      - "9797:9797"
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    environment: *common-env
+    volumes:
+      - ./config/sonarr:/config
+      - ${MEDIA_DIR:-./media}:/data/media
+    ports:
+      - "8989:8989"
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    environment: *common-env
+    volumes:
+      - ./config/radarr:/config
+      - ${MEDIA_DIR:-./media}:/data/media
+    ports:
+      - "7878:7878"
+    restart: unless-stopped
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    environment: *common-env
+    volumes:
+      - ./config/bazarr:/config
+      - ${MEDIA_DIR:-./media}:/data/media
+    ports:
+      - "6767:6767"
+    restart: unless-stopped

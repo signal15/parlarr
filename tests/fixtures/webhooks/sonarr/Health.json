@@ -1,0 +1,8 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "Health",
+  "level": "warning",
+  "message": "Invented health warning",
+  "type": "IndexerStatusCheck"
+}

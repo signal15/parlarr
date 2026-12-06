@@ -1,0 +1,53 @@
+{
+  "appName": "Parlarr",
+  "home": "{{name}} home",
+  "skipToContent": "Skip to content",
+  "nav": {
+    "open": "Open navigation",
+    "close": "Close navigation"
+  },
+  "search": {
+    "label": "Search the library",
+    "placeholder": "Search",
+    "open": "Search",
+    "clear": "Clear search",
+    "movies": "Movies",
+    "series": "Series",
+    "inLists": "Search in lists",
+    "searchMovies": "Search movies for “{{term}}”",
+    "searchSeries": "Search series for “{{term}}”",
+    "noResults": "No titles match",
+    "failed": "Search failed — {{message}}"
+  },
+  "job": {
+    "title": "Job {{id}}"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "socket": {
+    "reconnecting": "Reconnecting…",
+    "lost": "Connection lost"
+  },
+  "sync": {
+    "running": "Library sync running"
+  },
+  "user": {
+    "menu": "Account",
+    "logout": "Log out"
+  },
+  "banners": {
+    "disconnected": "Connection lost. Reconnecting…",
+    "disconnectedRetry_one": "Connection lost. Reconnecting in {{count}} second…",
+    "disconnectedRetry_other": "Connection lost. Reconnecting in {{count}} seconds…",
+    "restarting": "Parlarr is restarting…",
+    "shutDown": "Parlarr has shut down."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "heading": "There is nothing at this address",
+    "body": "The page may have moved, or the link is wrong.",
+    "toMovies": "Go to Movies"
+  }
+}

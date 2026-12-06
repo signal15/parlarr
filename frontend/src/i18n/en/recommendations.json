@@ -1,0 +1,269 @@
+{
+  "titles": {
+    "recommendations": "Recommended",
+    "add": "Add manually",
+    "rules": "Auto-generate rules"
+  },
+  "toolbar": {
+    "refresh": "Refresh",
+    "select": "Select",
+    "selectDone": "Done",
+    "addRule": "Add rule",
+    "rules": "Rules",
+    "add": "Add manually",
+    "filtersActive_zero": "Filters",
+    "filtersActive_one": "Filters ({{count}} active)",
+    "filtersActive_other": "Filters ({{count}} active)"
+  },
+  "filters": {
+    "language": "Language",
+    "allLanguages": "All languages",
+    "kind": "Kind",
+    "kinds": {
+      "all": "All",
+      "movie": "Movies",
+      "series": "Series"
+    },
+    "minScore": "Minimum score",
+    "minScoreValue": "Score {{value}} or more",
+    "connection": "Library",
+    "allConnections": "All libraries"
+  },
+  "columns": {
+    "title": "Title",
+    "language": "Language",
+    "score": "Score",
+    "estimate": "Estimate",
+    "status": "Status",
+    "action": "Generate"
+  },
+  "kind": {
+    "movie": "Movie",
+    "series": "Series"
+  },
+  "score": {
+    "open": "Score {{score}} of 100, show why",
+    "heading": "Why {{score}} of 100",
+    "points": "{{points}} of {{max}}"
+  },
+  "factors": {
+    "language": "Language",
+    "source_quality": "Source quality",
+    "cost": "Cost",
+    "popularity": "Popularity",
+    "audio_language": "Audio language"
+  },
+  "estimate": {
+    "range": "{{low}} to {{high}}",
+    "unknownPrice": "Unknown price",
+    "time": "~{{duration}}",
+    "cues": "{{count}} cues"
+  },
+  "generate": {
+    "button": "Generate",
+    "label": "Generate {{title}}",
+    "queued": "Queued",
+    "toast_one": "{{count}} job queued",
+    "toast_other": "{{count}} jobs queued",
+    "skipped_one": "{{count}} file skipped: {{reasons}}",
+    "skipped_other": "{{count}} files skipped: {{reasons}}",
+    "nothing": "Nothing was queued",
+    "openJob": "Open job",
+    "failed": "Could not queue the jobs"
+  },
+  "bulk": {
+    "label": "Bulk actions",
+    "selected_one": "{{count}} title selected",
+    "selected_other": "{{count}} titles selected",
+    "generate": "Generate selected",
+    "exit": "Done"
+  },
+  "confirm": {
+    "title_one": "Generate {{count}} title",
+    "title_other": "Generate {{count}} titles",
+    "cost": "Estimated cost",
+    "time": "Estimated time",
+    "budget": "Budget left",
+    "budgetToday": "{{left}} today",
+    "budgetMonth": "{{left}} this month",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "estimateUnavailable": "Estimate unavailable",
+    "unknownPrice": "Unknown price: the translation model has no entry in the price table.",
+    "aboveLimit": "More than the per-job budget of {{limit}}: the jobs that cost more pause until you resume them.",
+    "priority": "Priority",
+    "priorities": {
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    },
+    "note": "Each title uses the language it was recommended for; the layout comes from Settings.",
+    "submit": "Generate"
+  },
+  "empty": {
+    "noLearning": {
+      "title": "Add a learning language",
+      "body": "Recommendations are titles in a language you are learning. Add one to get started.",
+      "action": "Add a learning language"
+    },
+    "none": {
+      "title": "No recommendations right now",
+      "body": "Nothing in your library matches your learning languages and has a usable source yet.",
+      "refreshed": "Last refreshed <when></when>",
+      "never": "Not refreshed yet",
+      "action": "Refresh now"
+    },
+    "filtered": {
+      "title": "No recommendations match these filters",
+      "body": "Try another language, kind or a lower minimum score."
+    }
+  },
+  "refresh": {
+    "started": "Refreshing recommendations",
+    "failed": "Could not start the refresh"
+  },
+  "events": {
+    "new_one": "{{count}} new recommendation",
+    "new_other": "{{count}} new recommendations"
+  },
+  "rules": {
+    "caption": "Auto-generate rules",
+    "columns": {
+      "name": "Name",
+      "enabled": "Enabled",
+      "triggers": "Triggers",
+      "kinds": "Kinds",
+      "filters": "Filters",
+      "scope": "Episodes",
+      "layout": "Layout",
+      "limits": "Limits",
+      "lastRun": "Last run"
+    },
+    "enable": "Enable {{name}}",
+    "triggers": {
+      "onImport": "On import",
+      "scheduled": "Scheduled"
+    },
+    "any": "Any",
+    "filterParts": {
+      "connections": "Libraries: {{value}}",
+      "languages": "Languages: {{value}}",
+      "tags": "Tags: {{value}}",
+      "qualityProfiles": "Quality: {{value}}"
+    },
+    "scope": {
+      "all": "Whole series",
+      "latest_season": "Latest season",
+      "new_only": "New episodes only"
+    },
+    "scopeHelp": {
+      "all": "Every episode file of a matching series.",
+      "latest_season": "Only the highest season number that has files.",
+      "new_only": "Only episodes imported after the rule was created."
+    },
+    "layout": {
+      "default": "From settings",
+      "inline": "Inline",
+      "column": "Columns",
+      "both": "Both"
+    },
+    "limits": {
+      "perItem": "At most {{cost}} per item",
+      "noPerItem": "No per-item limit",
+      "perRun_one": "{{count}} item per run",
+      "perRun_other": "{{count}} items per run"
+    },
+    "never": "Never",
+    "actions": {
+      "edit": "Edit",
+      "run": "Run now",
+      "delete": "Delete"
+    },
+    "run": {
+      "queued": "Rule run queued",
+      "already": "A run of this rule is already queued",
+      "failed": "Could not run the rule"
+    },
+    "delete": {
+      "title": "Delete rule",
+      "message": "Delete the rule \"{{name}}\"? Jobs it already queued keep running.",
+      "confirm": "Delete rule",
+      "done": "Rule deleted"
+    },
+    "empty": {
+      "title": "No rules yet",
+      "body": "Rules queue generation automatically when titles are imported or on a schedule, within your budget.",
+      "action": "Add rule"
+    },
+    "toggleFailed": "Could not change the rule"
+  },
+  "editor": {
+    "titleNew": "Add rule",
+    "titleEdit": "Edit rule",
+    "name": "Name",
+    "enabled": "Enabled",
+    "triggers": "Triggers",
+    "onImport": "On import",
+    "onImportHelp": "When Sonarr or Radarr imports a file.",
+    "scheduled": "Scheduled",
+    "scheduledHelp": "In the daily auto-generate task.",
+    "triggerRequired": "Choose at least one trigger.",
+    "kinds": "Kinds",
+    "kindRequired": "Choose movies, series or both.",
+    "connections": "Libraries",
+    "languages": "Languages",
+    "tags": "Tags",
+    "tagsHelp": "Press Enter after each tag. Empty means any tag.",
+    "qualityProfiles": "Quality profiles",
+    "qualityHelp": "Press Enter after each profile name. Empty means any.",
+    "anyHelp": "Empty means any.",
+    "episodeScope": "Episodes",
+    "layout": "Layout",
+    "maxCost": "Max cost per item",
+    "maxCostHelp": "Items whose estimate is higher are skipped. Empty means no limit; budgets still apply.",
+    "maxItems": "Max items per run",
+    "noLimit": "No limit",
+    "nameRequired": "Enter a name.",
+    "preview": "Preview",
+    "previewHeading": "Preview",
+    "previewMatches_one": "{{count}} file matches now",
+    "previewMatches_other": "{{count}} files match now",
+    "previewCost": "Estimated cost {{cost}}",
+    "previewUnknown": "Estimated cost unknown",
+    "previewMore_one": "and {{count}} more",
+    "previewMore_other": "and {{count}} more",
+    "previewNone": "Nothing matches right now.",
+    "save": "Save",
+    "saved": "Rule saved",
+    "failed": "Could not save the rule"
+  },
+  "add": {
+    "tabs": {
+      "library": "From library",
+      "path": "By file path"
+    },
+    "search": "Search the library",
+    "searchPlaceholder": "Title of a movie or series",
+    "searchHint": "Type at least two characters to search your Sonarr and Radarr titles.",
+    "noResults": "No titles match \"{{term}}\".",
+    "noResultsHint": "Check the spelling, or switch to By file path to pick the file directly.",
+    "browser": "Files",
+    "roots": "Library and filesystem roots",
+    "up": "Up",
+    "path": "Folder",
+    "go": "Open folder",
+    "emptyFolder": "No folders or video files here.",
+    "selectFile": "Select {{name}}",
+    "selected_one": "{{count}} file selected",
+    "selected_other": "{{count}} files selected",
+    "clear": "Clear",
+    "language": "Language",
+    "automatic": "Automatic",
+    "layout": "Layout",
+    "generate": "Generate",
+    "estimate": "Estimated cost {{cost}} · {{time}}",
+    "estimateUnknown": "Unknown price · {{time}}",
+    "estimateUnavailable": "Estimate unavailable",
+    "skippedTitle": "Skipped files"
+  }
+}

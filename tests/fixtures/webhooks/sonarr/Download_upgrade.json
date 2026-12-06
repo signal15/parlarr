@@ -1,0 +1,43 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "Download",
+  "isUpgrade": true,
+  "series": {
+    "id": 1,
+    "title": "Les Escargots de Minuit",
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)",
+    "tvdbId": 8001,
+    "imdbId": "tt9000001"
+  },
+  "episodes": [
+    {
+      "id": 111,
+      "seasonNumber": 1,
+      "episodeNumber": 1,
+      "title": "La Pluie"
+    }
+  ],
+  "episodeFile": {
+    "id": 11101,
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)/Season 01/Les Escargots de Minuit - S01E01 - La Pluie.mkv",
+    "relativePath": "Season 01/Les Escargots de Minuit - S01E01 - La Pluie.mkv",
+    "size": 1786903,
+    "mediaInfo": {
+      "audioLanguages": [
+        "fre"
+      ],
+      "subtitles": [
+        "fre",
+        "eng"
+      ]
+    }
+  },
+  "deletedFiles": [
+    {
+      "id": 1101,
+      "path": "$media_root/tv/Les Escargots de Minuit (2023)/Season 01/Les Escargots de Minuit - S01E01 - La Pluie.mkv",
+      "relativePath": "Season 01/Les Escargots de Minuit - S01E01 - La Pluie.mkv"
+    }
+  ]
+}

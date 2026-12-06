@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an idea or an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem or the goal, in your own words. How do you work around it today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could Parlarr help?
+      description: The behaviour you have in mind. Screenshots or sketches are welcome (no film frames, please).
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: Languages, players or integrations involved, links to similar features in other apps.

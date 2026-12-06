@@ -1,0 +1,90 @@
+/* Live preview panel of the Output & Style tab (03-ui.md §7.6). */
+.panel {
+  margin-bottom: var(--mantine-spacing-lg);
+  padding: var(--mantine-spacing-md);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--parlarr-bg-surface);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--mantine-h3-font-size);
+  line-height: var(--mantine-h3-line-height);
+  font-weight: 600;
+}
+
+/* The rendered frame keeps the 16:9 PlayRes shape; video frames of other shapes letterbox. */
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  background: #000;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.overlay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  padding: 6px;
+  border-radius: var(--mantine-radius-md);
+  background: rgb(0 0 0 / 55%);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border: 1px dashed var(--parlarr-border-input);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--parlarr-text-secondary);
+}
+.placeholder:hover {
+  background: var(--parlarr-bg-hover);
+  color: var(--parlarr-text);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  align-items: center;
+}
+
+/*
+ * From `lg` up the panel becomes a sticky right column beside the generic form: the tab body
+ * (the panel's parent) turns into a two-column grid; every other child stays in column 1.
+ */
+@media (min-width: 75em) {
+  :global(div):has(> .panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 36%, 500px);
+    column-gap: var(--mantine-spacing-xl);
+    align-items: start;
+  }
+  :global(div):has(> .panel) > * {
+    grid-column: 1;
+  }
+  :global(div):has(> .panel) > .panel {
+    grid-column: 2;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: calc(var(--app-shell-header-offset, 0px) + var(--parlarr-toolbar-height) + var(--mantine-spacing-md));
+    margin-bottom: 0;
+  }
+}

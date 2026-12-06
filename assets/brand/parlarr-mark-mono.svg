@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
+  <title>Parlarr</title>
+  <!-- One-colour mark (mask-icon, Safari pinned tab, single-colour print): fish silhouette with the eye as a hole. Recolour the fill as needed. -->
+  <path fill="#000000" fill-rule="evenodd" d="M24 416 C72 392 112 344 128 280 C92 256 52 200 32 136 C96 144 148 168 180 212 C212 148 272 96 360 96 C440 96 488 136 496 200 L448 236 L496 272 C496 352 464 416 400 416 Z M320 176 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0 Z"/>
+</svg>

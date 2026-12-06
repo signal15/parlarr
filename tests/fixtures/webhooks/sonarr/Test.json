@@ -1,0 +1,18 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "Test",
+  "series": {
+    "id": 1,
+    "title": "Test Title",
+    "path": "/testpath"
+  },
+  "episodes": [
+    {
+      "id": 123,
+      "seasonNumber": 1,
+      "episodeNumber": 1,
+      "title": "Test title"
+    }
+  ]
+}

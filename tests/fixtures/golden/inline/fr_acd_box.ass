@@ -1,0 +1,14 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H66000000,&H66000000,1,0,0,0,100,100,0,0,4,0,3.5,2,80,80,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:10.00,Learn,,0,0,0,,{\c&HE4917D&}On {\c&H0582D7&}se {\c&HF9B100&}retrouve {\c&H2A63FE&}demain {\c&HFF75B9&}devant {\c&H00AD1D&}la {\c&HC14BFF&}gare ?\N{\fs42\i1\b0}{\c&HE4917D&}we {\c&H0582D7&}each-other {\c&HF9B100&}meet {\c&H2A63FE&}tomorrow {\c&HFF75B9&}outside {\c&H00AD1D&}the {\c&HC14BFF&}station{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}Shall we meet outside the station tomorrow?

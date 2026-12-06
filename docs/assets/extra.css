@@ -1,0 +1,32 @@
+/* Keep setting, field and parameter names on one line in reference tables (they hold dots and
+   brackets, and the theme would otherwise break them anywhere). */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+  word-break: normal;
+}
+
+/* Colours: the app's parlarr accent (docs/design/03-ui.md section 9.2), selected by
+   `primary: custom` and `accent: custom` in mkdocs.yml. The header uses `accent-filled` (white
+   text, 5.87:1 light and 4.92:1 dark); links, the active navigation entry and the focus outline
+   use `accent` (4.5:1 or more on the page background). */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0b6f7c;
+  --md-primary-fg-color--light: #0e7c8a;
+  --md-primary-fg-color--dark: #08596a;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-accent-fg-color: #0b6f7c;
+  --md-accent-fg-color--transparent: #0b6f7c1a;
+  --md-typeset-a-color: #0b6f7c;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0e7c8a;
+  --md-primary-fg-color--light: #22a9b9;
+  --md-primary-fg-color--dark: #0b6f7c;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-accent-fg-color: #4cc3d1;
+  --md-accent-fg-color--transparent: #4cc3d11a;
+  --md-typeset-a-color: #4cc3d1;
+}

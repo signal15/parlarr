@@ -1,0 +1,57 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,80,80,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(668,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HE4917D&}今日
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(668,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}today
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(756,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H0582D7&}は
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(832,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HF9B100&}雨
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(832,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}rain
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(908,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H2A63FE&}が
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1016,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HFF75B9&}降って
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1016,984)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}falling
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1164,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H00AD1D&}います
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1164,984)\q2\fnNoto Sans\fs42\b0\i1\c&H00AD1D&}is
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1272,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HC14BFF&}。
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}It's raining today.
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(748,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HE4917D&}駅
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(748,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}station
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(844,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H0582D7&}は
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(933,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HF9B100&}どこ
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(933,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}where
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1043,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H2A63FE&}です
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1043,984)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}is
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1131,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HFF75B9&}か
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1199,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H00AD1D&}？
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}Where is the station?
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(758,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HE4917D&}ちょっと
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(758,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}just
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(926,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H0582D7&}待って
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(926,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}wait
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1094,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HF9B100&}ください
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1094,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}please
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1222,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H2A63FE&}。
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}Please wait a moment.
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(543,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HE4917D&}明日
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(543,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}tomorrow
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(660,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H0582D7&}、
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(766,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HF9B100&}一緒
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(766,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}together
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(872,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H2A63FE&}に
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(961,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HFF75B9&}映画
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(961,984)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}movie
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1050,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H00AD1D&}を
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1203,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HC14BFF&}見ません
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1203,984)\q2\fnNoto Sans\fs42\b0\i1\c&HC14BFF&}won't we watch
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1357,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&H00FF55&}か
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1425,942)\q2\fnNoto Sans CJK JP\fs58\b1\i0\c&HE4917D&}？
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}Why don't we watch a movie together tomorrow?

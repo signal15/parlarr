@@ -1,0 +1,60 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Security problems go through **Security → Report a vulnerability**
+        instead (see SECURITY.md). Please never paste API keys, passwords, webhook URLs (they
+        contain your API key) or copyrighted subtitle text.
+  - type: input
+    id: version
+    attributes:
+      label: Parlarr version
+      description: System → Status, or `docker exec parlarr parlarr --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run Parlarr?
+      options:
+        - Docker
+        - Docker Compose
+        - Unraid
+        - TrueNAS SCALE
+        - Portainer
+        - From source
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Choose …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Setup
+      description: Transcription backend, translation provider, reverse proxy, Sonarr/Radarr/Bazarr versions, player — whatever is relevant.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From System → Logs (debug level helps). Parlarr redacts secrets, but check for paths or titles you would rather not share.
+      render: text

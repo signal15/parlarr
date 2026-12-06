@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parlarr — colour-coded language-learning subtitles for your library</title>
+<meta name="description" content="Parlarr is a free, self-hosted *arr-style app that writes colour-coded language-learning subtitles for the films and series in your Sonarr and Radarr library, in the language you learn and glossed in your own.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141D3A" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://parlarr.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parlarr">
+<meta property="og:url" content="https://parlarr.app/">
+<meta property="og:title" content="Parlarr">
+<meta property="og:description" content="Every word in its own colour, its meaning underneath in the same colour, and a natural translation. Free and self-hosted.">
+<meta property="og:image" content="https://parlarr.app/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The French line “Chaque mot a sa couleur. Son sens aussi.” with each word in its own colour and its English gloss underneath in the same colour.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/parlarr-mark-small.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/parlarr-icon-180.png">
+<link rel="mask-icon" href="/img/parlarr-mark-mono.svg" color="#1E7FCB">
+<link rel="preload" href="/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/noto-sans-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">
+      <picture>
+        <source srcset="/img/parlarr-logo.svg" media="(prefers-color-scheme: dark)">
+        <img src="/img/parlarr-logo-light.svg" width="157" height="40" alt="Parlarr home">
+      </picture>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="/docs/">Docs</a></li>
+        <li><a href="https://github.com/signal15/parlarr">GitHub</a></li>
+      </ul>
+    </nav>
+    <a class="donate" href="https://www.paypal.com/donate/?hosted_button_id=MSQPHLCM9CEUJ"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4 7.4 4c2 0 3.6 1.1 4.6 2.7C13 5.1 14.6 4 16.6 4 20 4 22.4 7.6 21.2 11.1 19.5 15.9 12 20.5 12 20.5z"/></svg>Donate</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-in">
+    <p class="cue cue-xl r1" lang="fr" aria-hidden="true"><span class="grp"><span class="u c1"><span class="w">Chaque</span><span class="g">each</span></span> <span class="u c2"><span class="w">mot</span><span class="g">word</span></span></span> <span class="grp"><span class="u c3"><span class="w">a</span><span class="g">has</span></span> <span class="u c4"><span class="w">sa</span><span class="g">its</span></span> <span class="u c5"><span class="w">couleur.</span><span class="g">colour</span></span></span></p>
+    <p class="cue cue-xl r2" lang="fr" aria-hidden="true"><span class="grp"><span class="u c6"><span class="w">Son</span><span class="g">its</span></span> <span class="u c7"><span class="w">sens</span><span class="g">meaning</span></span> <span class="u c8"><span class="w">aussi.</span><span class="g">too</span></span></span></p>
+    <h1 id="hero-h"><span>Every word gets a colour.</span> <span>So does its meaning.</span></h1>
+    <div class="hero-side">
+      <p class="lead"><span class="sr-only">Above, the French line “<span lang="fr">Chaque mot a sa couleur. Son sens aussi.</span>” is shown with an English gloss under each word. </span>You just read a line of French. Parlarr is a free, self-hosted *arr app that writes language-learning subtitles like that for the films and series in your Sonarr and Radarr library. Spanish, Japanese, Russian, Arabic, Mandarin and <a href="#languages">many more</a> work the same way, glossed in your language.</p>
+      <p class="actions">
+        <a class="btn btn-solid" href="#install">Install with Docker</a>
+        <a class="btn btn-line" href="/docs/">Read the docs</a>
+      </p>
+      <p class="fine">Free software under AGPL-3.0-or-later. One Docker image for amd64 and arm64, on port 9797.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec watch" id="watch" aria-labelledby="watch-h">
+  <div class="wrap">
+    <div class="head head-split">
+      <h2 id="watch-h" class="h2">What watching with Parlarr looks like</h2>
+      <p class="intro">Three real scenes, each with the subtitles Parlarr wrote for it: a short film in Spanish, a TV debate in French and a short film in Hindi. Here they are glossed in English; yours are glossed in your own language. Tap or click a scene to see it full size.</p>
+    </div>
+    <div class="scenes">
+      <figure class="scene scene-lead">
+        <a class="scene-full" href="/img/frames/es-1920.webp">
+          <span class="sr-only">Open the Spanish scene at full size: </span>
+          <picture>
+            <source type="image/webp" srcset="/img/frames/es-720.webp 720w, /img/frames/es-1280.webp 1280w, /img/frames/es-1920.webp 1920w" sizes="(max-width: 640px) 100vw, 92vw">
+            <img src="/img/frames/es-1280.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="A young woman with dark hair and a fringe leans towards the camera in a dim room lit in red. Parlarr’s subtitle shows the Spanish line “¿Vos querés que yo vaya o no?” with each word in its own colour, the English gloss “you want that I go or not” under the words in the same colours, and the translation “Do you want me to come or not?”">
+          </picture>
+        </a>
+        <figcaption>
+          <p><strong>Spanish</strong>, glossed in English.</p>
+          <p class="credit">From <cite lang="es">Pasión Oriental</cite> (2017) by Santiago Korovsky, <a href="https://creativecommons.org/licenses/by/3.0/">CC&nbsp;BY&nbsp;3.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Pasi%C3%B3n_Oriental.webm">source page</a>. Subtitles added by Parlarr.</p>
+        </figcaption>
+      </figure>
+      <figure class="scene">
+        <a class="scene-full" href="/img/frames/fr-1920.webp">
+          <span class="sr-only">Open the French scene at full size: </span>
+          <picture>
+            <source type="image/webp" srcset="/img/frames/fr-720.webp 720w, /img/frames/fr-1280.webp 1280w, /img/frames/fr-1920.webp 1920w" sizes="(max-width: 640px) 100vw, (max-width: 860px) 92vw, 46vw">
+            <img src="/img/frames/fr-1280.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="A presenter in a dark suit and a striped tie speaks in a television studio, a city skyline behind him. Parlarr’s subtitle shows the French line “Et tout à l'heure, nous allons revenir évidemment là-dessus” with each word in its own colour, the English gloss “and all at the hour we go come back obviously on that” under the words in the same colours, and the translation “And of course we'll come back to that later”.">
+          </picture>
+        </a>
+        <figcaption>
+          <p><strong>French</strong>, glossed in English.</p>
+          <p class="credit">From <cite lang="fr">Washington Forum: La crise politique au Togo, marquée par des manifestations de l’opposition et des contre-manifestations du parti au pouvoir</cite> (2017) by Voice of America (VOA Afrique), <a href="https://commons.wikimedia.org/wiki/Template:PD-USGov-VOA">public domain</a>, <a href="https://commons.wikimedia.org/wiki/File:Washington_Forum-_La_crise_politique_au_Togo,_marqu%C3%A9e_par_des_manifestations_de_l%E2%80%99opposition_et_des_contre-manifestations_du_parti_au_pouvoir.webm">source page</a>. Subtitles added by Parlarr.</p>
+        </figcaption>
+      </figure>
+      <figure class="scene">
+        <a class="scene-full" href="/img/frames/hi-1920.webp">
+          <span class="sr-only">Open the Hindi scene at full size: </span>
+          <picture>
+            <source type="image/webp" srcset="/img/frames/hi-720.webp 720w, /img/frames/hi-1280.webp 1280w, /img/frames/hi-1920.webp 1920w" sizes="(max-width: 640px) 100vw, (max-width: 860px) 92vw, 46vw">
+            <img src="/img/frames/hi-1280.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="A smiling man in a checked jacket sits at a desk and gestures with one hand. Parlarr’s subtitle shows the Hindi line “हमारी नेहा भी उन में से एक है” with each word in its own colour, the romanisation “hamārī Nehā bhī un meṃ se ek hai” and the English gloss “our Neha also them in from one is” under the words in the same colours, and the translation “Our Neha is one of them too.”">
+          </picture>
+        </a>
+        <figcaption>
+          <p><strong>Hindi</strong>, glossed in English, with a romanisation in Latin letters.</p>
+          <p class="credit">From <cite>The College Fees</cite> (2018) by Deepak Ramteke, <a href="https://creativecommons.org/licenses/by/4.0/">CC&nbsp;BY&nbsp;4.0</a>, <a href="https://archive.org/details/TheCollegeFeesShortFilm">source page</a>. Subtitles added by Parlarr.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<figure class="screen" id="screen">
+  <div class="screen-in">
+    <p class="meta wrap"><span class="file">Example Film (2024).fr.learn.ass</span> <span class="tc" id="tc" aria-hidden="true">0:00:01.20 → 0:00:07.40</span></p>
+    <div class="sub" aria-hidden="true">
+      <p class="sub-src" lang="fr"><span class="u c1"><span class="w">C’est</span><span class="g">it is</span></span><span class="u c2"><span class="w">pas</span><span class="g">not</span></span><span class="u c3"><span class="w">grave,</span><span class="g">serious</span></span><span class="u c4"><span class="w">on</span><span class="g">we</span></span><span class="u c5"><span class="w">prendra</span><span class="g">will-take</span></span><span class="u c6"><span class="w">le</span><span class="g">the</span></span><span class="u c7"><span class="w">prochain</span><span class="g">next</span></span><span class="u c8"><span class="w">train.</span><span class="g">train</span></span></p>
+      <p class="sub-tr">No big deal, we’ll catch the next train.</p>
+    </div>
+    <p class="sr-only" id="said">French: <span lang="fr">C’est pas grave, on prendra le prochain train.</span> Word for word: it is, not, serious, we, will-take, the, next, train. Translation: No big deal, we’ll catch the next train.</p>
+    <div class="bar wrap">
+      <fieldset class="lay">
+        <legend class="sr-only">Subtitle layout</legend>
+        <input type="radio" name="layout" id="lay-inline" value="inline"><label for="lay-inline">Inline</label>
+        <input type="radio" name="layout" id="lay-column" value="column" checked><label for="lay-column">Column</label>
+      </fieldset>
+    </div>
+    <details class="ass wrap">
+      <summary>Show this line in the <code>.ass</code> file</summary>
+      <pre><code id="ass-code">Dialogue: 0,0:00:01.20,0:00:07.40,Learn,,0,0,0,,<span class="a-tag c1">{\c&amp;HE4917D&amp;}</span><span class="a-w c1">C’est </span><span class="a-tag c2">{\c&amp;H0582D7&amp;}</span><span class="a-w c2">pas </span><span class="a-tag c3">{\c&amp;HF9B100&amp;}</span><span class="a-w c3">grave, </span><span class="a-tag c4">{\c&amp;H2A63FE&amp;}</span><span class="a-w c4">on </span><span class="a-tag c5">{\c&amp;HFF75B9&amp;}</span><span class="a-w c5">prendra </span><span class="a-tag c6">{\c&amp;H00AD1D&amp;}</span><span class="a-w c6">le </span><span class="a-tag c7">{\c&amp;HC14BFF&amp;}</span><span class="a-w c7">prochain </span><span class="a-tag c8">{\c&amp;H00FF55&amp;}</span><span class="a-w c8">train.</span><span class="a-nl">\N</span><span class="a-tag">{\fs42\i1\b0}</span><span class="a-tag c1">{\c&amp;HE4917D&amp;}</span><span class="a-w c1">it is </span><span class="a-tag c2">{\c&amp;H0582D7&amp;}</span><span class="a-w c2">not </span><span class="a-tag c3">{\c&amp;HF9B100&amp;}</span><span class="a-w c3">serious </span><span class="a-tag c4">{\c&amp;H2A63FE&amp;}</span><span class="a-w c4">we </span><span class="a-tag c5">{\c&amp;HFF75B9&amp;}</span><span class="a-w c5">will-take </span><span class="a-tag c6">{\c&amp;H00AD1D&amp;}</span><span class="a-w c6">the </span><span class="a-tag c7">{\c&amp;HC14BFF&amp;}</span><span class="a-w c7">next </span><span class="a-tag c8">{\c&amp;H00FF55&amp;}</span><span class="a-w c8">train</span><span class="a-tag">{\i0\b1\fs58}</span><span class="a-nl">\N</span><span class="a-tag">{\c&amp;HFFFFFF&amp;\fs46\b0}</span>No big deal, we’ll catch the next train.</code></pre>
+      <p class="ass-note">The inline layout with the default style: a colour tag before each word, the gloss line at size 42 in italics, and the translation in white.</p>
+    </details>
+  </div>
+  <figcaption class="wrap screen-cap"><span>Invented French lines with an English gloss, set the way Parlarr sets every language: each word in its own colour, its gloss under it in the same colour, the natural translation in white. Drawn live in your browser; point at a word and the line waits while you read.</span></figcaption>
+</figure>
+
+<section class="sec" id="anatomy" aria-labelledby="anatomy-h">
+  <div class="wrap">
+    <div class="head head-split">
+      <h2 id="anatomy-h" class="h2">Three lines for every line of dialogue</h2>
+      <p class="intro">For every cue Parlarr writes three lines, four with transliteration. You see what each word means, in your own language, while you watch.</p>
+    </div>
+
+    <figure class="spec">
+      <div class="spec-screen">
+        <div class="spec-line" aria-hidden="true">
+          <span class="mks"><span>1</span><span>2</span><span>3</span><span>4</span></span>
+          <span class="u c1"><span class="w" lang="fr">Je</span><span class="t"></span><span class="g">I</span></span>
+          <span class="u c2"><span class="w" lang="fr">n’ai</span><span class="t"></span><span class="g">have</span></span>
+          <span class="u c3"><span class="w" lang="fr">jamais</span><span class="t"></span><span class="g">never</span></span>
+          <span class="u c4"><span class="w" lang="fr">vu</span><span class="t"></span><span class="g">seen</span></span>
+          <span class="u c5"><span class="w" lang="fr">la</span><span class="t"></span><span class="g">the</span></span>
+          <span class="u c6"><span class="w" lang="fr">mer.</span><span class="t"></span><span class="g">sea</span></span>
+          <span class="nat">I’ve never seen the sea.</span>
+        </div>
+      </div>
+      <figcaption><span class="sr-only">One cue, row by row: the French line “<span lang="fr">Je n’ai jamais vu la mer.</span>”, an empty transliteration row, the gloss “I have never seen the sea”, and the translation “I’ve never seen the sea.” </span>Row 2 stays empty here: French needs no transliteration. Hindi, Japanese, Russian, Arabic and Mandarin fill it, as the Hindi scene above and the examples below show.</figcaption>
+    </figure>
+
+    <ol class="rows">
+      <li><h3>The original line</h3><p>Each word in its own colour.</p></li>
+      <li><h3>A transliteration</h3><p>In Latin letters, only for scripts that need one: romaji for Japanese, Pinyin for Mandarin, a romanisation for Russian, Arabic, Korean, Thai or Hindi. Optional per language.</p></li>
+      <li><h3>A word-for-word gloss</h3><p>In your own language, smaller and in italics. Each gloss word has the colour of the word it translates.</p></li>
+      <li><h3>A natural translation</h3><p>In white, the whole line as you would say it.</p></li>
+    </ol>
+
+    <p class="small">Parlarr has two layouts. <strong>Inline</strong> centres each line and lets the colours carry the alignment; <strong>column</strong>, the one in the scenes above, places each gloss directly under its word, measured with the real font. Try both on the line above, and choose one globally or per title, or write both files. <a class="tlink" href="/docs/#two-layouts">See both layouts</a></p>
+  </div>
+</section>
+
+<section class="sec" id="languages" aria-labelledby="languages-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="cue" lang="it" aria-hidden="true"><span class="u c1"><span class="w">Che</span><span class="g" lang="en">which</span></span> <span class="u c2"><span class="w">lingua</span><span class="g" lang="en">language</span></span> <span class="u c3"><span class="w">stai</span><span class="g" lang="en">you-are</span></span> <span class="u c4"><span class="w">imparando?</span><span class="g" lang="en">learning</span></span></p>
+      <h2 id="languages-h" class="tr">Which language are you learning?</h2>
+    </div>
+    <p class="intro langs-intro">Any language to any language: Parlarr does not restrict language pairs. The language you learn and your own can be any two languages Parlarr knows, and it writes the same lines for every pair. Scripts you cannot read yet get a line in Latin letters.</p>
+    <div class="langs">
+      <figure class="lang">
+        <div class="lang-screen" aria-hidden="true">
+          <p class="lang-line" lang="es"><span class="u c1"><span class="w">Hoy</span><span class="g" lang="de">heute</span></span> <span class="u c2"><span class="w">no</span><span class="g" lang="de">nicht</span></span> <span class="u c3"><span class="w">puedo,</span><span class="g" lang="de">kann</span></span> <span class="u c4"><span class="w">te</span><span class="g" lang="de">dich</span></span> <span class="u c5"><span class="w">llamo</span><span class="g" lang="de">rufe-an</span></span> <span class="u c6"><span class="w">mañana.</span><span class="g" lang="de">morgen</span></span></p>
+          <p class="lang-tr" lang="de">Heute kann ich nicht, ich rufe dich morgen an.</p>
+        </div>
+        <figcaption><strong>Spanish</strong>, glossed in German.<span class="sr-only"> The line: <span lang="es">Hoy no puedo, te llamo mañana.</span> Word for word: <span lang="de">heute, nicht, kann, dich, rufe an, morgen</span>. Translation: <span lang="de">Heute kann ich nicht, ich rufe dich morgen an.</span></span></figcaption>
+      </figure>
+      <figure class="lang">
+        <div class="lang-screen" aria-hidden="true">
+          <p class="lang-line" lang="ja"><span class="u c1"><span class="w">今日は</span><span class="t" lang="ja-Latn">kyō wa</span><span class="g" lang="en">today</span></span> <span class="u c2"><span class="w">ちょっと</span><span class="t" lang="ja-Latn">chotto</span><span class="g" lang="en">a-bit</span></span> <span class="u c3"><span class="w">早く</span><span class="t" lang="ja-Latn">hayaku</span><span class="g" lang="en">early</span></span> <span class="u c4"><span class="w">帰るね。</span><span class="t" lang="ja-Latn">kaeru ne.</span><span class="g" lang="en">come-home</span></span></p>
+          <p class="lang-tr">I’ll be home a bit early today.</p>
+        </div>
+        <figcaption><strong>Japanese</strong>, glossed in English, with Hepburn romaji.<span class="sr-only"> The line: <span lang="ja">今日はちょっと早く帰るね。</span> In Hepburn romaji: <span lang="ja-Latn">kyō wa chotto hayaku kaeru ne.</span> Word for word: today, a bit, early, come home. Translation: I’ll be home a bit early today.</span></figcaption>
+      </figure>
+      <figure class="lang">
+        <div class="lang-screen" aria-hidden="true">
+          <p class="lang-line" lang="ru"><span class="u c1"><span class="w">Ты</span><span class="t" lang="ru-Latn">Ty</span><span class="g" lang="en">you</span></span> <span class="u c2"><span class="w">уже</span><span class="t" lang="ru-Latn">uzhe</span><span class="g" lang="en">already</span></span> <span class="u c3"><span class="w">купил</span><span class="t" lang="ru-Latn">kupil</span><span class="g" lang="en">bought</span></span> <span class="u c4"><span class="w">билеты</span><span class="t" lang="ru-Latn">bilety</span><span class="g" lang="en">tickets</span></span> <span class="u c5"><span class="w">на</span><span class="t" lang="ru-Latn">na</span><span class="g" lang="en">for</span></span> <span class="u c6"><span class="w">поезд?</span><span class="t" lang="ru-Latn">poyezd?</span><span class="g" lang="en">train</span></span></p>
+          <p class="lang-tr">Have you bought the train tickets yet?</p>
+        </div>
+        <figcaption><strong>Russian</strong>, glossed in English, with the BGN/PCGN romanisation.<span class="sr-only"> The line: <span lang="ru">Ты уже купил билеты на поезд?</span> In the BGN/PCGN romanisation: <span lang="ru-Latn">Ty uzhe kupil bilety na poyezd?</span> Word for word: you, already, bought, tickets, for, train. Translation: Have you bought the train tickets yet?</span></figcaption>
+      </figure>
+      <figure class="lang">
+        <div class="lang-screen" aria-hidden="true">
+          <p class="lang-line" lang="ar" dir="rtl"><span class="u c1"><span class="w">الجو</span><span class="t" lang="ar-Latn" dir="ltr">al-jaww</span><span class="g" lang="en" dir="ltr">the-weather</span></span> <span class="u c2"><span class="w">جميل</span><span class="t" lang="ar-Latn" dir="ltr">jamil</span><span class="g" lang="en" dir="ltr">beautiful</span></span> <span class="u c3"><span class="w">اليوم،</span><span class="t" lang="ar-Latn" dir="ltr">al-yawm,</span><span class="g" lang="en" dir="ltr">today</span></span> <span class="u c4"><span class="w">هيا</span><span class="t" lang="ar-Latn" dir="ltr">hayya</span><span class="g" lang="en" dir="ltr">come-on</span></span> <span class="u c5"><span class="w">نخرج.</span><span class="t" lang="ar-Latn" dir="ltr">nakhruj.</span><span class="g" lang="en" dir="ltr">we-go-out</span></span></p>
+          <p class="lang-tr">It’s a lovely day, let’s go out.</p>
+        </div>
+        <figcaption><strong>Arabic</strong>, glossed in English, right to left, with a practical romanisation.<span class="sr-only"> The line: <span lang="ar" dir="rtl">الجو جميل اليوم، هيا نخرج.</span> In a practical romanisation: <span lang="ar-Latn">al-jaww jamil al-yawm, hayya nakhruj.</span> Word for word: the weather, beautiful, today, come on, we go out. Translation: It’s a lovely day, let’s go out.</span></figcaption>
+      </figure>
+      <figure class="lang">
+        <div class="lang-screen" aria-hidden="true">
+          <p class="lang-line" lang="zh"><span class="u c1"><span class="w">我</span><span class="t" lang="zh-Latn">wǒ</span><span class="g" lang="en">I</span></span> <span class="u c2"><span class="w">想</span><span class="t" lang="zh-Latn">xiǎng</span><span class="g" lang="en">want</span></span> <span class="u c3"><span class="w">喝</span><span class="t" lang="zh-Latn">hē</span><span class="g" lang="en">drink</span></span> <span class="u c4"><span class="w">杯</span><span class="t" lang="zh-Latn">bēi</span><span class="g" lang="en">cup</span></span> <span class="u c5"><span class="w">热</span><span class="t" lang="zh-Latn">rè</span><span class="g" lang="en">hot</span></span> <span class="u c6"><span class="w">咖啡。</span><span class="t" lang="zh-Latn">kāfēi.</span><span class="g" lang="en">coffee</span></span></p>
+          <p class="lang-tr">I’d like a hot coffee.</p>
+        </div>
+        <figcaption><strong>Mandarin</strong>, glossed in English, with tone-marked Pinyin.<span class="sr-only"> The line: <span lang="zh">我想喝杯热咖啡。</span> In Pinyin: <span lang="zh-Latn">wǒ xiǎng hē bēi rè kāfēi.</span> Word for word: I, want, drink, cup, hot, coffee. Translation: I’d like a hot coffee.</span></figcaption>
+      </figure>
+      <figure class="lang">
+        <div class="lang-screen" aria-hidden="true">
+          <p class="lang-line" lang="en"><span class="u c1"><span class="w">I’m</span><span class="g" lang="es">estoy</span></span> <span class="u c2"><span class="w">running</span><span class="g" lang="es">corriendo</span></span> <span class="u c3"><span class="w">late,</span><span class="g" lang="es">tarde</span></span> <span class="u c4"><span class="w">save</span><span class="g" lang="es">guarda</span></span> <span class="u c5"><span class="w">me</span><span class="g" lang="es">me</span></span> <span class="u c6"><span class="w">a</span><span class="g" lang="es">un</span></span> <span class="u c7"><span class="w">seat!</span><span class="g" lang="es">asiento</span></span></p>
+          <p class="lang-tr" lang="es">Llego tarde, ¡guárdame un lugar!</p>
+        </div>
+        <figcaption><strong>English</strong>, glossed in Spanish.<span class="sr-only"> The line: <span lang="en">I’m running late, save me a seat!</span> Word for word: <span lang="es">estoy, corriendo, tarde, guarda, me, un, asiento</span>. Translation: <span lang="es">Llego tarde, ¡guárdame un lugar!</span></span></figcaption>
+      </figure>
+    </div>
+    <p class="small">Every line in these examples is invented. Each language you learn has its own transliteration switch and scheme: Hepburn, Kunrei or kana for Japanese; Pinyin for Mandarin and Jyutping for Cantonese; Revised Romanization for Korean; BGN/PCGN, scientific or ISO 9 for Cyrillic; ALA-LC or a practical scheme for Arabic, SBL or a practical scheme for Hebrew; RTGS for Thai; IAST or ISO 15919 for the Indic scripts; and more. <a class="tlink" href="/docs/guides/output/#transliteration-and-right-to-left-scripts">Transliteration and right-to-left scripts</a></p>
+  </div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="cue" lang="fr" aria-hidden="true"><span class="u c1"><span class="w">De</span><span class="g">from</span></span> <span class="u c2"><span class="w">votre</span><span class="g">your</span></span> <span class="u c3"><span class="w">bibliothèque</span><span class="g">library</span></span> <span class="u c4"><span class="w">à</span><span class="g">to</span></span> <span class="u c5"><span class="w">votre</span><span class="g">your</span></span> <span class="u c6"><span class="w">écran.</span><span class="g">screen</span></span></p>
+      <h2 id="how-h" class="tr">From your library to your screen</h2>
+    </div>
+
+    <ol class="steps">
+      <li class="step c1">
+        <span class="num" aria-hidden="true">1</span>
+        <div class="art" aria-hidden="true">
+          <p class="art-k">Radarr</p>
+          <p class="art-title">Example Film (2024)</p>
+          <p class="art-tags"><span class="chip c1">French</span><span class="chip c3">Japanese</span><span class="art-k">languages you learn</span></p>
+        </div>
+        <h3>Your library</h3>
+        <p>Parlarr syncs with Sonarr and Radarr, flags the titles in the languages you learn and recommends what to generate next. Rules can queue titles automatically, and webhooks pick up new files as they are imported.</p>
+      </li>
+      <li class="step c2">
+        <span class="num" aria-hidden="true">2</span>
+        <div class="art" aria-hidden="true">
+          <ul class="art-list">
+            <li class="off"><s>Text track, French, forced</s><span>skipped</span></li>
+            <li class="on">Example Film (2024).fr.srt<span>chosen</span></li>
+          </ul>
+          <p class="art-line" lang="fr">C’est pas grave, on prendra le <span class="typo">prochian</span> train.</p>
+        </div>
+        <h3>The best source text</h3>
+        <p>For each title Parlarr picks the best source, in an order you choose: a text subtitle track inside the video, a subtitle file next to it, a subtitle Bazarr downloaded, Whisper speech recognition when there is no usable subtitle, or OCR of image subtitles. Hybrid mode combines Whisper’s timing with the subtitle text. Forced and partial tracks are detected and skipped.</p>
+      </li>
+      <li class="step c3">
+        <span class="num" aria-hidden="true">3</span>
+        <div class="art" aria-hidden="true">
+          <p class="art-fix">prochian → prochain<span>typo, recorded</span></p>
+          <p class="art-cue" lang="fr"><span class="w c1">C’est</span> <span class="w c2">pas</span> <span class="w c3">grave,</span> <span class="w c4">on</span> <span class="w c5">prendra</span> <span class="w c6">le</span> <span class="w c7">prochain</span> <span class="w c8">train.</span></p>
+          <p class="art-gl"><span class="c1">it is</span> <span class="c2">not</span> <span class="c3">serious</span> <span class="c4">we</span> <span class="c5">will-take</span> <span class="c6">the</span> <span class="c7">next</span> <span class="c8">train</span></p>
+        </div>
+        <h3>A translation from the model you choose</h3>
+        <p>Anthropic, an OpenAI-compatible API such as OpenAI or OpenRouter, or a local Ollama writes the word-for-word gloss, the alignment and the natural translation. It also fixes obvious typos in the source and records what it changed. You see a cost estimate before every job.</p>
+      </li>
+      <li class="step c4">
+        <span class="num" aria-hidden="true">4</span>
+        <div class="art" aria-hidden="true">
+          <ul class="art-list">
+            <li class="off">Example Film (2024).mkv<span>unchanged</span></li>
+            <li class="on">Example Film (2024).fr.learn.ass<span>new</span></li>
+          </ul>
+          <p class="art-k">Rescan in Sonarr, Radarr, Jellyfin, Emby or Plex</p>
+        </div>
+        <h3>Colour-coded subtitles in your player</h3>
+        <p>Parlarr writes a standard <code>.ass</code> subtitle file next to the video, such as <code class="file">Example Film (2024).fr.learn.ass</code>, and asks Sonarr, Radarr, Jellyfin, Emby or Plex to rescan so the new track shows up.</p>
+      </li>
+    </ol>
+
+    <div class="how-foot">
+      <p class="note">Players built on libass and Jellyfin in a web browser show every colour. On Plex, set subtitle burn-in to “Always”. An optional SRT fallback works everywhere, without colours. <a class="tlink" href="/docs/players/">Player compatibility</a></p>
+      <ul class="links">
+        <li><a href="/docs/guides/integrations/">Integrations guide</a></li>
+        <li><a href="/docs/guides/transcription/">Transcription guide</a></li>
+        <li><a href="/docs/guides/translation/">Translation and costs</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="features" aria-labelledby="features-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="features-h" class="h2">Everything an *arr app should be</h2>
+    </div>
+
+    <ul class="features">
+      <li class="c1"><h3>Learning subtitles</h3><p>A colour-coded line in the language you learn, an aligned word-for-word gloss and a natural translation in your own, and an optional transliteration line. Inline or column layout, or both files.</p></li>
+      <li class="c2"><h3>Every source</h3><p>Embedded text tracks, sidecar files, Bazarr, Whisper transcription, optional OCR of image subtitle tracks, and Hybrid mode.</p></li>
+      <li class="c3"><h3>Costs under control</h3><p>An estimate before every job, a cost ledger, and per-job, daily and monthly budgets that pause the queue.</p></li>
+      <li class="c4"><h3>Review editor</h3><p>Fix a cue’s text, gloss or alignment and re-render without paying for another translation.</p></li>
+      <li class="c5"><h3>Style editor with live preview</h3><p>A colour-blind-safe palette that stays vivid on bright scenes, fonts per script, sizes, outline, backing box and embedded fonts.</p></li>
+      <li class="c6"><h3>Right-to-left and complex scripts</h3><p>Arabic and Hebrew read right to left in both layouts; Indic scripts are shaped correctly.</p></li>
+      <li class="c7"><h3>Safe with your files</h3><p>Parlarr writes next to the video, records every file it writes and never overwrites or deletes a file it did not create. It never modifies your media.</p></li>
+      <li class="c8"><h3>Familiar interface</h3><p>The Sonarr and Radarr layout in a dark or light theme, with an API key, login, backups, logs, health checks and an update check.</p></li>
+      <li class="c1"><h3>Notifications</h3><p>Webhook, Discord, Telegram, ntfy, Gotify, e-mail and Apprise, for finished and failed jobs, reached budgets and new recommendations.</p></li>
+      <li class="c2"><h3>One container</h3><p><code>linux/amd64</code> and <code>linux/arm64</code>, SQLite by default or PostgreSQL.</p></li>
+    </ul>
+
+    <div class="shots" data-tabs>
+      <h3 class="shots-h" id="shots-h">Inside Parlarr</h3>
+      <ul class="tabs">
+        <li><a class="c1" id="t-review" href="#s-review">Cue review</a></li>
+        <li><a class="c2" id="t-style" href="#s-style">Palette and style</a></li>
+        <li><a class="c3" id="t-library" href="#s-library">Library</a></li>
+        <li><a class="c4" id="t-title" href="#s-title">Title page</a></li>
+        <li><a class="c5" id="t-recs" href="#s-recs">Recommendations</a></li>
+        <li><a class="c6" id="t-costs" href="#s-costs">Costs</a></li>
+        <li><a class="c7" id="t-queue" href="#s-queue">Activity</a></li>
+      </ul>
+      <div class="panels">
+        <div class="panel" id="s-review"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/review-720.webp 720w, /img/review-1440.webp 1440w, /img/review-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/review-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="Parlarr’s cue review editor with the source text, the gloss for each word and a colour-coded preview of the line.">
+          </picture>
+          <figcaption>The review editor: fix a cue and re-render for free.</figcaption>
+        </figure></div>
+        <div class="panel" id="s-style"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/settings-output-style-720.webp 720w, /img/settings-output-style-1440.webp 1440w, /img/settings-output-style-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/settings-output-style-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="Parlarr’s Output and Style settings with the eight-colour word palette and a live subtitle preview.">
+          </picture>
+          <figcaption>The eight-colour palette, checked for colour blindness, with a live preview.</figcaption>
+        </figure></div>
+        <div class="panel" id="s-library"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/library-movies-720.webp 720w, /img/library-movies-1440.webp 1440w, /img/library-movies-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/library-movies-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="Parlarr’s movie library as a grid of posters, with a status bar under each.">
+          </picture>
+          <figcaption>Your Radarr library, with the titles that already have learning subtitles marked.</figcaption>
+        </figure></div>
+        <div class="panel" id="s-title"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/title-movie-720.webp 720w, /img/title-movie-1440.webp 1440w, /img/title-movie-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/title-movie-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="A title page in Parlarr showing its languages and the accepted and rejected subtitle tracks.">
+          </picture>
+          <figcaption>Each subtitle track gets a verdict: accepted, or rejected as forced or partial.</figcaption>
+        </figure></div>
+        <div class="panel" id="s-recs"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/recommendations-720.webp 720w, /img/recommendations-1440.webp 1440w, /img/recommendations-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/recommendations-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="Parlarr’s recommendations list with a score, a cost estimate and a Generate button for each title.">
+          </picture>
+          <figcaption>Recommendations with a cost estimate and a source plan for each title.</figcaption>
+        </figure></div>
+        <div class="panel" id="s-costs"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/activity-costs-720.webp 720w, /img/activity-costs-1440.webp 1440w, /img/activity-costs-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/activity-costs-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="Parlarr’s cost page with today’s and this month’s spending against their limits and a ledger of jobs.">
+          </picture>
+          <figcaption>A cost ledger for every job, with daily and monthly limits.</figcaption>
+        </figure></div>
+        <div class="panel" id="s-queue"><figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/img/activity-queue-720.webp 720w, /img/activity-queue-1440.webp 1440w, /img/activity-queue-2160.webp 2160w" sizes="(min-width: 1100px) 64vw, 92vw">
+            <img src="/img/activity-queue-1440.png" width="1440" height="900" loading="lazy" decoding="async" alt="Parlarr’s activity queue with two translation jobs in progress.">
+          </picture>
+          <figcaption>Jobs show their stage, progress and cost as they run.</figcaption>
+        </figure></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="private" aria-labelledby="private-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="cue" lang="fr" aria-hidden="true"><span class="u c1"><span class="w">Votre</span><span class="g">your</span></span> <span class="u c2"><span class="w">bibliothèque</span><span class="g">library</span></span> <span class="u c3"><span class="w">reste</span><span class="g">stays</span></span> <span class="u c4"><span class="w">la</span><span class="g">the</span></span> <span class="u c5"><span class="w">vôtre.</span><span class="g">yours</span></span></p>
+      <h2 id="private-h" class="tr">Your library stays yours</h2>
+    </div>
+    <div class="private-body">
+      <div class="private-text">
+        <p class="pull">With Whisper and Ollama on your own hardware, your audio and subtitle text never leave your network.</p>
+        <p>Parlarr runs on your own server. Audio leaves your network only if you choose a cloud transcription service, and subtitle text goes only to the translation provider you configure. Small local models make more mistakes.</p>
+      </div>
+      <div class="ticket">
+        <h3 class="ticket-h">Translating one 45-minute episode</h3>
+        <dl>
+          <div><dt>Default model, <code>claude-sonnet-5-5</code></dt><dd>about $0.87</dd></div>
+          <div><dt><code>claude-haiku-5-5</code></dt><dd>about $0.04</dd></div>
+          <div><dt>Whisper on your own hardware and Ollama</dt><dd>nothing</dd></div>
+        </dl>
+        <p class="ticket-foot">At Anthropic’s list prices. <a class="tlink" href="/docs/guides/translation/#cost-expectations">Cost expectations</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="works" aria-labelledby="works-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="works-h" class="h2">Works with your stack</h2>
+    </div>
+    <dl class="credits">
+      <div class="c1"><dt>Library</dt><dd><span class="w">Sonarr,</span> <span class="w">Radarr</span><small>Webhooks for new imports, renames and deletes</small></dd></div>
+      <div class="c2"><dt>Subtitles</dt><dd><span class="w">Bazarr</span><small>A new subtitle from Bazarr in a language you learn queues a better learning file</small></dd></div>
+      <div class="c3"><dt>Media servers</dt><dd><span class="w">Plex,</span> <span class="w">Jellyfin,</span> <span class="w">Emby</span><small>Library refresh after each new subtitle</small></dd></div>
+      <div class="c4"><dt>Speech recognition</dt><dd><span class="w">Whisper</span><small>A Whisper server such as whisper.cpp on a Mac, or faster-whisper inside the container</small></dd></div>
+      <div class="c5"><dt>Translation</dt><dd><span class="w">Anthropic,</span> <span class="w">OpenAI,</span> <span class="w">OpenRouter,</span> <span class="w">Ollama</span><small>Anthropic by default, or any OpenAI-compatible server</small></dd></div>
+      <div class="c6"><dt>Runs on</dt><dd><span class="w">Docker,</span> <span class="w">Unraid</span><small>Any Docker host, or the Unraid template, on <code>linux/amd64</code> and <code>linux/arm64</code></small></dd></div>
+    </dl>
+    <div class="platforms">
+      <p class="platforms-h" id="platforms-h">Installation guides</p>
+      <nav aria-labelledby="platforms-h">
+        <ul>
+          <li><a href="/docs/install/#docker-and-docker-compose">Docker Compose</a></li>
+          <li><a href="/docs/install/#unraid">Unraid</a></li>
+          <li><a href="/docs/install/">NAS systems and container managers</a></li>
+          <li><a href="/docs/install/#transcription-on-a-mac">Transcription on a Mac</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="install" aria-labelledby="install-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="install-h" class="h2">Install</h2>
+    </div>
+    <div class="install">
+      <div class="install-text">
+        <p class="intro">You need Docker and a media folder that Sonarr or Radarr manage.</p>
+        <ol class="isteps">
+          <li><strong>Save the compose file</strong> and set your media path. Mount the media at the same path inside Parlarr as inside Sonarr and Radarr.</li>
+          <li><strong>Start Parlarr</strong> with <code>docker compose up -d</code>.</li>
+          <li><strong>Open <code>http://&lt;server-ip&gt;:9797</code></strong> by IP address or <code>localhost</code>. A six-step wizard sets up your account, your languages, Sonarr and Radarr, transcription and translation.</li>
+        </ol>
+        <p class="small"><code>PUID</code> and <code>PGID</code> should own your media files (<code>id -u</code>, <code>id -g</code>); Parlarr never runs as root. The image is public on the GitHub Container Registry, no login needed, and one tag covers both architectures.</p>
+        <ul class="links">
+          <li><a href="/docs/install/">Installation guide</a></li>
+          <li><a href="/docs/setup/">First-run setup</a></li>
+        </ul>
+      </div>
+      <div class="install-code">
+        <div class="code" data-copy="compose.yaml">
+          <div class="code-head"><span id="compose-name">compose.yaml</span></div>
+          <pre tabindex="0" aria-labelledby="compose-name"><code>services:
+  parlarr:
+    image: ghcr.io/signal15/parlarr:latest
+    container_name: parlarr
+    environment:
+      PUID: 1000
+      PGID: 1000
+      UMASK: "022"
+      TZ: Etc/UTC
+    volumes:
+      - ./config/parlarr:/config
+      - /path/to/media:/data/media
+    ports:
+      - "9797:9797"
+    restart: unless-stopped</code></pre>
+        </div>
+        <div class="code code-sh" data-copy="the start command">
+          <div class="code-head"><span>Terminal</span></div>
+          <pre><code>docker compose up -d</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="faq-h" class="h2">Questions</h2>
+    </div>
+    <div class="qa">
+      <div><h3>Do I need Sonarr or Radarr?</h3><p>For the library, webhooks and recommendations, yes. A single file also works from the command line inside the container.</p></div>
+      <div><h3>Can it run without any cloud service?</h3><p>Yes: transcribe with a Whisper server or the local backend, and translate with Ollama. Expect lower quality from small local models.</p></div>
+      <div><h3>Which languages work?</h3><p>Any pair: the language you learn and your own can be any two languages Parlarr knows, which include every language Sonarr and Radarr list. When Parlarr transcribes the audio, the spoken language must be one your Whisper model handles, and the quality of the gloss and the translation depends on the AI model you choose. Parlarr bundles Noto fonts for the major scripts and adds a transliteration line for scripts that need one, such as Japanese, Mandarin, Russian or Arabic.</p></div>
+      <div><h3>Does Parlarr change my media?</h3><p>Never. It only adds subtitle files next to the videos and removes only files it wrote itself, if they are unchanged.</p></div>
+      <div><h3>Is there a GPU image?</h3><p>No. The image is CPU-only; for fast transcription, point Parlarr at a Whisper server on a Mac or a GPU machine.</p></div>
+      <div><h3>Why “Parlarr”?</h3><p>From the French <i lang="fr">parler</i>, “to speak”, plus the *arr family’s double r.</p></div>
+    </div>
+    <p class="more"><a class="tlink" href="/docs/faq/">All questions in the FAQ</a></p>
+  </div>
+</section>
+
+<section class="sec support" id="support" aria-labelledby="support-h">
+  <div class="wrap support-in">
+    <img class="support-fish" src="/img/parlarr-mark.svg" width="512" height="512" alt="" loading="lazy" decoding="async">
+    <div class="support-text">
+      <div class="head">
+        <p class="cue" lang="fr" aria-hidden="true"><span class="u c1"><span class="w">Faites</span><span class="g">make</span></span> <span class="u c2"><span class="w">parler</span><span class="g">speak</span></span> <span class="u c3"><span class="w">le</span><span class="g">the</span></span> <span class="u c4"><span class="w">poisson.</span><span class="g">fish</span></span></p>
+        <h2 id="support-h" class="tr">Keep the fish talking</h2>
+      </div>
+      <p>Parlarr is free software. If it helps you learn a language, you can support its development with a donation through PayPal.</p>
+      <p><a class="btn btn-solid" href="https://www.paypal.com/donate/?hosted_button_id=MSQPHLCM9CEUJ"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4 7.4 4c2 0 3.6 1.1 4.6 2.7C13 5.1 14.6 4 16.6 4 20 4 22.4 7.6 21.2 11.1 19.5 15.9 12 20.5 12 20.5z"/></svg>Donate with PayPal</a></p>
+    </div>
+  </div>
+</section>
+
+<p class="sr-only" id="say" aria-live="polite"></p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img class="foot-mark" src="/img/parlarr-mark-small.svg" width="40" height="40" alt="" loading="lazy" decoding="async">
+    <div class="foot-text">
+      <p>Copyright © 2026 Snow Automation, LLC.</p>
+      <p>Parlarr is free software under the <span class="nowrap">AGPL-3.0-or-later licence.</span></p>
+      <p>Parlarr is not affiliated with or endorsed by Sonarr, Radarr, Bazarr, Plex, Jellyfin, Emby or any other app or service named on this page.</p>
+      <p>This site counts visits with Cloudflare Web Analytics, without cookies.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <ul>
+        <li><a href="/docs/">Documentation</a></li>
+        <li><a href="/docs/install/">Installation</a></li>
+        <li><a href="/docs/faq/">FAQ</a></li>
+        <li><a href="/docs/privacy/">Privacy</a></li>
+        <li><a href="https://github.com/signal15/parlarr">GitHub</a></li>
+        <li><a href="https://www.paypal.com/donate/?hosted_button_id=MSQPHLCM9CEUJ">Donate</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

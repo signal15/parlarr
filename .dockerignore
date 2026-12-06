@@ -1,0 +1,20 @@
+# Allowlist: the build context holds only what docker/Dockerfile copies (no .git, no local
+# config, no secrets, no media).
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!backend/
+!frontend/
+!assets/brand/
+!docker/entrypoint.sh
+!docker/healthcheck.py
+
+**/__pycache__
+**/*.py[cod]
+**/node_modules
+frontend/dist
+frontend/coverage
+frontend/test-results
+frontend/openapi.json

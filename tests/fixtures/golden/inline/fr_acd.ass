@@ -1,0 +1,18 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,80,80,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\c&HE4917D&}Salut {\c&H0582D7&}Margaux, {\c&HF9B100&}t'as {\c&H2A63FE&}vu {\c&HFF75B9&}mon {\c&H00AD1D&}vélo {\c&HC14BFF&}?\N{\fs42\i1\b0}{\c&HE4917D&}hi {\c&H0582D7&}Margaux {\c&HF9B100&}you {\c&HF9B100&}have {\c&H2A63FE&}seen {\c&HFF75B9&}my {\c&H00AD1D&}bike{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}Hi Margaux, have you seen my bike?
+Dialogue: 0,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\c&HE4917D&}Non, {\c&H0582D7&}j'sais {\c&HF9B100&}pas {\c&H2A63FE&}où {\c&HFF75B9&}il {\c&H00AD1D&}est.\N{\fs42\i1\b0}{\c&HE4917D&}no {\c&H0582D7&}I {\c&H0582D7&}know {\c&HF9B100&}not {\c&H2A63FE&}where {\c&HFF75B9&}it {\c&H00AD1D&}is{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}No, I don't know where it is.
+Dialogue: 0,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\c&HE4917D&}Je {\c&H0582D7&}ne {\c&HF9B100&}crois {\c&H2A63FE&}pas {\c&HFF75B9&}que {\c&H00AD1D&}ce {\c&HC14BFF&}soit {\c&H00FF55&}une {\c&HE4917D&}bonne {\c&H0582D7&}idée.\N{\fs42\i1\b0}{\c&HE4917D&}I {\c&H0582D7&}not {\c&HF9B100&}believe {\c&HFF75B9&}that {\c&H00AD1D&}it {\c&HC14BFF&}be {\c&H00FF55&}a {\c&HE4917D&}good {\c&H0582D7&}idea{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}I don't think it's a good idea.
+Dialogue: 0,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\c&HE4917D&}C'est {\c&H0582D7&}ouf, {\c&HF9B100&}on {\c&H2A63FE&}a {\c&HFF75B9&}raté {\c&H00AD1D&}le {\c&HC14BFF&}dernier {\c&H00FF55&}métro {\c&HE4917D&}!\N{\fs42\i1\b0}{\c&HE4917D&}it {\c&HE4917D&}is {\c&H0582D7&}crazy {\c&HF9B100&}we {\c&H2A63FE&}have {\c&HFF75B9&}missed {\c&H00AD1D&}the {\c&HC14BFF&}last {\c&H00FF55&}metro{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}That's insane, we missed the last train!
+Dialogue: 0,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\c&HE4917D&}Yanis, {\c&H0582D7&}arrête {\c&HF9B100&}de {\c&H2A63FE&}crier, {\c&HFF75B9&}les {\c&H00AD1D&}voisins {\c&HC14BFF&}dorment.\N{\fs42\i1\b0}{\c&HE4917D&}Yanis {\c&H0582D7&}stop {\c&HF9B100&}of {\c&H2A63FE&}shouting {\c&HFF75B9&}the {\c&H00AD1D&}neighbors {\c&HC14BFF&}sleep{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}Yanis, stop shouting, the neighbors are asleep.

@@ -1,0 +1,1092 @@
+{
+  "tabs": {
+    "general": "General",
+    "languages": "Languages",
+    "media_management": "Media Management",
+    "sources": "Sources",
+    "transcription": "Transcription",
+    "translation": "Translation",
+    "transliteration": "Transliteration",
+    "output_style": "Output & Style",
+    "connect": "Connect",
+    "ui": "UI"
+  },
+  "toolbar": {
+    "save": "Save",
+    "discard": "Discard",
+    "test": "Test",
+    "showAdvanced": "Show advanced",
+    "advancedShort": "Advanced",
+    "unsaved": "Unsaved changes",
+    "unsavedShort": "Unsaved"
+  },
+  "form": {
+    "advanced": "Advanced",
+    "restartRequired": "Restart required",
+    "resetToDefault": "Reset to default",
+    "resetToDefaultFor": "Reset {{label}} to default",
+    "readOnly": "This value cannot be edited here.",
+    "customised": "Custom",
+    "notCustomised": "Default",
+    "moveUp": "Move item {{number}} up",
+    "moveDown": "Move item {{number}} down",
+    "remove": "Remove item {{number}}",
+    "add": "Add"
+  },
+  "units": {
+    "ms": "ms",
+    "s": "s",
+    "MB": "MB",
+    "GB": "GB",
+    "USD": "USD",
+    "%": "%",
+    "px": "px"
+  },
+  "secret": {
+    "keep": "Saved — leave empty to keep",
+    "willClear": "Will be cleared when you save",
+    "notSetPlaceholder": "Not set",
+    "toggleVisibility": "Show or hide the value",
+    "clear": "Clear",
+    "undoClear": "Undo clear",
+    "status": {
+      "set": "Set",
+      "notSet": "Not set",
+      "replaced": "Will be replaced",
+      "cleared": "Will be cleared"
+    }
+  },
+  "validation": {
+    "required": "Required",
+    "minLength_one": "At least {{count}} character",
+    "minLength_other": "At least {{count}} characters",
+    "maxLength_one": "At most {{count}} character",
+    "maxLength_other": "At most {{count}} characters",
+    "pattern": "Not in the expected format",
+    "integer": "Must be a whole number",
+    "minimum": "Must be at least {{value}}",
+    "maximum": "Must be at most {{value}}",
+    "exclusiveMinimum": "Must be more than {{value}}",
+    "exclusiveMaximum": "Must be less than {{value}}",
+    "minItems_one": "Add at least {{count}} item",
+    "minItems_other": "Add at least {{count}} items",
+    "maxItems_one": "At most {{count}} item",
+    "maxItems_other": "At most {{count}} items",
+    "uniqueItems": "Each item may appear only once"
+  },
+  "save": {
+    "saved": "Settings saved",
+    "failed": "{{section}} was not saved"
+  },
+  "test": {
+    "ok": "Test passed",
+    "failed": "Test failed",
+    "yes": "Yes",
+    "no": "No",
+    "details": {
+      "audioLeavesLocalNetwork": "Audio leaves the local network",
+      "latencyMs": "Response time (ms)",
+      "model": "Model",
+      "version": "Server version"
+    }
+  },
+  "restart": {
+    "message": "Restart Parlarr to apply the changed settings.",
+    "action": "Restart"
+  },
+  "conflict": {
+    "title": "Changed in another session",
+    "message": "Someone saved these settings while you were editing. Reload them (your edits are discarded) or keep editing and save over them.",
+    "reload": "Reload",
+    "keep": "Keep editing"
+  },
+  "errors": {
+    "title": "Some values were not accepted"
+  },
+  "guard": {
+    "title": "Discard unsaved changes?",
+    "message": "You have changes on this tab that are not saved. Leave and discard them?",
+    "discard": "Discard changes"
+  },
+  "empty": {
+    "title": "Nothing to configure here yet",
+    "description": "The settings of this tab arrive with the feature they belong to. Check back after the next update."
+  },
+  "privacy": {
+    "title": "Audio leaves your network",
+    "message": "Audio will be sent to {{host}}, which is outside your local network. Use a transcription server on your LAN to keep it at home."
+  },
+  "naming": {
+    "title": "File name preview",
+    "single": "One layout",
+    "both": "Both layouts",
+    "help": "Variables: {base} video file name without extension, {lang} language code, {lang3} three-letter code, {layout} inline or column, {native} your language."
+  },
+  "host": {
+    "title": "Host",
+    "port": "Port",
+    "urlBase": "URL base",
+    "urlBaseNone": "(none)",
+    "configDir": "Config folder",
+    "database": "Database",
+    "databaseValue": "{{type}} {{version}}",
+    "databaseTypes": {
+      "sqlite": "SQLite",
+      "postgresql": "PostgreSQL"
+    },
+    "envNote": "Set with environment variables (PARLARR_PORT, PARLARR_URL_BASE, PARLARR_CONFIG_DIR, PARLARR_DATABASE_URL) and applied at start-up."
+  },
+  "security": {
+    "title": "API key and login",
+    "apiKey": "API key",
+    "apiKeyHelp": "Used by Sonarr, Radarr, Bazarr and scripts in the X-Api-Key header or the apikey query parameter.",
+    "regenerate": "Regenerate",
+    "regenerateTitle": "Regenerate the API key?",
+    "regenerateMessage": "The current key stops working at once. Update the webhook URLs in Sonarr, Radarr and Bazarr and every script that uses it.",
+    "regenerated": "New API key created",
+    "credentials": "Change login",
+    "username": "Username",
+    "usernameHelp": "Your current username, or a new one. Required for every change.",
+    "newPassword": "New password",
+    "newPasswordHelp": "Leave empty to keep the current password. At least 8 characters.",
+    "currentPassword": "Current password",
+    "currentPasswordHelp": "Needed to change the username or the password.",
+    "changeCredentials": "Change login",
+    "credentialsSaved": "Login details changed",
+    "wrongPassword": "The current password is incorrect",
+    "forwarders": {
+      "title": "Port forwarders still need the login",
+      "body": "Behind Docker Desktop, or when the published port is reached through the container's gateway, every client arrives from the forwarder's address (192.168.65.x or the gateway), even a client from the internet. Parlarr cannot tell local clients apart there, so they still log in. If Parlarr's port cannot be reached from outside your network, add that address under Trusted port forwarders (Show advanced).",
+      "warnings": "Seen since the last start"
+    }
+  },
+  "fileBrowser": {
+    "title": "Choose a folder",
+    "path": "Folder path",
+    "roots": "Filesystem roots",
+    "up": "Up",
+    "select": "Use this folder",
+    "empty": "No folders here.",
+    "unavailable": "Browsing folders is not available in this version yet. Type the path in the field instead.",
+    "videoTitle": "Choose a video",
+    "videoPath": "Video path",
+    "videoSelect": "Use this file",
+    "videoEmpty": "No folders or videos here.",
+    "libraryRoots": "Library roots",
+    "showRoots": "Show library roots",
+    "noRoots": "No library roots are set. Add one under Settings → Media Management to pick a video."
+  },
+  "widgets": {
+    "prompt": {
+      "variables": "Variables",
+      "insert": "Insert {{name}}",
+      "unknown": "Not a variable of this template, sent as typed: {{names}}"
+    },
+    "stringList": {
+      "placeholder": "Type and press Enter"
+    },
+    "keyValue": {
+      "key": "Key",
+      "value": "Value",
+      "keyRow": "Key, row {{number}}",
+      "valueRow": "Value, row {{number}}"
+    },
+    "language": {
+      "placeholder": "Choose a language",
+      "placeholderMany": "Choose languages",
+      "nothingFound": "No matching language",
+      "loadFailed": "The language list could not be loaded"
+    },
+    "learningLanguages": {
+      "add": "Add a language…",
+      "empty": "No learning languages yet. Add the languages you are learning; the first one has priority.",
+      "transliteration": "Transliteration",
+      "scheme": "Transliteration scheme for {{language}}",
+      "defaultScheme": "Default ({{name}})",
+      "remove": "Remove {{language}}",
+      "drag": "Drag to reorder"
+    },
+    "pathList": {
+      "row": "Path {{number}}",
+      "browse": "Browse",
+      "browseRow": "Browse for path {{number}}",
+      "addBrowse": "Add from folder…"
+    },
+    "pathMappings": {
+      "remote": "Remote path",
+      "local": "Local path",
+      "remotePlaceholder": "/data/tv",
+      "localPlaceholder": "/media/tv",
+      "remoteRow": "Remote path, row {{number}}",
+      "localRow": "Local path, row {{number}}",
+      "card": "Mapping {{number}}",
+      "add": "Add mapping"
+    },
+    "priceTable": {
+      "provider": "Provider",
+      "model": "Model (id or pattern)",
+      "inputPerMtokUsd": "Input",
+      "outputPerMtokUsd": "Output",
+      "cachedInputPerMtokUsd": "Cached input",
+      "cacheWritePerMtokUsd": "Cache write",
+      "actions": "Actions",
+      "cell": "{{column}}, row {{number}}",
+      "card": "Price {{number}}",
+      "unknown": "Unknown",
+      "add": "Add price",
+      "providers": {
+        "anthropic": "Anthropic",
+        "openai_compatible": "OpenAI-compatible"
+      }
+    }
+  },
+  "general": {
+    "title": "General",
+    "groups": {
+      "security": "Security",
+      "logging": "Logging",
+      "backups": "Backups",
+      "updates": "Updates",
+      "privacy": "Privacy"
+    },
+    "instanceName": {
+      "label": "Instance name",
+      "help": "Name shown in the browser title."
+    },
+    "authMethod": {
+      "label": "Authentication",
+      "options": {
+        "forms": "Forms (login page)",
+        "basic": "Basic (browser pop-up)"
+      },
+      "help": "Forms shows a login page; Basic uses the browser's login prompt."
+    },
+    "authenticationRequired": {
+      "label": "Authentication required",
+      "options": {
+        "enabled": "Enabled",
+        "disabledForLocalAddresses": "Disabled for local addresses"
+      },
+      "help": "Skip the web UI login for clients on the local network (RFC 1918, loopback, link-local and ULA addresses) that open Parlarr by IP address, localhost or an allowed host name. The API key is still required. Clients that arrive from a port forwarder (Docker Desktop's 192.168.65.0/24 or the container's default gateway) still log in: every client the forwarder passes on, even one from the internet, arrives from its address. See trusted port forwarders."
+    },
+    "sessionDays": {
+      "label": "Session lifetime (days)",
+      "help": "How long a 'remember me' login lasts."
+    },
+    "trustedProxies": {
+      "label": "Trusted proxies",
+      "help": "IP addresses or CIDR ranges of reverse proxies whose X-Forwarded-For and X-Forwarded-Host (or Forwarded) headers are trusted. Proxy headers from any other peer make the request non-local. A trusted proxy must send X-Forwarded-For (without it no client is local), and for the local-address bypass and first-run setup to work through it, it must set X-Forwarded-Host itself, overwriting any value the client sent (nginx: proxy_set_header X-Forwarded-Host $host;)."
+    },
+    "trustedForwarders": {
+      "label": "Trusted port forwarders",
+      "help": "IP addresses or CIDR ranges of port forwarders whose clients may use the local-address bypass: Docker Desktop's 192.168.65.0/24 or the container's default gateway (for example 172.17.0.1), which are refused otherwise. List one only when Parlarr's published port cannot be reached from outside your network."
+    },
+    "allowedHosts": {
+      "label": "Allowed host names",
+      "help": "Host names (without port) that may use the local-address login bypass and the first-run setup, in addition to IP addresses and localhost. Protects against DNS rebinding."
+    },
+    "corsAllowedOrigins": {
+      "label": "CORS allowed origins",
+      "help": "Exact origins allowed to call the API from a browser; empty turns CORS off."
+    },
+    "logLevel": {
+      "label": "Log level",
+      "placeholder": "From PARLARR_LOG_LEVEL",
+      "options": {
+        "debug": "Debug",
+        "info": "Info",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "help": "Overrides PARLARR_LOG_LEVEL while the app runs; empty uses the variable."
+    },
+    "backupIntervalDays": {
+      "label": "Backup interval (days)",
+      "help": "Days between scheduled backups."
+    },
+    "backupRetentionDays": {
+      "label": "Keep backups (days)",
+      "help": "Scheduled backups older than this are deleted."
+    },
+    "updateCheck": {
+      "label": "Check for updates",
+      "help": "Check GitHub for new releases."
+    },
+    "anonymousUsage": {
+      "label": "Send anonymous usage data",
+      "help": "A daily anonymous ping shows the developer how many people use Parlarr and which versions to support.",
+      "whatIsSent": "What is sent",
+      "fields": {
+        "installId": "A random installation ID, created once. It is not derived from your hardware, files or account.",
+        "version": "The Parlarr version",
+        "os": "The operating system: Linux, macOS, Windows or other",
+        "arch": "The processor architecture: amd64, arm64 or other",
+        "docker": "Whether Parlarr runs in the official Docker image"
+      },
+      "where": "Once a day to usage.parlarr.app. The collector keeps the country Cloudflare derives from the connection, never your IP address, and deletes records after 13 months. No media, titles, file paths, settings, host names or account data are ever sent.",
+      "locked": "Turned off by the environment variable PARLARR_ANONYMOUS_USAGE=false."
+    }
+  },
+  "jobs": {
+    "title": "Jobs",
+    "groups": {
+      "queue": "Queue"
+    },
+    "maxConcurrentJobs": {
+      "label": "Concurrent jobs",
+      "help": "Subtitle generation jobs that run at once."
+    },
+    "probeWorkers": {
+      "label": "Probe workers",
+      "help": "Media probe jobs that run at once."
+    },
+    "ffmpegLimit": {
+      "label": "ffmpeg processes",
+      "help": "ffmpeg and ffprobe processes that run at once, across all jobs."
+    },
+    "transcriptionLimit": {
+      "label": "Parallel transcriptions",
+      "help": "Transcription requests that run at once, across all jobs."
+    },
+    "translationLimit": {
+      "label": "Parallel translation requests",
+      "help": "Translation (LLM) requests that run at once, across all jobs."
+    },
+    "maxAttempts": {
+      "label": "Attempts per job",
+      "help": "Attempts before a job that keeps failing with a temporary error is marked failed."
+    },
+    "retryDelaysS": {
+      "label": "Retry delays (seconds)",
+      "help": "Wait before each retry of a temporary failure; the last value repeats."
+    },
+    "cancelGraceS": {
+      "label": "Cancel grace period",
+      "help": "How long a running job may take to stop after Cancel before it is stopped forcibly."
+    },
+    "historyRetentionDays": {
+      "label": "Keep history (days)",
+      "help": "Finished jobs older than this are removed from the history by the cleanup task."
+    }
+  },
+  "budgets": {
+    "title": "Budgets",
+    "groups": {
+      "budgets": "Budgets"
+    },
+    "jobLimitUsd": {
+      "label": "Per-job limit",
+      "placeholder": "No limit",
+      "help": "Most one job may spend. Empty = no limit."
+    },
+    "dailyLimitUsd": {
+      "label": "Daily limit",
+      "placeholder": "No limit",
+      "help": "Most all jobs together may spend per local calendar day. Empty = no limit."
+    },
+    "monthlyLimitUsd": {
+      "label": "Monthly limit",
+      "placeholder": "No limit",
+      "help": "Most all jobs together may spend per local calendar month. Empty = no limit."
+    },
+    "pauseOnUnknownPrice": {
+      "label": "Pause on unknown price",
+      "help": "Pause a job whose model has no entry in the price table, instead of running it without a cost record."
+    },
+    "autoResume": {
+      "label": "Resume when the window resets",
+      "help": "Resume jobs paused by the daily or monthly limit when the day or month ends."
+    }
+  },
+  "languages": {
+    "title": "Languages",
+    "nativeLanguage": {
+      "label": "Native language",
+      "help": "Your language: the literal gloss and the natural translation use it."
+    },
+    "learningLanguages": {
+      "label": "Learning languages",
+      "help": "Languages you are learning, in order of priority."
+    },
+    "flagAudioLanguages": {
+      "label": "Flag by audio language",
+      "help": "Also flag titles whose audio includes a learning language."
+    }
+  },
+  "media_management": {
+    "title": "Media Management",
+    "groups": {
+      "fileNaming": "File naming",
+      "files": "Files",
+      "cleanup": "Cleanup"
+    },
+    "libraryRoots": {
+      "label": "Library roots",
+      "help": "Folders that hold your media. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected."
+    },
+    "pathMappings": {
+      "label": "Path mappings",
+      "help": "Translate paths as Sonarr, Radarr or Bazarr see them into paths as Parlarr sees them (longest prefix wins)."
+    },
+    "filePattern": {
+      "label": "File name pattern",
+      "help": "Output file name. Placeholders: {base}, {lang}, {lang3}, {layout}, {native}."
+    },
+    "bothLayoutsPattern": {
+      "label": "Pattern for both layouts",
+      "help": "Output file names when both layouts are written; must contain {layout}."
+    },
+    "srtFallback": {
+      "label": "Also write SRT",
+      "help": "Also write a plain three-line .srt for players that ignore styling."
+    },
+    "overwrite": {
+      "label": "Overwrite",
+      "options": {
+        "never": "Never overwrite existing files",
+        "own_files": "Overwrite Parlarr's own files only"
+      },
+      "help": "Replace earlier outputs Parlarr wrote. Regenerate, re-render and Bazarr post-processing replace Parlarr's own unchanged files even with Never. Files Parlarr did not create, or that someone changed, are never replaced."
+    },
+    "deleteOutputsWithMedia": {
+      "label": "Delete outputs with the video",
+      "help": "Delete Parlarr's outputs when Sonarr or Radarr deletes the video."
+    },
+    "workDirMaxGb": {
+      "label": "Work folder limit",
+      "help": "Total size of kept work folders of failed jobs."
+    },
+    "keepFailedWorkDays": {
+      "label": "Keep failed work (days)",
+      "help": "Days to keep the work folder of a failed or cancelled job."
+    }
+  },
+  "sources": {
+    "title": "Sources",
+    "groups": {
+      "trackQualityGate": "Track-quality gate",
+      "ocr": "OCR",
+      "hybrid": "Hybrid"
+    },
+    "priority": {
+      "label": "Source priority",
+      "kind": {
+        "label": "Source",
+        "options": {
+          "hybrid": "Hybrid (subtitles + Whisper)",
+          "embedded": "Embedded subtitles",
+          "sidecar": "Subtitle files",
+          "bazarr": "Bazarr",
+          "whisper": "Whisper",
+          "ocr": "OCR of image subtitles"
+        }
+      },
+      "enabled": {
+        "label": "Enabled"
+      },
+      "help": "Order in which sources are tried; disabled sources are never used."
+    },
+    "qualityGate": {
+      "label": "Track-quality gate",
+      "rejectForced": {
+        "label": "Reject forced tracks",
+        "help": "Reject tracks marked as forced."
+      },
+      "rejectTitleKeywords": {
+        "label": "Reject title keywords",
+        "help": "Reject tracks whose title or sidecar file name contains one of these words (case-insensitive)."
+      },
+      "minCueRatio": {
+        "label": "Minimum cue ratio",
+        "help": "Reject a track with fewer cues than this share of the most complete other text track (catches forced and partial tracks)."
+      },
+      "minCues": {
+        "label": "Minimum cues",
+        "help": "Reject tracks with fewer cues than this."
+      },
+      "minLanguageShare": {
+        "label": "Minimum language share",
+        "help": "Share of cues that must look like the wanted language."
+      }
+    },
+    "bilingualSplit": {
+      "label": "Split bilingual tracks",
+      "help": "Use the wanted language's lines from bilingual subtitle tracks."
+    },
+    "ocr": {
+      "label": "OCR",
+      "tesseractLanguages": {
+        "label": "Tesseract languages",
+        "help": "Tesseract language data per language code, where the default (ISO 639-2/T, such as fra or chi_sim) is wrong."
+      },
+      "minConfidence": {
+        "label": "Minimum confidence",
+        "help": "Drop OCR'd cues whose median word confidence is below this (0-100)."
+      },
+      "psm": {
+        "label": "Page segmentation mode",
+        "help": "Tesseract page segmentation mode."
+      }
+    },
+    "hybrid": {
+      "label": "Hybrid",
+      "help": "Whisper transcript corrected against the subtitle text.",
+      "minConfidence": {
+        "label": "Low-confidence threshold",
+        "help": "Cues whose Whisper text agrees less than this with the subtitle text are flagged for review (0 to 1)."
+      },
+      "maxOffsetMs": {
+        "label": "Alignment window",
+        "help": "How far outside a subtitle cue a Whisper word may lie and still belong to it."
+      },
+      "batchSize": {
+        "label": "Cues per fusion batch",
+        "help": "Cues sent to the model in one fusion request."
+      },
+      "systemTemplate": {
+        "label": "Fusion system prompt",
+        "help": "System prompt of the fusion requests ($name placeholders; write $$ for a dollar sign)."
+      },
+      "userTemplate": {
+        "label": "Fusion user message",
+        "help": "User message of each fusion batch; must contain $cues_json."
+      }
+    }
+  },
+  "processing": {
+    "title": "Processing",
+    "groups": {
+      "processing": "Processing"
+    },
+    "segmentation": {
+      "label": "Segmentation",
+      "maxCharsPerLine": {
+        "label": "Characters per line",
+        "help": "Characters per subtitle line."
+      },
+      "maxLines": {
+        "label": "Lines per cue",
+        "help": "Lines per cue."
+      },
+      "minDurationMs": {
+        "label": "Shortest cue",
+        "help": "Shortest cue."
+      },
+      "maxDurationMs": {
+        "label": "Longest cue",
+        "help": "Longest cue."
+      },
+      "gapSplitMs": {
+        "label": "Split at pauses longer than",
+        "help": "A silence between words longer than this starts a new cue."
+      },
+      "sentenceEndMinChars": {
+        "label": "Sentence end after (characters)",
+        "help": "After a sentence end, a cue of at least this many characters ends."
+      }
+    },
+    "hallucination": {
+      "label": "Hallucination filter",
+      "noSpeechProb": {
+        "label": "No-speech probability",
+        "help": "Drop a segment whose no-speech probability is above this ..."
+      },
+      "avgLogprob": {
+        "label": "Average log probability",
+        "help": "... and whose average log probability is below this."
+      },
+      "collapseRepeats": {
+        "label": "Collapse repeats",
+        "help": "Collapse exact back-to-back repeats (Whisper loops)."
+      },
+      "junkPatterns": {
+        "label": "Junk patterns",
+        "help": "Regular expressions (case-insensitive) for credit lines and hallucinations."
+      }
+    },
+    "cleaning": {
+      "label": "Cleaning",
+      "keepMusic": {
+        "label": "Keep music cues",
+        "help": "Keep music and lyrics cues (flagged as music), also from Whisper."
+      },
+      "keepSdh": {
+        "label": "Keep SDH descriptions",
+        "help": "Keep SDH sound tags and speaker labels."
+      },
+      "dropCredits": {
+        "label": "Drop credits",
+        "help": "Drop credit lines and known junk."
+      }
+    },
+    "verify": {
+      "label": "Verification",
+      "minSourceSimilarity": {
+        "label": "Minimum source similarity",
+        "help": "Translated source text must match its cue at least this closely (guards against batches swapping cues)."
+      },
+      "duplicateRunLength": {
+        "label": "Duplicate run length",
+        "help": "This many consecutive cues with the same translation but different source text are re-translated."
+      }
+    }
+  },
+  "transcription": {
+    "title": "Transcription",
+    "backend": {
+      "label": "Backend",
+      "options": {
+        "remote": "Remote server (OpenAI-compatible)",
+        "local": "Local (faster-whisper)",
+        "none": "None"
+      },
+      "help": "Remote OpenAI-compatible server (recommended), local faster-whisper, or no transcription (text subtitle sources only)."
+    },
+    "remote": {
+      "label": "Remote server",
+      "groups": {
+        "sharedPath": "Shared path"
+      },
+      "baseUrl": {
+        "label": "Server URL",
+        "placeholder": "http://whisper.lan:8080",
+        "help": "Server root, for example http://mac.lan:8080. Empty means not configured."
+      },
+      "endpointPath": {
+        "label": "Endpoint path",
+        "help": "Path of the transcription endpoint, appended to the base URL."
+      },
+      "apiKey": {
+        "label": "API key",
+        "help": "Sent as 'Authorization: Bearer <key>'. Leave empty for servers without auth."
+      },
+      "model": {
+        "label": "Model",
+        "help": "Model name sent with every request."
+      },
+      "languageHint": {
+        "label": "Send language hint",
+        "help": "Send the expected language (ISO 639-1) with every request. Without it, whisper-server falls back to its -l default (English) unless started with -l auto."
+      },
+      "prompt": {
+        "label": "Prompt",
+        "help": "Optional initial prompt, for example names that Whisper mishears."
+      },
+      "temperature": {
+        "label": "Temperature",
+        "help": "Sampling temperature."
+      },
+      "timeoutS": {
+        "label": "Timeout",
+        "help": "Time limit for one transcription request."
+      },
+      "uploadFormat": {
+        "label": "Upload format",
+        "options": {
+          "flac": "FLAC",
+          "opus": "Opus"
+        },
+        "help": "Audio format of uploads (16 kHz mono). Opus is about 8 times smaller; whisper-server accepts it only when started with --convert."
+      },
+      "maxUploadMb": {
+        "label": "Maximum upload size",
+        "help": "Uploads larger than this are split into overlapping chunks (OpenAI: 25 MB)."
+      },
+      "chunkOverlapS": {
+        "label": "Chunk overlap",
+        "help": "Overlap between chunks; duplicated words in the overlap are removed."
+      },
+      "extraFields": {
+        "label": "Extra form fields",
+        "help": "Extra multipart fields for server-specific options, such as voice activity detection (speaches: vad_filter = true)."
+      },
+      "sharedPath": {
+        "label": "Send media path",
+        "help": "Send the media file's path instead of uploading audio. Only for a server that sees the same media mount and reads a path from the multipart field below: whisper.cpp whisper-server, speaches and OpenAI accept only an uploaded file. A file whose chosen audio track is not its first and default one is uploaded anyway."
+      },
+      "sharedPathField": {
+        "label": "Path field name",
+        "help": "Multipart field that carries the path."
+      },
+      "sharedPathMappings": {
+        "label": "Server path mappings",
+        "help": "Path prefixes as Parlarr sees them (local) and as the server sees them (remote)."
+      },
+      "allowLinkLocal": {
+        "label": "Allow link-local addresses",
+        "help": "Allow link-local addresses (169.254.0.0/16, fe80::/10) as the server."
+      },
+      "help": "An OpenAI-compatible ``/v1/audio/transcriptions`` server (whisper.cpp, speaches, OpenAI)."
+    },
+    "local": {
+      "label": "Local model",
+      "model": {
+        "label": "Model",
+        "help": "faster-whisper model name or path; downloaded into /config/models on first use."
+      },
+      "device": {
+        "label": "Device",
+        "options": {
+          "cpu": "CPU",
+          "cuda": "NVIDIA GPU (CUDA)",
+          "auto": "Automatic"
+        },
+        "help": "Inference device."
+      },
+      "computeType": {
+        "label": "Compute type",
+        "help": "CTranslate2 compute type, for example int8, int8_float16, float16."
+      },
+      "cpuThreads": {
+        "label": "CPU threads",
+        "help": "CPU threads; 0 = library default."
+      },
+      "beamSize": {
+        "label": "Beam size",
+        "help": "Beam search width."
+      },
+      "help": "faster-whisper inside the container (extra ``local-whisper``)."
+    },
+    "vad": {
+      "label": "Voice activity detection",
+      "help": "faster-whisper's voice activity detection filter: skips silence before transcribing."
+    },
+    "groups": {
+      "sharedPath": "Shared path"
+    }
+  },
+  "translation": {
+    "title": "Translation",
+    "groups": {
+      "anthropic": "Anthropic",
+      "openaiCompatible": "OpenAI-compatible",
+      "models": "Models",
+      "requests": "Requests",
+      "prompts": "Prompts",
+      "costs": "Costs"
+    },
+    "anthropic": {
+      "label": "Anthropic",
+      "apiKey": {
+        "label": "API key",
+        "help": "Anthropic API key."
+      },
+      "baseUrl": {
+        "label": "API URL",
+        "help": "Anthropic API base URL."
+      },
+      "allowLinkLocal": {
+        "label": "Allow link-local addresses",
+        "help": "Allow link-local and cloud metadata addresses for this connection."
+      },
+      "help": "Anthropic (Claude) connection."
+    },
+    "openaiCompatible": {
+      "label": "OpenAI-compatible",
+      "baseUrl": {
+        "label": "API URL",
+        "placeholder": "http://ollama.lan:11434/v1",
+        "help": "Base URL of an OpenAI-compatible API, e.g. https://api.openai.com/v1 or http://ollama:11434/v1; /chat/completions is appended."
+      },
+      "apiKey": {
+        "label": "API key",
+        "help": "Sent as a bearer token; may be empty."
+      },
+      "structuredOutput": {
+        "label": "Structured output",
+        "options": {
+          "auto": "Automatic",
+          "json_schema": "JSON schema",
+          "tools": "Tool calling",
+          "prompt": "Prompt only"
+        },
+        "help": "auto tries a JSON schema response format, then tool calling, then a prompt."
+      },
+      "allowLinkLocal": {
+        "label": "Allow link-local addresses",
+        "help": "Allow link-local and cloud metadata addresses for this connection."
+      },
+      "help": "OpenAI-compatible connection (OpenAI, OpenRouter, Ollama, LM Studio, vLLM)."
+    },
+    "models": {
+      "label": "Models",
+      "translation": {
+        "label": "Translation model",
+        "provider": {
+          "label": "Provider",
+          "options": {
+            "anthropic": "Anthropic",
+            "openai_compatible": "OpenAI-compatible"
+          }
+        },
+        "model": {
+          "label": "Model"
+        },
+        "help": "Model that translates cues."
+      },
+      "fusion": {
+        "label": "Hybrid fusion model",
+        "provider": {
+          "label": "Provider",
+          "options": {
+            "anthropic": "Anthropic",
+            "openai_compatible": "OpenAI-compatible"
+          }
+        },
+        "model": {
+          "label": "Model"
+        },
+        "help": "Model for hybrid fusion; empty uses the translation model."
+      },
+      "review": {
+        "label": "Review model",
+        "provider": {
+          "label": "Provider",
+          "options": {
+            "anthropic": "Anthropic",
+            "openai_compatible": "OpenAI-compatible"
+          }
+        },
+        "model": {
+          "label": "Model"
+        },
+        "help": "Model that retries cues that still fail; empty uses the translation model."
+      },
+      "help": "Model per task."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "help": "Sampling temperature (OpenAI-compatible only; the Anthropic API fixes it)."
+    },
+    "maxOutputTokens": {
+      "label": "Maximum output tokens",
+      "help": "Maximum output tokens per request."
+    },
+    "batchSize": {
+      "label": "Cues per batch",
+      "help": "Cues per batch."
+    },
+    "concurrency": {
+      "label": "Parallel batches",
+      "help": "Batches of one job translated in parallel."
+    },
+    "requestTimeoutS": {
+      "label": "Request timeout",
+      "help": "Timeout of one request."
+    },
+    "retries": {
+      "label": "HTTP retries",
+      "help": "Retries of a request after a rate limit, server error or timeout."
+    },
+    "repairAttempts": {
+      "label": "Repair attempts",
+      "help": "Re-requests per batch when an answer fails validation."
+    },
+    "contextCues": {
+      "label": "Context cues",
+      "help": "Previous cues sent as read-only context."
+    },
+    "referenceMode": {
+      "label": "Reference mode",
+      "help": "Let the model consult existing native-language subtitles for the natural line. Off: they are never sent."
+    },
+    "systemTemplate": {
+      "label": "System prompt",
+      "help": "System prompt ($name placeholders; write $$ for a dollar sign)."
+    },
+    "userTemplate": {
+      "label": "Batch prompt",
+      "help": "User message for each batch; must contain $cues_json."
+    },
+    "priceTable": {
+      "label": "Price table",
+      "help": "Prices per million tokens, used for estimates and budgets."
+    }
+  },
+  "transliteration": {
+    "title": "Transliteration",
+    "flagDisagreements": {
+      "label": "Flag disagreements",
+      "help": "Flag a cue for review when the translation model's line B and the transliteration library disagree."
+    },
+    "llmFallback": {
+      "label": "Model fallback",
+      "help": "Use the translation model's line B when no transliteration library is installed for the language."
+    },
+    "stressMarks": {
+      "label": "Stress marks",
+      "help": "Cyrillic: ask the translation model for stressed forms and show the stress on line B."
+    },
+    "vowelRestoration": {
+      "label": "Vowel restoration",
+      "options": {
+        "llm": "By the model",
+        "none": "Off"
+      },
+      "help": "Arabic and Hebrew: ask the translation model for the vowel marks before transliterating (none: transliterate the letters as written)."
+    }
+  },
+  "output_style": {
+    "title": "Output & Style",
+    "groups": {
+      "colours": "Colours",
+      "text": "Text",
+      "positionAndBox": "Position and box",
+      "fonts": "Fonts",
+      "columnLayout": "Column layout"
+    },
+    "layout": {
+      "label": "Layout",
+      "options": {
+        "inline": "Inline",
+        "column": "Column",
+        "both": "Both"
+      },
+      "help": "Inline lines, word columns, or both files."
+    },
+    "palette": {
+      "label": "Word palette",
+      "help": "Word colours; each word and its gloss share a colour."
+    },
+    "naturalColor": {
+      "label": "Translation colour",
+      "help": "Colour of the translation line."
+    },
+    "outlineColor": {
+      "label": "Outline colour"
+    },
+    "sourceSize": {
+      "label": "Source size"
+    },
+    "translitSize": {
+      "label": "Transliteration size"
+    },
+    "glossSize": {
+      "label": "Gloss size"
+    },
+    "naturalSize": {
+      "label": "Translation size"
+    },
+    "sourceBold": {
+      "label": "Bold source"
+    },
+    "glossItalic": {
+      "label": "Italic gloss"
+    },
+    "outline": {
+      "label": "Outline"
+    },
+    "shadow": {
+      "label": "Shadow"
+    },
+    "backingBox": {
+      "label": "Backing box",
+      "help": "Draw a translucent box behind the text."
+    },
+    "backingOpacity": {
+      "label": "Box opacity"
+    },
+    "marginV": {
+      "label": "Vertical margin"
+    },
+    "marginH": {
+      "label": "Horizontal margin"
+    },
+    "maxWidthPct": {
+      "label": "Wrap width",
+      "help": "Column-row wrap width."
+    },
+    "spaceUnspacedScripts": {
+      "label": "Space unspaced scripts",
+      "help": "Put spaces between the words of Chinese, Japanese, Thai, Lao, Khmer and Burmese text so each coloured word stands apart."
+    },
+    "fonts": {
+      "label": "Fonts",
+      "help": "Font family per language code (e.g. he) or script (e.g. Arabic); the bundled Noto fonts are used otherwise."
+    },
+    "embedFonts": {
+      "label": "Embed fonts",
+      "help": "Embed the used characters of each font in the .ass file, for players that do not have the fonts."
+    },
+    "columnGapPx": {
+      "label": "Column gap",
+      "help": "Space between word columns in column layout."
+    },
+    "rowGapPx": {
+      "label": "Row gap",
+      "help": "Space between wrapped rows in column layout."
+    }
+  },
+  "ui": {
+    "title": "UI",
+    "groups": {
+      "dates": "Dates"
+    },
+    "theme": {
+      "label": "Theme",
+      "options": {
+        "dark": "Dark",
+        "light": "Light",
+        "auto": "Follow the system"
+      },
+      "help": "Colour theme; auto follows the operating system."
+    },
+    "uiLanguage": {
+      "label": "UI language",
+      "help": "Language of the web interface."
+    },
+    "firstDayOfWeek": {
+      "label": "First day of the week",
+      "options": {
+        "sunday": "Sunday",
+        "monday": "Monday"
+      },
+      "help": "First day of the week in calendars."
+    },
+    "shortDateFormat": {
+      "label": "Short date",
+      "options": {
+        "MMM D YYYY": "Jan 15 2026",
+        "DD MMM YYYY": "15 Jan 2026",
+        "MM/D/YYYY": "01/15/2026",
+        "MM/DD/YYYY": "01/15/2026 (zero-padded)",
+        "DD/MM/YYYY": "15/01/2026",
+        "YYYY-MM-DD": "2026-01-15"
+      },
+      "help": "Short date format."
+    },
+    "longDateFormat": {
+      "label": "Long date",
+      "options": {
+        "dddd, MMMM D YYYY": "Thursday, January 15 2026",
+        "dddd, D MMMM YYYY": "Thursday, 15 January 2026"
+      },
+      "help": "Long date format."
+    },
+    "timeFormat": {
+      "label": "Time format",
+      "options": {
+        "12h": "12-hour (5:30 PM)",
+        "24h": "24-hour (17:30)"
+      },
+      "help": "Clock format."
+    },
+    "showRelativeDates": {
+      "label": "Relative dates",
+      "help": "Show 'today', 'yesterday' and similar instead of dates where possible."
+    },
+    "libraryView": {
+      "label": "Library view",
+      "options": {
+        "poster": "Posters",
+        "table": "Table",
+        "overview": "Overview"
+      },
+      "help": "Default view of the library pages."
+    },
+    "colorImpairedMode": {
+      "label": "Colour-impaired mode",
+      "help": "Add patterns and icons where the UI uses colour to show status."
+    }
+  }
+}

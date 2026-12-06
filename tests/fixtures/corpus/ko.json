@@ -1,0 +1,6 @@
+{"language": "ko", "native": "en", "translit_scheme": "ko.rr", "lines": [
+{"id": "ko-001", "text": "안녕하세요, 지민 씨.", "tokens": ["안녕하세요,", "지민", "씨."], "translit": ["annyeonghaseyo,", "Jimin", "ssi."], "vocalized": null, "lit": [["hello", 0], ["Jimin", 1], ["Ms.", 2]], "natural": "Hello, Jimin.", "notes": [], "tags": []},
+{"id": "ko-002", "text": "역이 어디예요?", "tokens": ["역이", "어디예요?"], "translit": ["yeogi", "eodiyeyo?"], "vocalized": null, "lit": [["station", 0], ["where", 1], ["is", 1]], "natural": "Where is the station?", "notes": [], "tags": ["liaison", "one_to_many", "question"]},
+{"id": "ko-003", "text": "같이 밥 먹을래요?", "tokens": ["같이", "밥", "먹을래요?"], "translit": ["gachi", "bap", "meogeullaeyo?"], "vocalized": null, "lit": [["together", 0], ["meal", 1], ["want", 2], ["to", 2], ["eat", 2]], "natural": "Do you want to eat together?", "notes": [], "tags": ["palatalization", "one_to_many", "question"]},
+{"id": "ko-004", "text": "정말 감사합니다.", "tokens": ["정말", "감사합니다."], "translit": ["jeongmal", "gamsahamnida."], "vocalized": null, "lit": [["really", 0], ["thank", 1], ["you", 1]], "natural": "Thank you so much.", "notes": [], "tags": ["nasalization", "one_to_many"]}
+]}

@@ -1,0 +1,6 @@
+[
+{"index": 0, "startMs": 1000, "endMs": 3500, "source": "Привет, как дела?", "tokens": ["Привет,", "как", "дела?"], "translit": ["Privet,", "kak", "dela?"], "lit": [["hi", 0], ["how", 1], ["things", 2]], "natural": "Hi, how are you?", "notes": []},
+{"index": 1, "startMs": 4140, "endMs": 6677, "source": "Я не знаю, где мой телефон.", "tokens": ["Я", "не", "знаю,", "где", "мой", "телефон."], "translit": ["Ya", "ne", "znayu,", "gde", "moy", "telefon."], "lit": [["I", 0], ["not", 1], ["know", 2], ["where", 3], ["my", 4], ["phone", 5]], "natural": "I don't know where my phone is.", "notes": []},
+{"index": 2, "startMs": 7317, "endMs": 9891, "source": "Пойдём в кино вечером?", "tokens": ["Пойдём", "в", "кино", "вечером?"], "translit": ["Poydëm", "v", "kino", "vecherom?"], "lit": [["shall", 0], ["we", 0], ["go", 0], ["to", 1], ["cinema", 2], ["in-the-evening", 3]], "natural": "Shall we go to the movies tonight?", "notes": []},
+{"index": 3, "startMs": 10531, "endMs": 13142, "source": "Спасибо, всё было очень вкусно.", "tokens": ["Спасибо,", "всё", "было", "очень", "вкусно."], "translit": ["Spasibo,", "vsë", "bylo", "ochen’", "vkusno."], "lit": [["thanks", 0], ["everything", 1], ["was", 2], ["very", 3], ["tasty", 4]], "natural": "Thanks, everything was delicious.", "notes": []}
+]

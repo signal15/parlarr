@@ -1,0 +1,478 @@
+{
+  "categories": {
+    "library": "Library",
+    "subtitles": "Subtitles",
+    "media_server": "Media servers",
+    "notification": "Notifications"
+  },
+  "kinds": {
+    "sonarr": {
+      "title": "Sonarr"
+    },
+    "radarr": {
+      "title": "Radarr"
+    },
+    "bazarr": {
+      "title": "Bazarr"
+    },
+    "jellyfin": {
+      "title": "Jellyfin"
+    },
+    "emby": {
+      "title": "Emby"
+    },
+    "plex": {
+      "title": "Plex"
+    },
+    "webhook": {
+      "title": "Webhook"
+    },
+    "discord": {
+      "title": "Discord"
+    },
+    "telegram": {
+      "title": "Telegram"
+    },
+    "ntfy": {
+      "title": "ntfy"
+    },
+    "gotify": {
+      "title": "Gotify"
+    },
+    "email": {
+      "title": "Email"
+    },
+    "apprise": {
+      "title": "Apprise"
+    }
+  },
+  "empty": {
+    "title": "No connection types available",
+    "description": "Connections to Sonarr, Radarr, Bazarr, media servers and notification services arrive with a later version of Parlarr."
+  },
+  "add": "Add to {{category}}",
+  "noneInCategory": "Nothing connected yet.",
+  "pickKind": "Add to {{category}}",
+  "edit": "Edit {{name}}",
+  "addTitle": "Add {{kind}}",
+  "editTitle": "Edit {{kind}} · {{name}}",
+  "name": "Name",
+  "enable": "Enable",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
+  "saved": "{{name}} saved",
+  "deleted": "{{name}} deleted",
+  "deleteTitle": "Delete connection?",
+  "deleteMessage": "Delete the connection {{name}}? Parlarr stops syncing and notifying through it.",
+  "errors": {
+    "duplicateName": "Another connection already uses this name"
+  },
+  "webhookInfo": {
+    "button": "Webhook",
+    "title": "Webhook for {{name}}",
+    "url": "Webhook URL",
+    "events": "Events"
+  },
+  "rootFolders": {
+    "button": "Root folders",
+    "title": "Root folders of {{name}}",
+    "empty": "This server reports no root folders.",
+    "local": "Parlarr sees it as {{path}}",
+    "notAccessible": "Not accessible from Parlarr",
+    "notInRoots": "Not in library roots",
+    "add": "Add to library roots",
+    "added": "{{path}} added to the library roots"
+  },
+  "sonarr": {
+    "baseUrl": {
+      "label": "URL",
+      "help": "Address of the app, e.g. http://sonarr:8989"
+    },
+    "apiKey": {
+      "label": "API key",
+      "help": "Settings → General → API Key"
+    },
+    "syncEnabled": {
+      "label": "Sync library",
+      "help": "Include this instance in library syncs."
+    },
+    "rescanAfterWrite": {
+      "label": "Rescan after writing",
+      "help": "Ask the app to rescan a title after Parlarr writes subtitles for it."
+    },
+    "tagsFilter": {
+      "label": "Only these tags",
+      "help": "Sync only titles with one of these tags (empty = all)."
+    },
+    "sourcePriorityOverride": {
+      "label": "Source priority override",
+      "help": "Source priority for titles of this instance (empty = the global setting)."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "radarr": {
+    "baseUrl": {
+      "label": "URL",
+      "help": "Address of the app, e.g. http://sonarr:8989"
+    },
+    "apiKey": {
+      "label": "API key",
+      "help": "Settings → General → API Key"
+    },
+    "syncEnabled": {
+      "label": "Sync library",
+      "help": "Include this instance in library syncs."
+    },
+    "rescanAfterWrite": {
+      "label": "Rescan after writing",
+      "help": "Ask the app to rescan a title after Parlarr writes subtitles for it."
+    },
+    "tagsFilter": {
+      "label": "Only these tags",
+      "help": "Sync only titles with one of these tags (empty = all)."
+    },
+    "sourcePriorityOverride": {
+      "label": "Source priority override",
+      "help": "Source priority for titles of this instance (empty = the global setting)."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "bazarr": {
+    "baseUrl": {
+      "label": "URL",
+      "help": "Address of Bazarr, e.g. http://bazarr:6767"
+    },
+    "apiKey": {
+      "label": "API key",
+      "help": "Settings → General → API Key"
+    },
+    "searchOnMissing": {
+      "label": "Search when missing",
+      "help": "Ask Bazarr to search when it has no subtitle in the language to learn."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "jellyfin": {
+    "baseUrl": {
+      "label": "URL",
+      "help": "Address of the server, e.g. http://jellyfin:8096"
+    },
+    "apiKey": {
+      "label": "API key",
+      "help": "Dashboard → API Keys"
+    },
+    "pathMappings": {
+      "label": "Path mappings",
+      "help": "Translate paths as Parlarr sees them (local) into paths as the server sees them (remote)."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "emby": {
+    "baseUrl": {
+      "label": "URL",
+      "help": "Address of the server, e.g. http://jellyfin:8096"
+    },
+    "apiKey": {
+      "label": "API key",
+      "help": "Dashboard → API Keys"
+    },
+    "pathMappings": {
+      "label": "Path mappings",
+      "help": "Translate paths as Parlarr sees them (local) into paths as the server sees them (remote)."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "plex": {
+    "baseUrl": {
+      "label": "URL",
+      "help": "Address of the server, e.g. http://plex:32400"
+    },
+    "token": {
+      "label": "Token",
+      "help": "Your X-Plex-Token"
+    },
+    "pathMappings": {
+      "label": "Path mappings",
+      "help": "Translate paths as Parlarr sees them (local) into paths as the server sees them (remote)."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "ntfy": {
+    "groups": {
+      "events": "Events"
+    },
+    "serverUrl": {
+      "label": "Server URL",
+      "help": "ntfy server address."
+    },
+    "topic": {
+      "label": "Topic"
+    },
+    "accessToken": {
+      "label": "Access token",
+      "help": "Only for protected topics."
+    },
+    "priority": {
+      "label": "Priority"
+    },
+    "onJobCompleted": {
+      "label": "Job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "Job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "Budget cap reached",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "New recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "email": {
+    "groups": {
+      "events": "Events"
+    },
+    "smtpHost": {
+      "label": "SMTP server",
+      "help": "Mail server name or IP address (an IPv6 address without brackets)."
+    },
+    "smtpPort": {
+      "label": "Port",
+      "help": "Usually 587 for STARTTLS and 465 for SSL/TLS."
+    },
+    "security": {
+      "label": "Security",
+      "options": {
+        "starttls": "STARTTLS",
+        "ssl": "SSL/TLS",
+        "none": "None"
+      },
+      "help": "SSL/TLS usually needs port 465."
+    },
+    "username": {
+      "label": "Username"
+    },
+    "password": {
+      "label": "Password"
+    },
+    "fromAddress": {
+      "label": "From"
+    },
+    "toAddresses": {
+      "label": "To"
+    },
+    "onJobCompleted": {
+      "label": "Job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "Job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "Budget cap reached",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "New recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link-local addresses",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    }
+  },
+  "bazarrCommand": {
+    "title": "Bazarr post-processing command",
+    "subtitle": "Bazarr runs it after each download so Parlarr can generate the learning subtitle. For a video Parlarr already generated, this counts as a regenerate: Parlarr replaces its own unchanged files, even with Overwrite set to Never, and never files it did not write or that someone changed.",
+    "variables": "Bazarr variables used:",
+    "showKey": "Show API key",
+    "hideKey": "Hide API key"
+  },
+  "webhook": {
+    "onJobCompleted": {
+      "label": "On job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "On job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "On budget cap",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "On new recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link local",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    },
+    "url": {
+      "label": "Url",
+      "help": "Address that receives a JSON POST or PUT."
+    },
+    "method": {
+      "label": "Method",
+      "options": {
+        "POST": "POST",
+        "PUT": "PUT"
+      }
+    }
+  },
+  "discord": {
+    "onJobCompleted": {
+      "label": "On job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "On job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "On budget cap",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "On new recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link local",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    },
+    "webhookUrl": {
+      "label": "Webhook url",
+      "help": "Channel settings → Integrations → Webhooks → Copy Webhook URL"
+    },
+    "username": {
+      "label": "Username",
+      "help": "Name the messages appear under."
+    }
+  },
+  "telegram": {
+    "onJobCompleted": {
+      "label": "On job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "On job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "On budget cap",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "On new recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link local",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    },
+    "botToken": {
+      "label": "Bot token",
+      "help": "The token @BotFather gave you."
+    },
+    "chatId": {
+      "label": "Chat id",
+      "help": "Chat, group or channel id."
+    },
+    "apiBaseUrl": {
+      "label": "Api base url",
+      "help": "Telegram Bot API server (change only for a self-hosted one)."
+    }
+  },
+  "gotify": {
+    "onJobCompleted": {
+      "label": "On job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "On job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "On budget cap",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "On new recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link local",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    },
+    "serverUrl": {
+      "label": "Server url",
+      "help": "Gotify server address."
+    },
+    "appToken": {
+      "label": "App token",
+      "help": "Apps → the application's token"
+    },
+    "priority": {
+      "label": "Priority"
+    }
+  },
+  "apprise": {
+    "onJobCompleted": {
+      "label": "On job completed",
+      "help": "When subtitles are ready."
+    },
+    "onJobFailed": {
+      "label": "On job failed",
+      "help": "When a generation job fails."
+    },
+    "onBudgetCap": {
+      "label": "On budget cap",
+      "help": "When a budget cap pauses jobs."
+    },
+    "onNewRecommendations": {
+      "label": "On new recommendations",
+      "help": "When new titles are recommended for subtitles."
+    },
+    "allowLinkLocal": {
+      "label": "Allow link local",
+      "help": "Allow link-local and cloud metadata addresses (normally refused)."
+    },
+    "serverUrl": {
+      "label": "Server url",
+      "help": "Apprise API server, e.g. http://apprise:8000 (the caronc/apprise-api container)."
+    },
+    "urls": {
+      "label": "Urls",
+      "help": "Apprise URLs, separated by new lines, commas or spaces."
+    }
+  }
+}

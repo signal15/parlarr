@@ -1,0 +1,30 @@
+# Overlay: transcribe on a Mac with whisper.cpp's whisper-server (Metal GPU) instead of inside
+# the container. Metal/MLX Whisper runs only natively on macOS, never inside Docker, so a remote
+# OpenAI-compatible server is the recommended transcription backend.
+#
+# 1. On the Mac (Apple Silicon), build whisper.cpp and start its server on the LAN:
+#      whisper-server -m models/ggml-large-v3-turbo.bin --host 0.0.0.0 --port 8080 \
+#        --inference-path /v1/audio/transcriptions
+# 2. Below, replace 192.168.1.50 with the Mac's LAN address and mac.local with its Bonjour name
+#    (System Settings → General → Sharing → Local hostname). A fixed address (DHCP
+#    reservation) keeps the mapping valid.
+# 3. Start the stack with the overlay:
+#      docker compose -f docker-compose.yml -f docker-compose.mac-whisper.yml up -d
+# 4. In Parlarr, Settings → Transcription: Backend "Remote", Base URL http://mac.local:8080
+#    (the values under x-parlarr-settings). The value of x-parlarr-settings.transcription, not
+#    the whole block, is a valid body for PUT /api/v1/settings/transcription; a body wrapped
+#    in "transcription" is refused.
+
+x-parlarr-settings:
+  transcription:
+    backend: remote
+    remote:
+      baseUrl: http://mac.local:8080
+      endpointPath: /v1/audio/transcriptions
+      languageHint: true
+
+services:
+  parlarr:
+    extra_hosts:
+      # Containers cannot resolve Bonjour (.local) names, so map the Mac's name to its address.
+      - "mac.local:192.168.1.50"

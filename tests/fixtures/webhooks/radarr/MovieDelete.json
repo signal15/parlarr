@@ -1,0 +1,14 @@
+{
+  "instanceName": "Radarr",
+  "applicationUrl": "",
+  "eventType": "MovieDelete",
+  "movie": {
+    "id": 4,
+    "title": "Belaya Lodka",
+    "year": 2018,
+    "folderPath": "$media_root/movies/Belaya Lodka (2018)",
+    "tmdbId": 7004,
+    "imdbId": "tt7000004"
+  },
+  "deletedFiles": false
+}

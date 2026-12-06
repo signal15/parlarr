@@ -1,0 +1,174 @@
+name: docker
+
+# Builds and tests the image; never pushes (publishing belongs to release.yml, brief D17).
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Real transcription checks (docs/maintainers/ci.md): an invented French sentence spoken by
+# espeak-ng at run time (never committed, brief D18) and a word both backends must return. The
+# tiny models recognise the greeting reliably only when a pause follows it ("!") and the speech
+# is slow (-s 130); without them the first version of this check failed on some runners.
+env:
+  SPEECH_TEXT: "Bonjour ! Je m'appelle Margaux et j'habite à Paris."
+  SPEECH_EXPECT: bonjour
+
+jobs:
+  build:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Build linux/amd64 (not pushed)
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' backend/parlarr/__init__.py)"
+          docker buildx build --platform linux/amd64 --load -f docker/Dockerfile -t parlarr:ci \
+            --build-arg VERSION="$version" --build-arg REVISION="$GITHUB_SHA" \
+            --build-arg CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
+      - name: Image size
+        # Store independent (docker image inspect .Size means different things on the classic and
+        # containerd stores): gzip of `docker save` approximates the pull size, and du inside the
+        # container measures the unpacked root filesystem.
+        run: |
+          compressed="$(docker save parlarr:ci | gzip -1 | wc -c)"
+          unpacked="$(docker run --rm --entrypoint du parlarr:ci -sxb / | cut -f1)"
+          echo "parlarr:ci (linux/amd64): $((compressed / 1000000)) MB compressed (docker save | gzip -1), $((unpacked / 1000000)) MB unpacked (du -sxb /)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: uv sync --locked
+      - name: Container tests (scripts/docker_smoke.sh, lesson 8, entrypoint, compose)
+        run: uv run --locked pytest tests/docker -q
+        env:
+          PARLARR_TEST_IMAGE: parlarr:ci
+          PARLARR_REQUIRE: docker
+      - name: Restore the faster-whisper tiny model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/parlarr-ci/faster-whisper-tiny
+          key: faster-whisper-tiny-${{ hashFiles('scripts/fetch_model.py') }}
+      - name: Real local transcription inside the image (faster-whisper tiny)
+        # The model is verified (and downloaded on a cache miss) on the runner, then mounted
+        # read-only; --network none proves the image transcribes without downloading anything.
+        # The command goes through the entrypoint, so it runs as the unprivileged app user.
+        run: |
+          model="$HOME/.cache/parlarr-ci/faster-whisper-tiny"
+          uv run --no-project python scripts/fetch_model.py faster-whisper-tiny "$model"
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends espeak-ng
+          mkdir -p "$RUNNER_TEMP/speech"
+          espeak-ng -v fr -s 130 -w "$RUNNER_TEMP/speech/speech.wav" "$SPEECH_TEXT"
+          docker run --rm --network none --name "parlarr-ci-local-whisper-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -v "$PWD/scripts:/scripts:ro" -v "$model:/models/faster-whisper-tiny:ro" \
+            -v "$RUNNER_TEMP/speech:/speech:ro" parlarr:ci \
+            python /scripts/verify_whisper_server.py --local-model /models/faster-whisper-tiny \
+            --file /speech/speech.wav --expect "$SPEECH_EXPECT"
+      - name: Save the image for the Trivy job
+        run: docker save -o image.tar parlarr:ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+          compression-level: 1
+
+  trivy:
+    needs: build
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - name: Scan (fails on HIGH or CRITICAL findings that have a fix)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          input: image.tar
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  whisper-server:
+    # The remote backend against a real whisper.cpp whisper-server: the official ggml-org image
+    # of release v1.9.6 (tag main-<release commit>, pinned by digest) with the ggml tiny model.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    env:
+      WHISPER_IMAGE: ghcr.io/ggml-org/whisper.cpp:main-96ec4d9823e9d0211944172da35f9f29134af990@sha256:4dfb768b5c2bbdffb327ef4cd9cb49e7e93e15762309c0fdc57c8bf387401deb
+      WHISPER_CONTAINER: parlarr-ci-whisper-server-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Restore the ggml tiny model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/parlarr-ci/ggml
+          key: ggml-tiny-${{ hashFiles('scripts/fetch_model.py') }}
+      - name: Start whisper-server
+        run: |
+          uv run --no-project python scripts/fetch_model.py ggml-tiny "$HOME/.cache/parlarr-ci/ggml"
+          docker run -d --name "$WHISPER_CONTAINER" -p 127.0.0.1::8080 \
+            -v "$HOME/.cache/parlarr-ci/ggml:/models:ro" "$WHISPER_IMAGE" \
+            "whisper-server -m /models/ggml-tiny.bin --host 0.0.0.0 --port 8080 --inference-path /v1/audio/transcriptions"
+          port="$(docker port "$WHISPER_CONTAINER" 8080/tcp | head -n 1 | sed 's/.*://')"
+          echo "WHISPER_URL=http://127.0.0.1:$port" >> "$GITHUB_ENV"
+      - name: Install ffmpeg and espeak-ng
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg espeak-ng
+      - run: uv sync --locked
+      - name: scripts/verify_whisper_server.py against whisper-server
+        run: |
+          espeak-ng -v fr -s 130 -w "$RUNNER_TEMP/speech.wav" "$SPEECH_TEXT"
+          for _ in $(seq 60); do
+            curl -fsS -o /dev/null "$WHISPER_URL/health" 2>/dev/null && break
+            sleep 1
+          done
+          uv run --locked python scripts/verify_whisper_server.py --url "$WHISPER_URL" \
+            --file "$RUNNER_TEMP/speech.wav" --expect "$SPEECH_EXPECT"
+      - name: Server log and cleanup
+        if: always()
+        run: |
+          docker logs --tail 40 "$WHISPER_CONTAINER" || true
+          docker rm -f "$WHISPER_CONTAINER" >/dev/null 2>&1 || true
+
+  multiarch:
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # binfmt qemu-v10.2.3-68 and BuildKit v0.35.1, pinned by their multi-platform index digests.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          image: docker.io/tonistiigi/binfmt:qemu-v10.2.3-68@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          cache-image: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: image=moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+      - name: Build linux/amd64 and linux/arm64 (not pushed)
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 -f docker/Dockerfile \
+            --output type=cacheonly .
+

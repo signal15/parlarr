@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!--
+  Unraid Community Applications template for Parlarr (spec section 12).
+  Install from Community Applications, or add this URL under Docker -> Template repositories.
+  Keep this file in step with docker/Dockerfile (ENV, VOLUME, EXPOSE): tests/release checks that
+  every environment variable, volume and port of the image is listed here.
+-->
+<Container version="2">
+  <Name>parlarr</Name>
+  <Repository>ghcr.io/signal15/parlarr:latest</Repository>
+  <Registry>https://github.com/users/signal15/packages/container/package/parlarr</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://parlarr.app/docs/troubleshooting/</Support>
+  <Project>https://parlarr.app</Project>
+  <Overview>Parlarr generates colour-coded language-learning subtitles (.ass) for your Sonarr and Radarr library. Each line of dialogue shows the original text with every word coloured, a word-for-word gloss in your own language in matching colours, and a natural translation, with an optional transliteration line for non-Latin scripts. It connects to Sonarr, Radarr and Bazarr, flags titles that are not in your language, queues generation and shows progress and cost. Transcription runs locally, on a remote whisper-server or through an OpenAI-compatible API; translation uses Anthropic, OpenAI, OpenRouter or Ollama. Mount your media at the same path as in Sonarr and Radarr so no path mapping is needed.</Overview>
+  <Category>MediaApp:Video Tools:</Category>
+  <WebUI>http://[IP]:[PORT:9797]</WebUI>
+  <TemplateURL>https://parlarr.app/unraid/parlarr.xml</TemplateURL>
+  <Icon>https://parlarr.app/unraid/parlarr-icon-512.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web UI port" Target="9797" Default="9797" Mode="tcp" Description="Port of the web interface and API." Type="Port" Display="always" Required="true" Mask="false">9797</Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/parlarr" Mode="rw" Description="Database, backups, logs and downloaded Whisper models." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/parlarr</Config>
+  <Config Name="Media" Target="/data/media" Default="/mnt/user/media" Mode="rw" Description="Your media library. Use the same container path as Sonarr and Radarr; Parlarr writes each subtitle next to its video." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/media</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User id Parlarr runs as (99 is nobody on Unraid). Never 0." Type="Variable" Display="always" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group id Parlarr runs as (100 is users on Unraid). Never 0." Type="Variable" Display="always" Required="true" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="022" Mode="" Description="Umask for files Parlarr writes (octal)." Type="Variable" Display="always" Required="false" Mask="false">022</Config>
+  <Config Name="Time zone" Target="TZ" Default="Etc/UTC" Mode="" Description="For example Europe/Paris." Type="Variable" Display="always" Required="false" Mask="false">Etc/UTC</Config>
+  <Config Name="URL base" Target="PARLARR_URL_BASE" Default="" Mode="" Description="Sub-path when served behind a reverse proxy, for example /parlarr. Leave empty otherwise." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Database URL" Target="PARLARR_DATABASE_URL" Default="" Mode="" Description="Leave empty for SQLite in /config. Use postgresql://user:password@host/db for PostgreSQL." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Log level" Target="PARLARR_LOG_LEVEL" Default="info" Mode="" Description="debug, info, warning or error." Type="Variable" Display="advanced" Required="false" Mask="false">info</Config>
+  <Config Name="Anonymous usage data" Target="PARLARR_ANONYMOUS_USAGE" Default="" Mode="" Description="false turns off the anonymous daily usage ping (a random installation ID, the version, OS, architecture and whether this is the official image; the collector also stores the country Cloudflare derives from the connection) whatever Settings says." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Listen port (inside the container)" Target="PARLARR_PORT" Default="9797" Mode="" Description="Leave at 9797: the Web UI port above maps to it. Change both together." Type="Variable" Display="advanced-hide" Required="false" Mask="false">9797</Config>
+  <Config Name="Config directory (inside the container)" Target="PARLARR_CONFIG_DIR" Default="/config" Mode="" Description="Leave at /config: the Config path above is mounted there." Type="Variable" Display="advanced-hide" Required="false" Mask="false">/config</Config>
+  <Config Name="Model cache" Target="HF_HOME" Default="/config/models" Mode="" Description="Where local Whisper models are downloaded." Type="Variable" Display="advanced-hide" Required="false" Mask="false">/config/models</Config>
+  <Config Name="Usage ping address" Target="PARLARR_USAGE_URL" Default="" Mode="" Description="Leave empty: the anonymous usage ping goes to usage.parlarr.app. Only for testing." Type="Variable" Display="advanced-hide" Required="false" Mask="false"/>
+  <Config Name="Official image marker" Target="PARLARR_CONTAINER" Default="1" Mode="" Description="Leave at 1: marks the official image in the anonymous usage ping." Type="Variable" Display="advanced-hide" Required="false" Mask="false">1</Config>
+</Container>

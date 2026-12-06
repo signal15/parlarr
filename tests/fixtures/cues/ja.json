@@ -1,0 +1,6 @@
+[
+{"index": 0, "startMs": 1000, "endMs": 3500, "source": "今日は雨が降っています。", "tokens": ["今日", "は", "雨", "が", "降って", "います", "。"], "translit": ["kyō", "wa", "ame", "ga", "futte", "imasu", "."], "lit": [["today", 0], ["rain", 2], ["falling", 4], ["is", 5]], "natural": "It's raining today.", "notes": []},
+{"index": 1, "startMs": 4140, "endMs": 6677, "source": "駅はどこですか？", "tokens": ["駅", "は", "どこ", "です", "か", "？"], "translit": ["eki", "wa", "doko", "desu", "ka", "?"], "lit": [["station", 0], ["where", 2], ["is", 3]], "natural": "Where is the station?", "notes": []},
+{"index": 2, "startMs": 7317, "endMs": 9891, "source": "ちょっと待ってください。", "tokens": ["ちょっと", "待って", "ください", "。"], "translit": ["chotto", "matte", "kudasai", "."], "lit": [["just", 0], ["wait", 1], ["please", 2]], "natural": "Please wait a moment.", "notes": []},
+{"index": 3, "startMs": 10531, "endMs": 13142, "source": "明日、一緒に映画を見ませんか？", "tokens": ["明日", "、", "一緒", "に", "映画", "を", "見ません", "か", "？"], "translit": ["ashita", ",", "issho", "ni", "eiga", "o", "mimasen", "ka", "?"], "lit": [["tomorrow", 0], ["together", 2], ["movie", 4], ["won't", 6], ["we", 6], ["watch", 6]], "natural": "Why don't we watch a movie together tomorrow?", "notes": []}
+]

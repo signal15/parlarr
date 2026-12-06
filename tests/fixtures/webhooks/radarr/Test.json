@@ -1,0 +1,11 @@
+{
+  "instanceName": "Radarr",
+  "applicationUrl": "",
+  "eventType": "Test",
+  "movie": {
+    "id": 1,
+    "title": "Test Title",
+    "year": 1970,
+    "folderPath": "/testpath"
+  }
+}

@@ -1,0 +1,6 @@
+{"language": "th", "native": "en", "translit_scheme": "th.rtgs", "lines": [
+{"id": "th-001", "text": "สวัสดีครับ", "tokens": ["สวัสดี", "ครับ"], "translit": ["sawatdi", "khrap"], "vocalized": null, "lit": [["hello", 0]], "natural": "Hello.", "notes": [], "tags": ["unspaced", "no_gloss"]},
+{"id": "th-002", "text": "ห้องน้ำอยู่ที่ไหน", "tokens": ["ห้องน้ำ", "อยู่", "ที่ไหน"], "translit": ["hongnam", "yu", "thinai"], "vocalized": null, "lit": [["bathroom", 0], ["is", 1], ["where", 2]], "natural": "Where is the bathroom?", "notes": [], "tags": ["unspaced", "question"]},
+{"id": "th-003", "text": "วันนี้ร้อนมาก", "tokens": ["วันนี้", "ร้อน", "มาก"], "translit": ["wanni", "ron", "mak"], "vocalized": null, "lit": [["today", 0], ["hot", 1], ["very", 2]], "natural": "It's very hot today.", "notes": [], "tags": ["unspaced"]},
+{"id": "th-004", "text": "ขอบคุณมาก", "tokens": ["ขอบคุณ", "มาก"], "translit": ["khopkhun", "mak"], "vocalized": null, "lit": [["thank", 0], ["you", 0], ["very", 1], ["much", 1]], "natural": "Thank you very much.", "notes": [], "tags": ["unspaced", "one_to_many"]}
+]}

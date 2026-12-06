@@ -1,0 +1,134 @@
+"""Verification of merged cues (spec section 3, stage 8; the prototype's ``merge.py`` checks):
+index ranges, counts, the fuzzy source match that catches batches swapping cues (lesson 7),
+empty fields and runs of one translation repeated over different lines.
+"""
+
+import difflib
+from collections.abc import Sequence
+from typing import Literal
+
+from parlarr.core.models import CamelModel, Cue
+from parlarr.pipeline.merge import PreparedLike
+from parlarr.settings.sections.processing import VerifyConfig
+
+type IssueCode = Literal[
+    "missing", "bad_index", "empty_field", "translit_length", "low_similarity", "duplicate_run"
+]
+BLOCKING: frozenset[str] = frozenset({"missing", "bad_index", "empty_field", "translit_length"})
+
+
+class VerifyIssue(CamelModel):
+    index: int
+    code: IssueCode
+    message: str
+
+
+class VerifyReport(CamelModel):
+    cue_count: int
+    issues: list[VerifyIssue]
+    passed: bool  # no blocking issue (missing, bad_index, empty_field, translit_length)
+
+
+def _letters(text: str) -> str:
+    return "".join(c for c in text.casefold() if c.isalpha())
+
+
+def source_similarity(a: str, b: str) -> float:
+    """difflib ratio over casefolded letters only (str.isalpha), any script."""
+    return difflib.SequenceMatcher(None, _letters(a), _letters(b), autojunk=False).ratio()
+
+
+def _structure(cue: Cue) -> list[tuple[IssueCode, str]]:
+    """Checks the Cue model already enforces on validation, repeated for cues that bypassed it
+    (stored rows, model_construct)."""
+    found: list[tuple[IssueCode, str]] = []
+    bad = [pair.token for pair in cue.lit if not 0 <= pair.token < len(cue.tokens)]
+    if bad:
+        found.append(("bad_index", f"gloss token index {bad[0]} outside {len(cue.tokens)} tokens"))
+    if cue.translit is not None and len(cue.translit) != len(cue.tokens):
+        found.append(
+            (
+                "translit_length",
+                f"{len(cue.translit)} transliterations for {len(cue.tokens)} tokens",
+            )
+        )
+    empty = [
+        name
+        for name, blank in (
+            ("tokens", not cue.tokens or any(not t.strip() for t in cue.tokens)),
+            ("lit", not cue.lit or any(not pair.gloss.strip() for pair in cue.lit)),
+            ("natural", not cue.natural.strip()),
+            ("translit", cue.translit is not None and any(not t.strip() for t in cue.translit)),
+        )
+        if blank
+    ]
+    if empty:
+        found.append(("empty_field", "empty " + ", ".join(empty)))
+    return found
+
+
+def verify(
+    prepared: Sequence[PreparedLike], cues: Sequence[Cue], config: VerifyConfig
+) -> VerifyReport:
+    sources = {p.index: p.text for p in prepared}
+    issues: list[VerifyIssue] = []
+    seen: set[int] = set()
+    for cue in cues:
+        if cue.index not in sources:
+            issues.append(VerifyIssue(index=cue.index, code="bad_index", message="no such cue"))
+            continue
+        seen.add(cue.index)
+        for code, message in _structure(cue):
+            issues.append(VerifyIssue(index=cue.index, code=code, message=message))
+        source = sources[cue.index]
+        if _letters(source):
+            ratio = source_similarity(cue.source or " ".join(cue.tokens), source)
+            if ratio < config.min_source_similarity:
+                issues.append(
+                    VerifyIssue(
+                        index=cue.index,
+                        code="low_similarity",
+                        message=f"source similarity {ratio:.2f} < {config.min_source_similarity}",
+                    )
+                )
+    issues += [
+        VerifyIssue(index=i, code="missing", message="no translation")
+        for i in sources
+        if i not in seen
+    ]
+    issues += _duplicate_runs(sorted(cues, key=lambda c: c.index), sources, config)
+    issues.sort(key=lambda issue: issue.index)
+    return VerifyReport(
+        cue_count=len(cues),
+        issues=issues,
+        passed=not any(issue.code in BLOCKING for issue in issues),
+    )
+
+
+def _duplicate_runs(
+    cues: Sequence[Cue], sources: dict[int, str], config: VerifyConfig
+) -> list[VerifyIssue]:
+    """Runs of at least duplicate_run_length consecutive cues with one translation although their
+    source lines differ (a model stuck in a loop; a line genuinely repeated is fine)."""
+    issues = []
+    start = 0
+    for end in range(1, len(cues) + 1):
+        if end < len(cues) and _same(cues[end].natural, cues[start].natural):
+            continue
+        run = cues[start:end]
+        lines = {_letters(sources.get(c.index, "")) for c in run}
+        if len(run) >= config.duplicate_run_length and len(lines) > 1:
+            issues += [
+                VerifyIssue(
+                    index=c.index,
+                    code="duplicate_run",
+                    message=f"same translation as {len(run) - 1} neighbouring cues",
+                )
+                for c in run
+            ]
+        start = end
+    return issues
+
+
+def _same(a: str, b: str) -> bool:
+    return a.strip().casefold() == b.strip().casefold()

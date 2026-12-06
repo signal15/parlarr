@@ -1,0 +1,95 @@
+{
+  "pageTitle": "Cue review",
+  "subtitle": "{{file}} · {{language}}",
+  "filter": {
+    "label": "Cues to show",
+    "review": "Flagged",
+    "all": "All"
+  },
+  "counters": "{{flagged}} flagged · {{edited}} edited",
+  "layout": {
+    "label": "Layout",
+    "mobileLabel": "Re-render layout",
+    "default": "Title default"
+  },
+  "actions": {
+    "back": "Back to title",
+    "backLibrary": "Back to library",
+    "rerender": "Re-render",
+    "save": "Save",
+    "revert": "Revert",
+    "addGloss": "Add gloss",
+    "removeGloss": "Remove gloss {{number}}",
+    "showAll": "Show all cues"
+  },
+  "outOfDate": {
+    "title": "Subtitle files are out of date",
+    "body": "Cues were edited after the last render. Re-render to write the edits into the subtitle files."
+  },
+  "toast": {
+    "saved": "Cue #{{index}} saved",
+    "rerenderQueued": "Re-render queued",
+    "rerenderRunning": "A re-render of this file is already queued",
+    "openJob": "Open job"
+  },
+  "card": {
+    "label": "Cue #{{index}}",
+    "edited": "Edited",
+    "confidence": "Confidence {{value}}",
+    "noConfidence": "No confidence score",
+    "unsaved": "Unsaved"
+  },
+  "columns": {
+    "subtitle": "Subtitle",
+    "whisper": "Whisper",
+    "final": "Final",
+    "noSubtitle": "No subtitle text for this cue",
+    "noWhisper": "No Whisper text for this cue"
+  },
+  "diff": {
+    "added": "added:",
+    "removed": "removed:",
+    "changed": "{{count}} words changed",
+    "unchanged": "Same as the final text"
+  },
+  "final": {
+    "source": "Source text",
+    "sourceHint": "Tokens are split on spaces.",
+    "tokensInput": "Tokens",
+    "tokensHint": "Separate the tokens with spaces; the source text joins them without spaces.",
+    "tokens": "Tokens",
+    "translitFor": "Transliteration of token {{number}} ({{token}})",
+    "glosses": "Glosses",
+    "glossHeader": "Gloss",
+    "tokenHeader": "Token",
+    "gloss": "Gloss {{number}}",
+    "glossToken": "Token of gloss {{number}}",
+    "noGlosses": "No glosses yet.",
+    "natural": "Natural translation",
+    "start": "Start",
+    "end": "End",
+    "timeHint": "mm:ss.mmm",
+    "notes": "Source fixes the translator made",
+    "preview": "Preview"
+  },
+  "errors": {
+    "noTokens": "A cue needs at least one token",
+    "noToken": "Pick the token this gloss translates",
+    "missingToken": "Points at token {{token}}, but the cue has {{count}} tokens",
+    "time": "Use mm:ss.mmm",
+    "endBeforeStart": "The end must be after the start"
+  },
+  "empty": {
+    "title": "No cues need review",
+    "body": "Every cue of this set passed the checks. You can still read and edit all of them."
+  },
+  "notFound": {
+    "title": "This cue set no longer exists",
+    "body": "It was replaced by a newer generation or removed with its title."
+  },
+  "guard": {
+    "title": "Discard unsaved cue edits?",
+    "message": "Some cues have changes that are not saved. Leave and discard them?",
+    "discard": "Discard edits"
+  }
+}

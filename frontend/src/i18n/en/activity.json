@@ -1,0 +1,327 @@
+{
+  "toolbar": {
+    "refresh": "Refresh",
+    "select": "Select",
+    "selectDone": "Done"
+  },
+  "columns": {
+    "status": "Status",
+    "title": "Title",
+    "language": "Language",
+    "stage": "Stage",
+    "progress": "Progress",
+    "eta": "ETA",
+    "cost": "Cost",
+    "priority": "Priority",
+    "requestedBy": "Requested by",
+    "added": "Added",
+    "type": "Type",
+    "duration": "Duration",
+    "finished": "Finished",
+    "failedStage": "Failed stage",
+    "error": "Error",
+    "attempts": "Attempts",
+    "videoPath": "Video path",
+    "reason": "Reason",
+    "job": "Job",
+    "time": "Time",
+    "task": "Task",
+    "provider": "Provider",
+    "model": "Model",
+    "providerModel": "Provider / model",
+    "inputTokens": "Input tokens",
+    "outputTokens": "Output tokens",
+    "cachedTokens": "Cached",
+    "cacheWriteTokens": "Cache writes",
+    "tokens": "Tokens",
+    "audio": "Audio"
+  },
+  "filters": {
+    "status": "Status",
+    "type": "Job type",
+    "since": "Finished",
+    "search": "Title or path",
+    "searchWindow": "Searching the {{count}} most recent jobs",
+    "allStatuses": "All statuses",
+    "allTypes": "All job types",
+    "sinceOptions": {
+      "all": "Any time",
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days"
+    },
+    "from": "From",
+    "to": "To"
+  },
+  "priority": {
+    "high": "High",
+    "normal": "Normal",
+    "low": "Low"
+  },
+  "attemptOf": "{{attempt}} / {{max}}",
+  "jobNumber": "#{{id}}",
+  "actions": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "resumeOverride": "Resume and override budget",
+    "cancel": "Cancel job",
+    "retry": "Retry",
+    "retryFromScratch": "Retry from scratch",
+    "priority": "Change priority",
+    "priorityUp": "Raise priority",
+    "priorityDown": "Lower priority",
+    "blocklist": "Blocklist",
+    "remove": "Remove",
+    "forJob": "{{action}}: {{title}}",
+    "moreFor": "More actions: {{title}}"
+  },
+  "confirm": {
+    "remove": {
+      "title": "Remove job",
+      "message": "Remove “{{title}}” from the history? Its work folder is deleted too."
+    },
+    "retryFromScratch": {
+      "title": "Retry from scratch",
+      "message": "Retry “{{title}}” from the beginning? Completed stages are discarded and run (and billed) again."
+    },
+    "resumeOverride": {
+      "title": "Resume and override budget",
+      "message": "Resume “{{title}}” past its budget? It may spend more than the cap set in Settings."
+    }
+  },
+  "toast": {
+    "pause": "Pausing “{{title}}”",
+    "resume": "Resumed “{{title}}”",
+    "resumeOverride": "Resumed “{{title}}” past its budget",
+    "cancel": "Cancelling “{{title}}”",
+    "retry": "Retrying “{{title}}”",
+    "retryFromScratch": "Retrying “{{title}}” from scratch",
+    "priority": "Priority of “{{title}}” changed",
+    "blocklist": "Blocklisted “{{title}}”",
+    "remove": "Removed “{{title}}”",
+    "failed": "The action failed",
+    "finished": {
+      "completed": "Job completed",
+      "failed": "Job failed",
+      "cancelled": "Job cancelled"
+    }
+  },
+  "bulk": {
+    "label": "Bulk actions",
+    "selected_one": "{{count}} job selected",
+    "selected_other": "{{count}} jobs selected",
+    "exit": "Stop selecting",
+    "actions": {
+      "cancel": "Cancel selected",
+      "retry": "Retry selected",
+      "remove": "Remove selected",
+      "blocklist": "Blocklist selected"
+    },
+    "done": {
+      "cancel_one": "{{count}} job cancelled",
+      "cancel_other": "{{count}} jobs cancelled",
+      "retry_one": "{{count}} job queued again",
+      "retry_other": "{{count}} jobs queued again",
+      "remove_one": "{{count}} job removed",
+      "remove_other": "{{count}} jobs removed",
+      "blocklist_one": "{{count}} job blocklisted",
+      "blocklist_other": "{{count}} jobs blocklisted"
+    },
+    "failed_one": "{{count}} job could not be changed:",
+    "failed_other": "{{count}} jobs could not be changed:",
+    "failedItem": "#{{id}}: {{message}}",
+    "confirm": {
+      "cancel": {
+        "title": "Cancel jobs",
+        "message_one": "Cancel {{count}} job? Its progress is kept, so a retry can resume it.",
+        "message_other": "Cancel {{count}} jobs? Their progress is kept, so a retry can resume them."
+      },
+      "remove": {
+        "title": "Remove jobs",
+        "message_one": "Remove {{count}} job from the history? Its work folder is deleted too.",
+        "message_other": "Remove {{count}} jobs from the history? Their work folders are deleted too."
+      }
+    }
+  },
+  "queue": {
+    "title": "Queue",
+    "lane": "Lane",
+    "status": {
+      "active": "All active",
+      "queued": "Queued",
+      "running": "Running",
+      "paused": "Paused"
+    },
+    "batch": "batch {{done}}/{{total}}",
+    "pausedReason": "Paused: {{reason}}",
+    "retryAt": "Retry scheduled",
+    "empty": {
+      "title": "Nothing in the queue",
+      "body": "Generate subtitles from a title or pick one of the recommendations.",
+      "action": "Open recommendations"
+    },
+    "emptyFiltered": {
+      "title": "No jobs with this status",
+      "body": "Other jobs are in the queue; clear the filter to see them."
+    }
+  },
+  "history": {
+    "title": "History",
+    "empty": {
+      "title": "No finished jobs yet",
+      "body": "Completed, failed and cancelled jobs appear here.",
+      "action": "Open the queue"
+    },
+    "emptyFiltered": {
+      "title": "No jobs match the filters",
+      "body": "Change or clear the filters to see more jobs."
+    }
+  },
+  "failed": {
+    "title": "Failed",
+    "empty": {
+      "title": "No failed jobs",
+      "body": "Every job finished or is still running."
+    }
+  },
+  "blocklist": {
+    "title": "Blocklist",
+    "allLanguages": "All languages",
+    "reasonDefault": "Added manually",
+    "reasonFromActivity": "Added from Activity",
+    "remove": "Remove from blocklist",
+    "removeItem": "Remove {{path}} from the blocklist",
+    "removed_one": "Removed {{count}} entry from the blocklist",
+    "removed_other": "Removed {{count}} entries from the blocklist",
+    "removeFailed_one": "{{count}} entry could not be removed:",
+    "removeFailed_other": "{{count}} entries could not be removed:",
+    "added": "Added to the blocklist",
+    "empty": {
+      "title": "The blocklist is empty",
+      "body": "Blocklisted files are never generated automatically by rules, webhooks or recommendations."
+    },
+    "add": {
+      "action": "Add",
+      "title": "Add to blocklist",
+      "path": "Video path",
+      "pathHelp": "The full path of the video file, inside one of the library roots.",
+      "language": "Language",
+      "reason": "Reason",
+      "submit": "Add to blocklist",
+      "duplicate": "This file and language are already on the blocklist."
+    },
+    "confirmRemove": {
+      "title": "Remove from blocklist",
+      "message_one": "Remove {{count}} entry from the blocklist? Automatic generation may pick it up again.",
+      "message_other": "Remove {{count}} entries from the blocklist? Automatic generation may pick them up again."
+    }
+  },
+  "costs": {
+    "title": "Costs",
+    "link": "Costs",
+    "unavailable": "Costs unavailable",
+    "meter": {
+      "today": "{{spent}} today",
+      "todayOf": "{{spent}} of {{limit}} today",
+      "month": "{{spent}} this month",
+      "monthOf": "{{spent}} of {{limit}} this month",
+      "todayCaption": "of {{limit}} daily limit · {{percent}} %",
+      "monthCaption": "of {{limit}} monthly limit · {{percent}} %"
+    },
+    "cards": {
+      "today": "Today",
+      "month": "This month",
+      "total": "All time"
+    },
+    "noLimit": "No limit set",
+    "jobLimit": "Per-job limit {{limit}}",
+    "jobLimitNone": "No per-job limit",
+    "unknownPrice": {
+      "title": "Some calls have no price",
+      "body_one": "{{count}} call this month used a model that is not in the price table, so its cost is unknown.",
+      "body_other": "{{count}} calls this month used a model that is not in the price table, so their cost is unknown.",
+      "link": "Edit the price table"
+    },
+    "byModel": "This month by model",
+    "byModelEmpty": "No model was billed this month.",
+    "ledger": "Ledger",
+    "ledgerEmpty": {
+      "title": "No billed calls yet",
+      "body": "Every translation, fusion, review and transcription call that costs money is listed here."
+    },
+    "ledgerEmptyFiltered": {
+      "title": "No calls in this date range",
+      "body": "Pick other dates or clear the range."
+    }
+  },
+  "ledger": {
+    "task": {
+      "translation": "Translation",
+      "fusion": "Fusion",
+      "review": "Review",
+      "transcription": "Transcription"
+    }
+  },
+  "drawer": {
+    "started": "Started",
+    "file": "File",
+    "tokensValue": "{{input}} in · {{output}} out · {{cached}} cached",
+    "stages": "Stages",
+    "batch": "batch {{done}}/{{total}}",
+    "batchFailed": "batch {{done}}/{{total}}, {{failed}} failed",
+    "stageAttempt": "attempt {{attempt}}",
+    "warnings": "Warnings",
+    "result": "Result",
+    "sourceKind": "Source",
+    "cues": "Cues",
+    "flagged": "Flagged for review",
+    "openTitle": "Open title",
+    "reviewCues": "Review cues",
+    "ledger": "Billed calls",
+    "ledgerTruncated": "Showing {{shown}} of {{total}} billed calls",
+    "factsAttempt": "Attempt {{attempt}}/{{max}}",
+    "factsTokens_one": "{{tokens}} token",
+    "factsTokens_other": "{{tokens}} tokens",
+    "payload": "Payload",
+    "viewLogs": "View logs",
+    "pausedTitle": "Paused",
+    "pausedBecause": {
+      "user": "Paused by a user. Resume to continue where it stopped.",
+      "budget_job": "This job reached its budget. Resume and override the budget to let it finish.",
+      "budget_daily": "The daily budget is used up. The job resumes when the day's budget resets (if automatic resume is on), or resume it now.",
+      "budget_monthly": "The monthly budget is used up. The job resumes when the month's budget resets (if automatic resume is on), or resume it now.",
+      "price_unknown": "The model's price is not in the price table. Resume and override the budget to run it at an unknown cost."
+    },
+    "failedTitle": "Failed"
+  },
+  "budgetBanner": {
+    "job": "A job reached its budget: {{spent}} of {{limit}}.",
+    "daily": "Daily budget reached: {{spent}} of {{limit}} spent today.",
+    "monthly": "Monthly budget reached: {{spent}} of {{limit}} spent this month.",
+    "price_unknown": "A job uses a model with no price in the price table.",
+    "jobPaused": "“{{title}}” is paused.",
+    "openQueue": "Open queue",
+    "settings": "Budget settings"
+  },
+  "errorCodes": {
+    "source_unavailable": "No usable subtitle or audio source",
+    "language_unresolved": "Could not tell which language to learn",
+    "file_missing": "The video file is missing",
+    "path_not_allowed": "The file is outside the library roots",
+    "ffmpeg_failed": "ffmpeg failed",
+    "transcription_failed": "Transcription failed",
+    "translation_failed": "Translation failed",
+    "validation_failed": "The model's output failed validation",
+    "output_exists": "An output file already exists",
+    "output_modified": "The output was changed by someone else",
+    "layout_unavailable": "This subtitle layout is not available",
+    "no_handler": "No handler for this job type",
+    "restored": "Stopped by a restore from a backup",
+    "internal_error": "Unexpected error",
+    "unreadable": "The subtitle source could not be read",
+    "ocr_failed": "Text recognition (OCR) failed",
+    "extra_missing": "An optional component is not installed",
+    "unsupported_response": "The backend sent a response Parlarr cannot use",
+    "provider_not_configured": "The provider is not configured"
+  }
+}

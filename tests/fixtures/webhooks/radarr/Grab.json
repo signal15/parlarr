@@ -1,0 +1,17 @@
+{
+  "instanceName": "Radarr",
+  "applicationUrl": "",
+  "eventType": "Grab",
+  "movie": {
+    "id": 1,
+    "title": "Le Dernier Croissant",
+    "year": 2022,
+    "folderPath": "$media_root/movies/Le Dernier Croissant (2022)",
+    "tmdbId": 7001,
+    "imdbId": "tt7000001"
+  },
+  "release": {
+    "releaseTitle": "Le.Dernier.Croissant.2022.1080p",
+    "indexer": "Invented Indexer"
+  }
+}

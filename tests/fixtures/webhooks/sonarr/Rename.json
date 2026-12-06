@@ -1,0 +1,20 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "Rename",
+  "series": {
+    "id": 1,
+    "title": "Les Escargots de Minuit",
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)",
+    "tvdbId": 8001,
+    "imdbId": "tt9000001"
+  },
+  "renamedEpisodeFiles": [
+    {
+      "id": 1102,
+      "path": "$media_root/tv/Les Escargots de Minuit (2023)/Season 01/Les Escargots de Minuit (2023) - S01E02 - Le Phare.mkv",
+      "previousPath": "$media_root/tv/Les Escargots de Minuit (2023)/Season 01/Les Escargots de Minuit - S01E02 - Le Phare.mkv",
+      "relativePath": "Season 01/Les Escargots de Minuit (2023) - S01E02 - Le Phare.mkv"
+    }
+  ]
+}

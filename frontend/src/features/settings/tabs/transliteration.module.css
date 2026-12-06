@@ -1,0 +1,90 @@
+/* Transliteration tab (03-ui.md §5.11): scheme picker cells and the preview of a sample line. */
+.scheme {
+  width: 200px;
+  max-width: 100%;
+}
+
+.badge {
+  text-transform: none;
+}
+
+/* Language cell: code, name and RTL badge stay whole. */
+.languageCell > * {
+  flex-shrink: 0;
+}
+
+.panel {
+  padding: var(--mantine-spacing-md);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--parlarr-bg-surface);
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  align-items: flex-start;
+}
+
+.language {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+.text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+/* The line as it will read on screen: each word over its line B, like the column layout. */
+.output {
+  margin-top: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--parlarr-bg-body);
+  min-height: 72px;
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.token {
+  color: var(--parlarr-text);
+  font-size: 20px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.translit {
+  color: var(--parlarr-accent);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48em) {
+  .scheme {
+    width: 100%;
+  }
+
+  .language,
+  .text {
+    flex-basis: 100%;
+  }
+}

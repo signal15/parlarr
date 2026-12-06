@@ -1,0 +1,6 @@
+[
+{"index": 0, "startMs": 1000, "endMs": 3500, "source": "صباح الخير يا سارة.", "tokens": ["صباح", "الخير", "يا", "سارة."], "translit": ["ṣabāḥ", "al-khayr", "yā", "Sārah."], "lit": [["morning", 0], ["the", 1], ["good", 1], ["O", 2], ["Sara", 3]], "natural": "Good morning, Sara.", "notes": []},
+{"index": 1, "startMs": 4140, "endMs": 6677, "source": "أين المحطة؟", "tokens": ["أين", "المحطة؟"], "translit": ["ayna", "al-maḥaṭṭah?"], "lit": [["where", 0], ["the", 1], ["station", 1]], "natural": "Where is the station?", "notes": []},
+{"index": 2, "startMs": 7317, "endMs": 9891, "source": "أنا جائع جدا.", "tokens": ["أنا", "جائع", "جدا."], "translit": ["anā", "jāʼiʻ", "jiddan."], "lit": [["I", 0], ["hungry", 1], ["very", 2]], "natural": "I'm very hungry.", "notes": []},
+{"index": 3, "startMs": 10531, "endMs": 13142, "source": "سنذهب إلى البحر غدا.", "tokens": ["سنذهب", "إلى", "البحر", "غدا."], "translit": ["sanadhhab", "ilá", "al-baḥr", "ghadan."], "lit": [["we", 0], ["will", 0], ["go", 0], ["to", 1], ["the", 2], ["sea", 2], ["tomorrow", 3]], "natural": "We'll go to the sea tomorrow.", "notes": []}
+]

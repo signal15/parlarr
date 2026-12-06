@@ -1,0 +1,98 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,80,80,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an7\pos(509,868)\fnNoto Sans\p1\bord0\shad0\c&H000000&\1a&H66&}m 0 0 l 902 0 902 178 0 178
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(580,942)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}Salut
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(580,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}hi
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(763,942)\q2\fnNoto Sans\fs58\b1\i0\c&H0582D7&}Margaux,
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(763,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}Margaux
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(954,942)\q2\fnNoto Sans\fs58\b1\i0\c&HF9B100&}t'as
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(954,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}you have
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1074,942)\q2\fnNoto Sans\fs58\b1\i0\c&H2A63FE&}vu
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1074,984)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}seen
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1181,942)\q2\fnNoto Sans\fs58\b1\i0\c&HFF75B9&}mon
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1181,984)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}my
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1302,942)\q2\fnNoto Sans\fs58\b1\i0\c&H00AD1D&}vélo
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1302,984)\q2\fnNoto Sans\fs42\b0\i1\c&H00AD1D&}bike
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1384,942)\q2\fnNoto Sans\fs58\b1\i0\c&HC14BFF&}?
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}Hi Margaux, have you seen my bike?
+Dialogue: 0,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an7\pos(641,868)\fnNoto Sans\p1\bord0\shad0\c&H000000&\1a&H66&}m 0 0 l 638 0 638 178 0 178
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(707,942)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}Non,
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(707,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}no
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(839,942)\q2\fnNoto Sans\fs58\b1\i0\c&H0582D7&}j'sais
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(839,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}I know
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(956,942)\q2\fnNoto Sans\fs58\b1\i0\c&HF9B100&}pas
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(956,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}not
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1063,942)\q2\fnNoto Sans\fs58\b1\i0\c&H2A63FE&}où
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1063,984)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}where
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1145,942)\q2\fnNoto Sans\fs58\b1\i0\c&HFF75B9&}il
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1145,984)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}it
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1225,942)\q2\fnNoto Sans\fs58\b1\i0\c&H00AD1D&}est.
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1225,984)\q2\fnNoto Sans\fs42\b0\i1\c&H00AD1D&}is
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}No, I don't know where it is.
+Dialogue: 0,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an7\pos(487,756)\fnNoto Sans\p1\bord0\shad0\c&H000000&\1a&H66&}m 0 0 l 946 0 946 290 0 290
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(523,830)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}Je
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(523,872)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}I
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(597,830)\q2\fnNoto Sans\fs58\b1\i0\c&H0582D7&}ne
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(597,872)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}not
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(702,830)\q2\fnNoto Sans\fs58\b1\i0\c&HF9B100&}crois
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(702,872)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}believe
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(818,830)\q2\fnNoto Sans\fs58\b1\i0\c&H2A63FE&}pas
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(923,830)\q2\fnNoto Sans\fs58\b1\i0\c&HFF75B9&}que
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(923,872)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}that
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1015,830)\q2\fnNoto Sans\fs58\b1\i0\c&H00AD1D&}ce
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1015,872)\q2\fnNoto Sans\fs42\b0\i1\c&H00AD1D&}it
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1106,830)\q2\fnNoto Sans\fs58\b1\i0\c&HC14BFF&}soit
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1106,872)\q2\fnNoto Sans\fs42\b0\i1\c&HC14BFF&}be
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1214,830)\q2\fnNoto Sans\fs58\b1\i0\c&H00FF55&}une
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1214,872)\q2\fnNoto Sans\fs42\b0\i1\c&H00FF55&}a
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1350,830)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}bonne
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1350,872)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}good
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(960,942)\q2\fnNoto Sans\fs58\b1\i0\c&H0582D7&}idée.
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(960,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}idea
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}I don't think it's a good idea.
+Dialogue: 0,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an7\pos(480,756)\fnNoto Sans\p1\bord0\shad0\c&H000000&\1a&H66&}m 0 0 l 960 0 960 290 0 290
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(548,830)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}C'est
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(548,872)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}it is
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(669,830)\q2\fnNoto Sans\fs58\b1\i0\c&H0582D7&}ouf,
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(669,872)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}crazy
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(765,830)\q2\fnNoto Sans\fs58\b1\i0\c&HF9B100&}on
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(765,872)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}we
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(853,830)\q2\fnNoto Sans\fs58\b1\i0\c&H2A63FE&}a
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(853,872)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}have
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(961,830)\q2\fnNoto Sans\fs58\b1\i0\c&HFF75B9&}raté
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(961,872)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}missed
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1058,830)\q2\fnNoto Sans\fs58\b1\i0\c&H00AD1D&}le
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1058,872)\q2\fnNoto Sans\fs42\b0\i1\c&H00AD1D&}the
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1186,830)\q2\fnNoto Sans\fs58\b1\i0\c&HC14BFF&}dernier
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1186,872)\q2\fnNoto Sans\fs42\b0\i1\c&HC14BFF&}last
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1358,830)\q2\fnNoto Sans\fs58\b1\i0\c&H00FF55&}métro
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1358,872)\q2\fnNoto Sans\fs42\b0\i1\c&H00FF55&}metro
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(960,942)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}!
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}That's insane, we missed the last train!
+Dialogue: 0,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an7\pos(555,756)\fnNoto Sans\p1\bord0\shad0\c&H000000&\1a&H66&}m 0 0 l 810 0 810 290 0 290
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(634,830)\q2\fnNoto Sans\fs58\b1\i0\c&HE4917D&}Yanis,
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(634,872)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}Yanis
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(792,830)\q2\fnNoto Sans\fs58\b1\i0\c&H0582D7&}arrête
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(792,872)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}stop
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(913,830)\q2\fnNoto Sans\fs58\b1\i0\c&HF9B100&}de
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(913,872)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}of
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(1027,830)\q2\fnNoto Sans\fs58\b1\i0\c&H2A63FE&}crier,
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(1027,872)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}shouting
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(1145,830)\q2\fnNoto Sans\fs58\b1\i0\c&HFF75B9&}les
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(1145,872)\q2\fnNoto Sans\fs42\b0\i1\c&HFF75B9&}the
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(1276,830)\q2\fnNoto Sans\fs58\b1\i0\c&H00AD1D&}voisins
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(1276,872)\q2\fnNoto Sans\fs42\b0\i1\c&H00AD1D&}neighbors
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(960,942)\q2\fnNoto Sans\fs58\b1\i0\c&HC14BFF&}dorment.
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(960,984)\q2\fnNoto Sans\fs42\b0\i1\c&HC14BFF&}sleep
+Dialogue: 1,0:00:13.78,0:00:16.43,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}Yanis, stop shouting, the neighbors are asleep.

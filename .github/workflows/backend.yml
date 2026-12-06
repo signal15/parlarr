@@ -1,0 +1,119 @@
+name: backend
+
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked ruff check --output-format github .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked mypy
+
+  test:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # scripts/check_coverage.py diffs against the merge base with staging
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Install ffmpeg (Debian/Ubuntu builds include libass)
+        run: |
+          sudo apt-get update -q
+          # fonts-noto-core (as in the Docker image) for the Indic preview shaping test.
+          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-core
+          # The libass tests skip without it; in CI they must run (spec lesson 8).
+          ffmpeg -hide_banner -filters | grep -w subtitles
+      - name: Install tesseract with English and French data (OCR tests, spec lesson 2)
+        run: |
+          sudo apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra
+          tesseract --list-langs
+      - run: uv sync --locked --all-extras
+      - run: uv run --locked pytest --cov --cov-report=term --cov-report=xml --cov-report=json
+        env:
+          # Tool skips become failures in CI (docs/design/04-testing.md section 3).
+          PARLARR_REQUIRE: ffmpeg,libass,tesseract
+          CI: "true"
+      - name: Coverage of each changed backend file (85 %)
+        run: uv run --locked python scripts/check_coverage.py --base "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref || 'staging' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: coverage.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+  media-check:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv run --no-project python scripts/check_no_media.py
+
+  test-postgres:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e # 19.0
+        env:
+          POSTGRES_USER: parlarr
+          POSTGRES_PASSWORD: parlarr
+          POSTGRES_DB: parlarr_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U parlarr"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PARLARR_TEST_POSTGRES_URL: postgresql+asyncpg://parlarr:parlarr@localhost:5432/parlarr_test
+      # Fail instead of skipping when the database is missing.
+      PARLARR_REQUIRE: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked --extra postgres
+      - run: uv run --locked --extra postgres pytest -m postgres

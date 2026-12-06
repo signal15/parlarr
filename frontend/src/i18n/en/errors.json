@@ -1,0 +1,17 @@
+{
+  "bad_request": "The request was not understood.",
+  "unauthorized": "You are not signed in, or the API key is wrong.",
+  "forbidden": "This action is not allowed.",
+  "setup_required": "Finish the first-run setup first.",
+  "path_not_allowed": "That path is outside the configured library roots.",
+  "not_found": "Not found.",
+  "conflict": "This conflicts with the current state. Refresh and try again.",
+  "payload_too_large": "The upload is too large.",
+  "validation_error": "Some values are not valid. Check the highlighted fields.",
+  "blocked_destination": "That address is blocked for outbound requests.",
+  "rate_limited": "Too many attempts. Try again in 5 minutes.",
+  "internal_error": "Something went wrong on the server. The details are in the logs.",
+  "upstream_error": "A service Parlarr depends on did not answer correctly.",
+  "unavailable": "Parlarr is restarting or shutting down. Try again shortly.",
+  "network_error": "Parlarr could not be reached. Check that it is running."
+}

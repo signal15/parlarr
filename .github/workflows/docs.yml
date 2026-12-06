@@ -1,0 +1,55 @@
+name: docs
+
+# Website and documentation (docs/maintainers/docs-site.md): on every pull request and push, check
+# the generated references, build the docs strictly, build the whole website (landing page at /,
+# docs under /docs/), check it and validate the Wrangler configuration offline. Build only: nothing
+# is published from here and no secret is used (the site job of release.yml publishes it, behind
+# PUBLISH_ENABLED, brief D17); the built site is a run artifact.
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docs-build:
+    # While the repository is public, use only GitHub-hosted runners: a fork pull request can
+    # rewrite runs-on and reach any runner registered for the repository (04-testing.md section 13).
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked --group docs
+      - name: Generated references are current (configuration, API, README cost table)
+        run: uv run --locked python scripts/gen_docs_reference.py --check
+      - name: Example scripts match the renderer
+        run: uv run --locked python scripts/render_examples.py --check
+      - name: Build the docs (warnings fail)
+        run: uv run --locked --group docs zensical build --strict
+      - name: Build the website (landing page at /, docs under /docs/)
+        run: uv run --locked python scripts/build_site.py
+      - name: Check the website (landing page rules, links into the docs, headers)
+        run: uv run --locked python scripts/check_site.py
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Validate the Wrangler configuration (offline, no Cloudflare secrets)
+        run: npx --yes wrangler@4.170.0 deploy --dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: site/
+          retention-days: 7

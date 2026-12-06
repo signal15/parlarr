@@ -1,0 +1,20 @@
+{
+ "cyrillic.bgn_pcgn": {
+  "ru-001": ["Privet,", "kak", "dela?"],
+  "ru-002": ["Ya", "ne", "znayu,", "gde", "moy", "telefon."],
+  "ru-003": ["Poydëm", "v", "kino", "vecherom?"],
+  "ru-004": ["Spasibo,", "vsë", "bylo", "ochenʹ", "vkusno."]
+ },
+ "cyrillic.scientific": {
+  "ru-001": ["Privet,", "kak", "dela?"],
+  "ru-002": ["Ja", "ne", "znaju,", "gde", "moj", "telefon."],
+  "ru-003": ["Pojdëm", "v", "kino", "večerom?"],
+  "ru-004": ["Spasibo,", "vsë", "bylo", "očenʹ", "vkusno."]
+ },
+ "cyrillic.iso9": {
+  "ru-001": ["Privet,", "kak", "dela?"],
+  "ru-002": ["Â", "ne", "znaû,", "gde", "moj", "telefon."],
+  "ru-003": ["Pojdëm", "v", "kino", "večerom?"],
+  "ru-004": ["Spasibo,", "vsë", "bylo", "očenʹ", "vkusno."]
+ }
+}

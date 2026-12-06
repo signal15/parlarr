@@ -1,0 +1,144 @@
+[project]
+name = "parlarr"
+dynamic = ["version"]
+description = "Self-hosted *arr-style app that generates colour-coded language-learning subtitles."
+readme = "README.md"
+authors = [{ name = "Snow Automation, LLC" }]
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Framework :: FastAPI",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "alembic>=1.20.1",
+    "aiosqlite>=0.22.1",
+    "anthropic>=2.14.0",
+    "anyio>=4.16.0",
+    "fastapi>=0.165.0",
+    "fonttools>=4.69.1",
+    "httpx2>=2.16.2",
+    "pydantic>=2.14.4",
+    "pysubs2>=1.9.1",
+    "python-multipart>=0.0.34",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.optional-dependencies]
+postgres = ["asyncpg>=0.32.0"]
+local-whisper = ["faster-whisper>=1.2.1"]
+translit = [
+    "indic-transliteration>=2.3.83",
+    "pycantonese>=5.0.0",
+    "pythainlp>=5.4.0",
+    "sudachidict-core>=20261015",
+    "sudachipy>=0.7.0",
+]
+
+[project.scripts]
+parlarr = "parlarr.__main__:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+docs = [
+    "zensical>=0.1.4",
+]
+
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "backend/parlarr/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/parlarr"]
+
+[tool.hatch.build.targets.sdist]
+include = ["backend/parlarr", "LICENSE", "README.md"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["backend", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # pyflakes
+    "I",     # isort
+    "B",     # bugbear
+    "UP",    # pyupgrade
+    "S",     # bandit security checks
+    "C4",    # comprehensions
+    "SIM",   # simplify
+    "PT",    # pytest style
+    "ASYNC", # async pitfalls
+    "RUF",   # ruff-specific
+]
+# The shared core APIs take explicit, mandatory timeouts (brief section 3).
+ignore = ["ASYNC109"]
+# Native language names use the modifier letter turned comma (Uzbek "oʻzbekcha").
+allowed-confusables = ["ʻ"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, spawn processes with fixed argument lists, use throwaway secrets and addresses,
+# feed deliberately multilingual and look-alike characters to the script and language code,
+# and favour readable nesting and plain blocking file access over async ceremony.
+"tests/**" = [
+    "S101", "S104", "S105", "S106", "S108", "S603", "S607",
+    "PT018", "RUF001", "RUF005", "SIM117", "ASYNC110", "ASYNC240",
+]
+# Language profiles are Cyrillic and typographic text by design.
+"backend/parlarr/sources/langid.py" = ["RUF001"]
+# Transliteration tables and their documentation are written in the scripts they convert.
+"backend/parlarr/transliterate/*.py" = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["parlarr"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["backend/parlarr"]
+mypy_path = "backend"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not postgres and not e2e"]
+xfail_strict = true
+faulthandler_timeout = 300
+filterwarnings = ["error"]
+markers = [
+  "libass: needs an ffmpeg built with libass",
+  "slow: takes more than 5 s",
+  "postgres: runs against PARLARR_TEST_POSTGRES_URL",
+  "integration: real sockets, subprocesses or synthetic media",
+  "e2e: starts the full app",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["parlarr"]
+concurrency = ["thread", "greenlet"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "^\\s*\\.\\.\\.$", "if __name__ == .__main__.:"]

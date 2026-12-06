@@ -1,0 +1,130 @@
+/* System pages (03-ui.md §5.12): dense cards in the *arr style. */
+.card {
+  background: var(--parlarr-bg-surface);
+  border: 1px solid var(--parlarr-border);
+  border-radius: var(--mantine-radius-md);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--parlarr-border);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.cardBody {
+  padding: 12px 14px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.facts dt {
+  color: var(--parlarr-text-secondary);
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.healthList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.healthItem {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(7rem, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 14px;
+  font-size: var(--mantine-font-size-sm);
+}
+.healthItem + .healthItem {
+  border-top: 1px solid var(--parlarr-border);
+}
+.source {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--parlarr-text-secondary);
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* Log rows grow when expanded; keep time and level on the first line. */
+.logTable :global(td) {
+  vertical-align: top;
+}
+
+.logMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  border-radius: var(--mantine-radius-xs);
+}
+.logMessage > span {
+  min-width: 0;
+}
+.logDetails {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: var(--parlarr-bg-raised);
+  border-radius: var(--mantine-radius-sm);
+}
+.exception {
+  margin: 6px 0 0;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.version {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 36em) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .facts dd {
+    margin-bottom: 8px;
+  }
+  .healthItem {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .healthItem > :last-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "instanceName": "Sonarr",
+  "applicationUrl": "",
+  "eventType": "Download",
+  "isUpgrade": false,
+  "series": {
+    "id": 1,
+    "title": "Les Escargots de Minuit",
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)",
+    "tvdbId": 8001,
+    "imdbId": "tt9000001"
+  },
+  "episodes": [
+    {
+      "id": 113,
+      "seasonNumber": 1,
+      "episodeNumber": 3,
+      "title": "Le Marché"
+    }
+  ],
+  "episodeFile": {
+    "id": 1103,
+    "path": "$media_root/tv/Les Escargots de Minuit (2023)/Season 01/Les Escargots de Minuit - S01E03 - Le Marché.mkv",
+    "relativePath": "Season 01/Les Escargots de Minuit - S01E03 - Le Marché.mkv",
+    "size": 1766399,
+    "mediaInfo": {
+      "audioLanguages": [
+        "fre"
+      ],
+      "subtitles": [
+        "fre",
+        "eng"
+      ]
+    }
+  }
+}

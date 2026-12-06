@@ -1,0 +1,57 @@
+{
+  "kinds": {
+    "hybrid": {
+      "name": "Hybrid",
+      "description": "Whisper transcript, corrected against the first enabled subtitle source with an accepted track."
+    },
+    "embedded": {
+      "name": "Embedded subtitles",
+      "description": "A full text subtitle track inside the video file; forced and partial tracks are rejected."
+    },
+    "sidecar": {
+      "name": "Subtitle file",
+      "description": "A text subtitle file next to the video (.srt, .ass, .ssa or .vtt)."
+    },
+    "bazarr": {
+      "name": "Bazarr",
+      "description": "Subtitles Bazarr has downloaded, or searches for when it has none."
+    },
+    "whisper": {
+      "name": "Whisper only",
+      "description": "Speech recognition without subtitle correction."
+    },
+    "ocr": {
+      "name": "OCR of image subtitles",
+      "description": "Reads PGS and VobSub tracks with Tesseract; slower and less accurate."
+    }
+  },
+  "priority": {
+    "handle": "Reorder {{name}}, position {{position}} of {{count}}. Use the up and down arrow keys to move it.",
+    "moved": "{{name}} moved to position {{position}} of {{count}}.",
+    "enable": "Use {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "off": "Off",
+    "noneEnabled": "No source is enabled, so nothing can be generated.",
+    "hybridNeedsText": "Hybrid needs an enabled subtitle source (embedded, subtitle file or Bazarr) to correct against."
+  },
+  "override": {
+    "label": "Source priority",
+    "separator": " → ",
+    "custom": {
+      "title": "Use a custom source order for this title",
+      "titles": "Use a custom source order for the selected titles",
+      "connection": "Use a custom source order for this server's titles"
+    },
+    "inherits": {
+      "title": "Uses this server's order if it has one, otherwise Settings → Sources: {{order}}",
+      "titles": "Each title uses its server's order if it has one, otherwise Settings → Sources: {{order}}",
+      "connection": "Uses the order in Settings → Sources: {{order}}"
+    }
+  },
+  "bulk": {
+    "setPriority": "Set source priority",
+    "help_one": "Applies to {{count}} selected title. Switch the custom order off to remove the override.",
+    "help_other": "Applies to {{count}} selected titles. Switch the custom order off to remove the override."
+  }
+}

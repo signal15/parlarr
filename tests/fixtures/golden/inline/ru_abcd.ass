@@ -1,0 +1,17 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,80,80,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\c&HE4917D&}Привет, {\c&H0582D7&}как {\c&HF9B100&}дела?\N{\fs40\b0}{\c&HE4917D&}Privet, {\c&H0582D7&}kak {\c&HF9B100&}dela?\N{\fs42\i1\b0}{\c&HE4917D&}hi {\c&H0582D7&}how {\c&HF9B100&}things{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}Hi, how are you?
+Dialogue: 0,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\c&HE4917D&}Я {\c&H0582D7&}не {\c&HF9B100&}знаю, {\c&H2A63FE&}где {\c&HFF75B9&}мой {\c&H00AD1D&}телефон.\N{\fs40\b0}{\c&HE4917D&}Ya {\c&H0582D7&}ne {\c&HF9B100&}znayu, {\c&H2A63FE&}gde {\c&HFF75B9&}moy {\c&H00AD1D&}telefon.\N{\fs42\i1\b0}{\c&HE4917D&}I {\c&H0582D7&}not {\c&HF9B100&}know {\c&H2A63FE&}where {\c&HFF75B9&}my {\c&H00AD1D&}phone{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}I don't know where my phone is.
+Dialogue: 0,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\c&HE4917D&}Пойдём {\c&H0582D7&}в {\c&HF9B100&}кино {\c&H2A63FE&}вечером?\N{\fs40\b0}{\c&HE4917D&}Poydëm {\c&H0582D7&}v {\c&HF9B100&}kino {\c&H2A63FE&}vecherom?\N{\fs42\i1\b0}{\c&HE4917D&}shall {\c&HE4917D&}we {\c&HE4917D&}go {\c&H0582D7&}to {\c&HF9B100&}cinema {\c&H2A63FE&}in-the-evening{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}Shall we go to the movies tonight?
+Dialogue: 0,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\c&HE4917D&}Спасибо, {\c&H0582D7&}всё {\c&HF9B100&}было {\c&H2A63FE&}очень {\c&HFF75B9&}вкусно.\N{\fs40\b0}{\c&HE4917D&}Spasibo, {\c&H0582D7&}vsë {\c&HF9B100&}bylo {\c&H2A63FE&}ochen’ {\c&HFF75B9&}vkusno.\N{\fs42\i1\b0}{\c&HE4917D&}thanks {\c&H0582D7&}everything {\c&HF9B100&}was {\c&H2A63FE&}very {\c&HFF75B9&}tasty{\i0\b1\fs58}\N{\c&HFFFFFF&\fs46\b0}Thanks, everything was delicious.

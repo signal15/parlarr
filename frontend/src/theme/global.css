@@ -1,0 +1,106 @@
+/* Global look on top of Mantine (03-ui.md §9, §11). Colours come only from --parlarr-* tokens. */
+
+body {
+  background: var(--parlarr-bg-body);
+  color: var(--parlarr-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keyboard focus ring: 2 px accent outline, 2 px offset (Mantine focusRing: 'auto'). */
+:focus-visible,
+.mantine-focus-auto:focus-visible {
+  outline: 2px solid var(--parlarr-accent);
+  outline-offset: 2px;
+}
+/* Text inputs, textareas, selects and comboboxes: Mantine's `.m_8fb7ebe7:focus { outline: none }`
+   beats the rule above, leaving only a 1 px border change (#134). Pill inputs (MultiSelect,
+   TagsInput) focus an inner field, so their box shows the ring while that field has focus. */
+.mantine-Input-input:focus-visible,
+.mantine-Input-input:has(input:focus-visible) {
+  outline: 2px solid var(--parlarr-accent);
+  outline-offset: 2px;
+}
+
+/* Overlays sit on the raised surface. */
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Combobox-dropdown,
+.mantine-Tooltip-tooltip,
+.mantine-Modal-content,
+.mantine-Modal-header,
+.mantine-Drawer-content,
+.mantine-Drawer-header {
+  background: var(--parlarr-bg-raised);
+  color: var(--parlarr-text);
+}
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Combobox-dropdown,
+.mantine-Modal-content,
+.mantine-Drawer-content {
+  border-color: var(--parlarr-border);
+  box-shadow: var(--parlarr-shadow-overlay);
+}
+.mantine-Tooltip-tooltip {
+  border: 1px solid var(--parlarr-border);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.mantine-Input-input {
+  background: var(--parlarr-bg-raised);
+  color: var(--parlarr-text);
+}
+/* Error and focus keep Mantine's border colours (invalid fields and the focused field stand out). */
+.mantine-Input-input:not([data-error]):not(:focus) {
+  border-color: var(--parlarr-border-input);
+}
+
+/* Unchecked checkbox, radio and switch outlines use the input border (at least 3:1, 03-ui.md §9.1);
+   checked, indeterminate, error and disabled states keep Mantine's colours. */
+.mantine-Checkbox-input:not(:checked):not([data-indeterminate]):not([data-error]):not(:disabled),
+.mantine-Radio-radio:not(:checked):not([data-error]):not(:disabled) {
+  background: var(--parlarr-bg-raised);
+  border-color: var(--parlarr-border-input);
+}
+.mantine-Switch-input:not(:checked):not(:disabled) + .mantine-Switch-track {
+  --switch-bg: var(--parlarr-bg-raised);
+  box-shadow: inset 0 0 0 1px var(--parlarr-border-input);
+}
+
+.mantine-Paper-root,
+.mantine-Card-root {
+  background: var(--parlarr-bg-surface);
+  border-color: var(--parlarr-border);
+}
+
+a {
+  color: var(--parlarr-accent);
+}
+
+/* "Skip to content": first focusable element, visible only when focused. */
+.parlarr-skip-link {
+  position: absolute;
+  left: var(--mantine-spacing-md);
+  top: -100px;
+  z-index: 1000;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--parlarr-accent-filled);
+  color: var(--mantine-color-white);
+  font-weight: 600;
+  text-decoration: none;
+}
+.parlarr-skip-link:focus {
+  top: var(--mantine-spacing-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

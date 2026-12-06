@@ -1,0 +1,56 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Learn,Arial,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,80,80,50,-1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1122,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HE4917D&}‏صباح
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1122,942)\q2\fnNoto Sans\fs40\b0\i0\c&HE4917D&}‎ṣabāḥ
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(1122,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎morning
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(974,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&H0582D7&}‏الخير
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(974,942)\q2\fnNoto Sans\fs40\b0\i0\c&H0582D7&}‎al-khayr
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(974,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎the good
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(870,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HF9B100&}‏يا
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(870,942)\q2\fnNoto Sans\fs40\b0\i0\c&HF9B100&}‎yā
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(870,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}‎O
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(782,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&H2A63FE&}‏سارة.
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(782,942)\q2\fnNoto Sans\fs40\b0\i0\c&H2A63FE&}‎Sārah.
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(782,984)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}‎Sara
+Dialogue: 1,0:00:01.00,0:00:03.50,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎Good morning, Sara.
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1064,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HE4917D&}‏أين
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1064,942)\q2\fnNoto Sans\fs40\b0\i0\c&HE4917D&}‎ayna
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(1064,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎where
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(904,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&H0582D7&}‏المحطة؟
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(904,942)\q2\fnNoto Sans\fs40\b0\i0\c&H0582D7&}‎al-maḥaṭṭah?
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(904,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎the station
+Dialogue: 1,0:00:04.14,0:00:06.67,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎Where is the station?
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1084,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HE4917D&}‏أنا
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1084,942)\q2\fnNoto Sans\fs40\b0\i0\c&HE4917D&}‎anā
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(1084,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎I
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(981,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&H0582D7&}‏جائع
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(981,942)\q2\fnNoto Sans\fs40\b0\i0\c&H0582D7&}‎jāʼiʻ
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(981,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎hungry
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(857,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HF9B100&}‏جدا.
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(857,942)\q2\fnNoto Sans\fs40\b0\i0\c&HF9B100&}‎jiddan.
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(857,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}‎very
+Dialogue: 1,0:00:07.31,0:00:09.89,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎I'm very hungry.
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1145,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HE4917D&}‏سنذهب
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1145,942)\q2\fnNoto Sans\fs40\b0\i0\c&HE4917D&}‎sanadhhab
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1145,984)\q2\fnNoto Sans\fs42\b0\i1\c&HE4917D&}‎we will go
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1014,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&H0582D7&}‏إلى
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1014,942)\q2\fnNoto Sans\fs40\b0\i0\c&H0582D7&}‎ilá
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(1014,984)\q2\fnNoto Sans\fs42\b0\i1\c&H0582D7&}‎to
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(911,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&HF9B100&}‏البحر
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(911,942)\q2\fnNoto Sans\fs40\b0\i0\c&HF9B100&}‎al-baḥr
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(911,984)\q2\fnNoto Sans\fs42\b0\i1\c&HF9B100&}‎the sea
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(766,902)\q2\fnNoto Naskh Arabic\fs58\b1\i0\c&H2A63FE&}‏غدا.
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(766,942)\q2\fnNoto Sans\fs40\b0\i0\c&H2A63FE&}‎ghadan.
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(766,984)\q2\fnNoto Sans\fs42\b0\i1\c&H2A63FE&}‎tomorrow
+Dialogue: 1,0:00:10.53,0:00:13.14,Learn,,0,0,0,,{\an2\pos(960,1030)\q2\fnNoto Sans\fs46\b0\i0\c&HFFFFFF&}‎We'll go to the sea tomorrow.

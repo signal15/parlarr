@@ -1,0 +1,12 @@
+Your previous answer had these problems:
+- cue 4: lit[2].token 7 is out of range (6 tokens)
+- cue 5: missing from the answer
+
+Translate only these 2 cues again, following every rule:
+[
+{"i": 4, "text": "C'est ouf, on a raté le dernier métro !"},
+{"i": 5, "text": "Yanis, arrête de crier, les voisins dorment."}
+]
+
+Set `translit` to null.
+Set `vocalized` to null.

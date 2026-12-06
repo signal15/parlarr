@@ -1,0 +1,29 @@
+1
+00:00:01,000 --> 00:00:03,500
+Salut Margaux, t'as vu mon vélo ?
+hi Margaux you have seen my bike
+Hi Margaux, have you seen my bike?
+
+2
+00:00:04,140 --> 00:00:06,677
+Non, j'sais pas où il est.
+no I know not where it is
+No, I don't know where it is.
+
+3
+00:00:07,317 --> 00:00:09,891
+Je ne crois pas que ce soit une bonne idée.
+I not believe that it be a good idea
+I don't think it's a good idea.
+
+4
+00:00:10,531 --> 00:00:13,142
+C'est ouf, on a raté le dernier métro !
+it is crazy we have missed the last metro
+That's insane, we missed the last train!
+
+5
+00:00:13,782 --> 00:00:16,430
+Yanis, arrête de crier, les voisins dorment.
+Yanis stop of shouting the neighbors sleep
+Yanis, stop shouting, the neighbors are asleep.
