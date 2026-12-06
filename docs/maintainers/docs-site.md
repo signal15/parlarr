@@ -173,7 +173,8 @@ project ever has to move back to MkDocs, `mkdocs.yml` needs no structural change
   sections, links must work on GitHub and on the site alike, so they are absolute: link to docs
   pages with `https://parlarr.app/docs/...` URLs and to repository files with
   `https://github.com/signal15/parlarr/blob/main/...` URLs. Keep images outside the sections:
-  their relative paths work on GitHub but not on the site.
+  a relative path works on GitHub but not on the site, and the docs' Content-Security-Policy
+  blocks images from other origins (`img-src 'self' data:`).
 - **Generated references.** `scripts/gen_docs_reference.py` writes
   `docs/reference/configuration.md` (from `parlarr settings schema --format markdown`),
   `docs/reference/api.md` (from `parlarr openapi`) and the cost table in `README.md` (from
