@@ -255,7 +255,6 @@ tags `latest`, `1.2` and `1.2.3` must have the same digest.
 - `docker/unraid/parlarr.xml` is the Community Applications template. The website publishes it
   and its icon (`https://parlarr.app/unraid/parlarr.xml` and
   `https://parlarr.app/unraid/parlarr-icon-512.png`), and its `TemplateURL` and `Icon` point
-  there, so they work while the repository is private. Submit the template to the Community
-  Applications maintainers after the first release. When the image
-  gains an environment variable, volume or port, update the template; `tests/release/` fails if
-  they drift apart.
+  there. Submit the template to the Community Applications maintainers after the first release.
+  When the image gains an environment variable, volume or port, update the template;
+  `tests/release/` fails if they drift apart.
