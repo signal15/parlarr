@@ -2,9 +2,8 @@
 
 Parlarr counts how many installations are in use with an anonymous ping, once a day, on by
 default. Users switch it off in Settings, General, **Send anonymous usage data**, or with
-`PARLARR_ANONYMOUS_USAGE=false` (issue #97). This page is for maintainers: it covers the receiving
-side, a small Cloudflare Worker at `https://usage.parlarr.app` whose code is in `usage/`
-(issue #96).
+`PARLARR_ANONYMOUS_USAGE=false`. This page is for maintainers: it covers the receiving side, a
+small Cloudflare Worker at `https://usage.parlarr.app` whose code is in `usage/`.
 
 ## The ping
 
