@@ -70,8 +70,8 @@ def test_unraid_defaults_follow_unraid_conventions_and_the_entrypoint() -> None:
 
 
 def test_unraid_icon_and_repository_point_at_the_brand_asset_and_the_published_image() -> None:
-    """The website publishes the template and the brand icon (scripts/build_site.py), so they
-    load while the repository is private (issue #93)."""
+    """The website publishes the template and the brand icon (scripts/build_site.py), and the
+    template points at those copies."""
     assert template().findtext("Icon") == "https://parlarr.app/unraid/parlarr-icon-512.png"
     assert template().findtext("TemplateURL") == "https://parlarr.app/unraid/parlarr.xml"
     build = (ROOT / "scripts" / "build_site.py").read_text(encoding="utf-8")
