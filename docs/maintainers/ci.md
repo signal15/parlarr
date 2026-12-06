@@ -43,7 +43,7 @@ job.
 
 ### Time
 
-Measured on GitHub-hosted `ubuntu-latest` (Ubuntu 26.04) in PR #108: the local check adds
+Measured on GitHub-hosted `ubuntu-latest` (Ubuntu 26.04): the local check adds
 about 15 s to `build` (`apt-get install espeak-ng`, the cold-cache download of about 80 MB, and
 the transcription). `whisper-server` takes about 1 minute in total, mostly pulling the
 whisper.cpp image (about 500 MB compressed) and installing ffmpeg. Both stay far inside their
@@ -84,7 +84,7 @@ reaches its limit is cancelled, and the check goes red although no test failed. 
 at least about 25% above the job's recent maximum duration; when a job grows closer than that,
 raise its limit in the same change that notices it.
 
-Measured in issue #154 over the last 150 workflow runs (successful jobs on GitHub-hosted
+Measured over the last 150 workflow runs (successful jobs on GitHub-hosted
 `ubuntu-latest`, November 2026):
 
 | Job | Median | Maximum | Limit |
@@ -100,8 +100,8 @@ Measured in issue #154 over the last 150 workflow runs (successful jobs on GitHu
 | `whisper-server` | 0.9 min | 1.3 min | 15 min |
 | `multiarch` | 8.4 min | 11.0 min | 90 min |
 
-Only the backend `test` job was inside the 25% margin: it was cancelled at 30 minutes on PR #129
-with no failing test.
+Only the backend `test` job was inside the 25% margin: it was cancelled at 30 minutes on one pull
+request with no failing test.
 
 To measure again: `gh run list --limit 150 --json databaseId`, then
 `gh run view <id> --json jobs` and compare each job's `startedAt` and `completedAt`.
@@ -122,15 +122,16 @@ satisfy a required check while the real one fails. That is why the frontend lint
 release jobs are `release-lint` and `release-build`, and the e2e screenshot job is
 `docs-screenshots`.
 
-Decision for the real transcription checks (PR #108):
+Decision for the real transcription checks:
 
 - The local check is a step of `build`, so it is required from the start. It has to be: a
   broken local backend in the image must block the merge, and `build` already gates the image.
 - `whisper-server` (workflow `docker`) becomes required too: add it to the status checks of
   `protect-staging-and-main` once this change is on `staging`. Both checks are stable. The image
   is pinned by digest, the models by checksum, the clip is generated from fixed text, and only
-  one robust word is asserted. In PR #108, `whisper-server` passed all 6 runs. The local check
-  passed all 4 runs with the current clip; it failed once with the first clip (see above).
+  one robust word is asserted. In the pull request that added these checks, `whisper-server`
+  passed all 6 runs. The local check passed all 4 runs with the current clip; it failed once
+  with the first clip (see above).
   `whisper-server` runs on every pull request, and `docker.yml` has no `paths` filter, so it
   always reports. Its only outside dependencies are ghcr.io (the image pull; `build` already
   pulls its base images from registries) and, on a cache miss, Hugging Face.
