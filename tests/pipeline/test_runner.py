@@ -2,6 +2,7 @@
 skipped stages, progress, outputs and the result (PR-10)."""
 
 import json
+import os
 from typing import Any
 
 import pytest
@@ -179,6 +180,27 @@ async def test_failed_stage_is_marked_and_keeps_the_work_dir(pipeline: Pipeline)
     for secret in (ANTHROPIC_KEY, OPENAI_KEY):
         assert secret not in json.dumps(job.snapshot)
         assert secret not in stored
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root may write to any folder")
+async def test_unwritable_video_folder_fails_before_any_paid_stage(pipeline: Pipeline) -> None:
+    """Issue #7: when PUID:PGID cannot write into the video's folder, the select pre-flight
+    fails the job with ``output_not_writable`` before transcription or translation is paid."""
+    media = pipeline.media()
+    folder = media.video.parent
+    folder.chmod(0o555)
+    try:
+        job = await pipeline.generate(media.video, language="fr")
+    finally:
+        folder.chmod(0o755)
+    assert (job.status, job.error_code) == ("failed", "output_not_writable")
+    assert "PUID and PGID" in (job.error_message or "")
+    stages = await stage_rows(job.id)
+    assert (stages["probe"].status, stages["select"].status) == ("completed", "failed")
+    assert {stages[s].status for s in ("transcribe", "translate", "write")} == {"pending"}
+    assert not pipeline.whisper.calls
+    assert not pipeline.anthropic.calls_to("POST", "/v1/messages")
+    assert job.cost_microusd == 0
 
 
 @pytest.mark.parametrize(

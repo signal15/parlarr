@@ -1,6 +1,7 @@
 """Stage 2 ``select``: resolve the language, run the track-quality gate on every text track and
 build the source plan (01-architecture.md section 4.4)."""
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, ClassVar
@@ -12,7 +13,7 @@ from parlarr.pipeline import select as selection
 from parlarr.pipeline.context import StageContext
 from parlarr.pipeline.language import resolve_language
 from parlarr.pipeline.models import SourcePlan
-from parlarr.pipeline.outputs import check_targets
+from parlarr.pipeline.outputs import check_targets, check_writable
 from parlarr.pipeline.stages import StageId
 from parlarr.settings.sections.sources import SourceKind
 from parlarr.sources.models import ProbeResult, TrackRef
@@ -69,8 +70,9 @@ class SelectStage:
         snapshot = ctx.snapshot
         async with session_scope() as session:
             language = await resolve_language(ctx.payload, probe, snapshot.languages, session)
-            # Pre-flight: a file this job could not write stops it here, before any
+            # Pre-flight: a folder or a file this job could not write stops it here, before any
             # transcription or LLM spend (the write stage repeats the checks).
+            await asyncio.to_thread(check_writable, ctx.video.parent)
             _, targets = await selection.job_targets(
                 ctx.payload, ctx.video, language, snapshot, session
             )

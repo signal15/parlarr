@@ -20,6 +20,7 @@ from parlarr.integrations.arr import ArrClient
 from parlarr.integrations.connections import KINDS, ConnectionCategory, ConnectionRow, store
 from parlarr.library.sync import media_paths
 from parlarr.settings import secrets
+from parlarr.settings.sections.media_management import FolderProblem, folder_problem
 from parlarr.settings.service import _add_secret_hints
 
 router = APIRouter(prefix="/connections", tags=["connections"], responses=ERROR_RESPONSES)
@@ -66,7 +67,11 @@ class ConnectionTestRequest(CamelModel):
 class RootFolderResource(CamelModel):
     path: str
     local_path: str | None
-    accessible: bool
+    accessible: bool = Field(description="The Sonarr or Radarr app's own flag for the folder.")
+    readable: bool = Field(
+        description="Parlarr itself finds the local path inside its container and can read it."
+    )
+    writable: bool = Field(description="Parlarr itself can create files in the local path.")
     in_library_roots: bool
 
 
@@ -186,8 +191,8 @@ async def test_saved_connection(id: int) -> CheckResult:
 
 @router.get("/{id:int}/rootfolders", response_model=list[RootFolderResource])
 async def get_root_folders(id: int) -> list[RootFolderResource]:
-    """The app's root folders with their local paths (after path mapping) and whether they lie
-    inside Parlarr's library roots."""
+    """The app's root folders with their local paths (after path mapping), whether Parlarr can
+    read and write those paths itself, and whether they lie inside Parlarr's library roots."""
     row = await _library_row(id)
     client = cast(ArrClient, KINDS[row.kind].factory(row.config))
     try:
@@ -195,15 +200,22 @@ async def get_root_folders(id: int) -> list[RootFolderResource]:
     finally:
         await client.aclose()
     paths = await media_paths()
-    inside = await asyncio.to_thread(paths.allowed, [f.path for f in folders])  # file system
+    remotes = [f.path for f in folders]
+
+    def look() -> tuple[list[bool], list[FolderProblem | None]]:  # file system: in a thread
+        return paths.allowed(remotes), [folder_problem(paths.mapped(r)) for r in remotes]
+
+    inside, problems = await asyncio.to_thread(look)
     return [
         RootFolderResource(
             path=folder.path,
             local_path=paths.mapped(folder.path),
             accessible=folder.accessible,
+            readable=problem in (None, "not_writable"),
+            writable=problem is None,
             in_library_roots=ok,
         )
-        for folder, ok in zip(folders, inside, strict=True)
+        for folder, ok, problem in zip(folders, inside, problems, strict=True)
     ]
 
 

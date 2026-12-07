@@ -4,6 +4,7 @@ health source (section 10)."""
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
@@ -216,15 +217,66 @@ async def test_root_folders_show_local_paths(
             "path": "/data/tv",
             "localPath": str(library.media_root / "tv"),
             "accessible": True,
+            "readable": True,
+            "writable": True,
             "inLibraryRoots": True,
         },
         {
             "path": "/data/movies",
             "localPath": str(library.media_root / "movies"),
             "accessible": True,
+            "readable": True,
+            "writable": True,
             "inLibraryRoots": False,
         },
     ]
+
+
+async def test_root_folders_report_what_parlarr_itself_can_see(
+    client: httpx2.AsyncClient,
+    tmp_path: Path,
+    arr_media: MediaSource,
+    media_management: Callable[..., Awaitable[None]],
+) -> None:
+    """Issue #7: Sonarr reaches both folders, but Parlarr's container mounts the media
+    elsewhere. ``accessible`` stays Sonarr's own flag; ``readable`` and ``writable`` are
+    Parlarr's own result for the mapped local path."""
+    library = ArrLibrary.build(tmp_path / "media", media=arr_media, remote_root="/data")
+    elsewhere = tmp_path / "not-mounted"
+    with serve(arr.create_app("sonarr", library, api_key=SONARR_KEY)) as url:
+        saved = await create(client, url)
+        await media_management(roots=[elsewhere], mappings=[("/data", str(elsewhere))])
+        response = await client.get(f"/api/v1/connections/{saved['id']}/rootfolders")
+    assert response.status_code == 200
+    assert [
+        (f["localPath"], f["accessible"], f["readable"], f["writable"]) for f in response.json()
+    ] == [
+        (str(elsewhere / "tv"), True, False, False),
+        (str(elsewhere / "movies"), True, False, False),
+    ]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root may write to any folder")
+async def test_root_folders_report_a_read_only_folder(
+    client: httpx2.AsyncClient,
+    tmp_path: Path,
+    arr_media: MediaSource,
+    media_management: Callable[..., Awaitable[None]],
+) -> None:
+    library = ArrLibrary.build(tmp_path / "media", media=arr_media, remote_root="/data")
+    movies = library.media_root / "movies"
+    movies.chmod(0o555)
+    try:
+        with serve(arr.create_app("sonarr", library, api_key=SONARR_KEY)) as url:
+            saved = await create(client, url)
+            await media_management(
+                roots=[library.media_root], mappings=[("/data", str(library.media_root))]
+            )
+            response = await client.get(f"/api/v1/connections/{saved['id']}/rootfolders")
+    finally:
+        movies.chmod(0o755)
+    flags = {f["path"]: (f["readable"], f["writable"]) for f in response.json()}
+    assert flags == {"/data/tv": (True, True), "/data/movies": (True, False)}
 
 
 async def test_root_folders_upstream_failure_is_502(client: httpx2.AsyncClient) -> None:

@@ -58,10 +58,10 @@ variables only bootstrap the server; they are listed under
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
-| `libraryRoots` | list of string | `[]` | Folders that hold your media. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected. |
+| `libraryRoots` | list of string | `[]` | Folders that hold your media, as Parlarr sees them inside its own container. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected. |
 | `pathMappings` | list of object | `[]` | Translate paths as Sonarr, Radarr or Bazarr see them into paths as Parlarr sees them (longest prefix wins). |
-| `pathMappings[].remote` | string | `-` |  |
-| `pathMappings[].local` | string | `-` |  |
+| `pathMappings[].remote` | string | `-` | Folder as Sonarr, Radarr or Bazarr report it (their container path), for example /tv. |
+| `pathMappings[].local` | string | `-` | The same folder as Parlarr sees it inside its own container, for example /data/media/tv. It must lie inside a library root. |
 | `filePattern` | string | `"{base}.{lang}.learn.ass"` | Output file name. Placeholders: {base}, {lang}, {lang3}, {layout}, {native}. |
 | `bothLayoutsPattern` | string | `"{base}.{lang}.learn.{layout}.ass"` | Output file names when both layouts are written; must contain {layout}. |
 | `srtFallback` | boolean | `false` | Also write a plain three-line .srt for players that ignore styling. |

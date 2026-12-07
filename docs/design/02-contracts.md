@@ -2519,7 +2519,7 @@ class ConnectionResource: id: int; kind: str; category: str; name: str; enabled:
 class ConnectionCreate: kind: str; name: str (1–128); enabled: bool = True; config: dict[str, Any]
 class ConnectionUpdate: name: str; enabled: bool; config: dict[str, Any]
 class ConnectionTestRequest: id: int | None = None; kind: str; config: dict[str, Any]
-class RootFolderResource: path: str; local_path: str | None; accessible: bool; in_library_roots: bool
+class RootFolderResource: path: str; local_path: str | None; accessible: bool; readable: bool; writable: bool; in_library_roots: bool  # accessible: the *arr app's own flag; readable/writable: Parlarr's own check of local_path
 class WebhookInfo: url: str; events: list[str]; instructions: str
 class MediaFileSummary: id: int; path: str; size: int; quality: str | None; audio_languages: list[str]; subtitle_languages: list[str]; runtime_ms: int | None
 class EpisodeResource: id: int; season_number: int; episode_number: int; title: str | None; air_date_utc: datetime | None; monitored: bool; file: MediaFileSummary | None; generation: GenerationStatus | None; text_track: TextTrackStatus | None  # of the episode's file (#134)

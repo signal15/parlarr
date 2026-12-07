@@ -2,8 +2,10 @@
 PR-15 acceptance 8)."""
 
 import asyncio
+import os
 import time
 from collections.abc import AsyncIterator
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -267,3 +269,50 @@ async def test_disk_check_warns_under_1_gb_and_reports_work_folder_size(
     assert entry.message == f"512.0 MiB free on {config.config_dir}; job work folders use 3.0 MiB"
     Usage.free = 50 * 1024**3
     assert (await health.disk_check(fake_app(config=config)))[0].type == "ok"
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root may read and write any folder")
+async def test_health_reports_each_library_root_parlarr_cannot_use(
+    app: FastAPI, client: httpx2.AsyncClient, tmp_path: Path
+) -> None:
+    """Issue #7: a library root that is not mounted, cannot be read or cannot be written is
+    saved (the UI warns with the section test's result) and reported by the health check, each
+    by name."""
+    good, unreadable, read_only = tmp_path / "good", tmp_path / "unreadable", tmp_path / "ro"
+    missing = tmp_path / "not-mounted"
+    for folder in (good, unreadable, read_only):
+        folder.mkdir()
+    unreadable.chmod(0o300)
+    read_only.chmod(0o555)
+    try:
+        section = (await client.get("/api/v1/settings/media_management")).json()
+        section["libraryRoots"] = [str(p) for p in (good, unreadable, read_only, missing)]
+        test = await client.post("/api/v1/settings/media_management/test", json=section)
+        assert (await client.put("/api/v1/settings/media_management", json=section)).is_success
+        result = {entry.source: entry for entry in await health.refresh(app)}
+    finally:
+        unreadable.chmod(0o755)
+        read_only.chmod(0o755)
+    assert test.json()["ok"] is False
+    entry = result["media_management"]
+    assert entry.type == "error" and entry.message == test.json()["message"]
+    assert f"Parlarr cannot read {unreadable};" in entry.message
+    assert f"Parlarr cannot write to {read_only};" in entry.message
+    assert f"{missing} does not exist inside Parlarr's container." in entry.message
+    assert str(good) not in entry.message
+    assert "PUID and PGID" in entry.message
+
+    missing.mkdir()
+    result = {entry.source: entry for entry in await health.refresh(app)}
+    assert result["media_management"] == HealthCheck(
+        source="media_management", type="ok", message="4 library roots are readable and writable"
+    )
+
+
+async def test_section_test_without_library_roots_fails(client: httpx2.AsyncClient) -> None:
+    section = (await client.get("/api/v1/settings/media_management")).json()
+    response = await client.post(
+        "/api/v1/settings/media_management/test", json={**section, "libraryRoots": []}
+    )
+    assert response.json()["ok"] is False
+    assert response.json()["message"].startswith("No library roots are configured")

@@ -2,14 +2,16 @@
 overwrite policy and work-directory clean-up (docs/design/01-architecture.md sections 5, 6.2
 and 8)."""
 
+import asyncio
 import os
 import string
+from collections.abc import Iterable
 from typing import Literal
 
 from pydantic import Field, field_validator
 
+from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
-from parlarr.core.paths import PathMapping
 
 PATTERN_FIELDS = frozenset({"base", "lang", "lang3", "layout", "native"})
 
@@ -33,14 +35,76 @@ def check_pattern(pattern: str) -> str:
     return pattern
 
 
+type FolderProblem = Literal["missing", "unreadable", "not_writable"]
+
+# Docker drops to PUID:PGID with setpriv, so real and effective ids match there; elsewhere the
+# effective ids are the ones that open files.
+EFFECTIVE_IDS = os.access in os.supports_effective_ids
+
+
+def folder_problem(path: str | os.PathLike[str]) -> FolderProblem | None:
+    """What stops this process from using ``path`` as a media folder: it is not a folder it can
+    see, it cannot list it, or it cannot create files in it. ``os.access`` with the effective ids;
+    never creates a file. Blocking (a hung network share stalls it): call it in a thread."""
+    if not os.path.isdir(path):
+        return "missing"
+    if not os.access(path, os.R_OK | os.X_OK, effective_ids=EFFECTIVE_IDS):
+        return "unreadable"
+    if not os.access(path, os.W_OK | os.X_OK, effective_ids=EFFECTIVE_IDS):
+        return "not_writable"
+    return None
+
+
+ROOT_PROBLEMS: dict[FolderProblem, str] = {
+    "missing": "{} does not exist inside Parlarr's container",
+    "unreadable": "Parlarr cannot read {}",
+    "not_writable": "Parlarr cannot write to {}",
+}
+ROOT_HINT = (
+    "Library roots are paths as Parlarr sees them: mount the media at that path in Parlarr's "
+    "container and give the user Parlarr runs as (PUID and PGID) read and write access."
+)
+
+
+def root_problems(roots: Iterable[str]) -> list[str]:
+    """One message per library root Parlarr cannot read or write (blocking: run in a thread)."""
+    return [ROOT_PROBLEMS[p].format(root) for root in roots if (p := folder_problem(root))]
+
+
+async def check_roots(section: CamelModel) -> CheckResult:
+    """Tester of the section (``POST /settings/media_management/test``, the save warning and the
+    health check): every library root must exist, be readable and be writable by Parlarr."""
+    roots = MediaManagementSettings.model_validate(section).library_roots
+    if not roots:
+        message = "No library roots are configured, so every path from Sonarr, Radarr, Bazarr "
+        return CheckResult(ok=False, message=message + "and the web UI is rejected")
+    problems = await asyncio.to_thread(root_problems, roots)
+    if problems:
+        return CheckResult(ok=False, message=f"{'; '.join(problems)}. {ROOT_HINT}")
+    count = f"{len(roots)} library roots are" if len(roots) > 1 else "The library root is"
+    return CheckResult(ok=True, message=f"{count} readable and writable")
+
+
+class LibraryPathMapping(CamelModel):
+    remote: str = Field(
+        description="Folder as Sonarr, Radarr or Bazarr report it (their container path), "
+        "for example /tv."
+    )
+    local: str = Field(
+        description="The same folder as Parlarr sees it inside its own container, for example "
+        "/data/media/tv. It must lie inside a library root."
+    )
+
+
 class MediaManagementSettings(CamelModel):
     library_roots: list[str] = Field(
         default_factory=list,
-        description="Folders that hold your media. Paths from the API, webhooks and the "
-        "library must lie inside one of them; with none, every such path is rejected.",
+        description="Folders that hold your media, as Parlarr sees them inside its own "
+        "container. Paths from the API, webhooks and the library must lie inside one of them; "
+        "with none, every such path is rejected.",
         json_schema_extra={"x-widget": "path-list"},
     )
-    path_mappings: list[PathMapping] = Field(
+    path_mappings: list[LibraryPathMapping] = Field(
         default_factory=list,
         description="Translate paths as Sonarr, Radarr or Bazarr see them into paths as "
         "Parlarr sees them (longest prefix wins).",
