@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from parlarr.api.routes import transliteration as route
 from parlarr.api.routes.transliteration import _marked
 from parlarr.jobs import costs
-from parlarr.settings.sections.translation import ModelPrice
+from parlarr.settings.sections.translation import TranslationSettings
 from parlarr.translate.base import TokenUsage
 from parlarr.translate.batch import LlmTranslator
 from parlarr.translate.cost import cost_microusd, find_price
@@ -288,7 +288,7 @@ async def test_the_review_fallback_is_billed_under_the_review_model(
     response = await preview(client, language="el", scheme="llm.default", text="Καλή μέρα")
     assert response.status_code == 200, response.text
     assert provider.models == [CLAUDE.model, REVIEW.model]
-    prices = [ModelPrice.model_validate(p) for p in TEST_PRICES]
+    prices = TranslationSettings.model_validate({"price_table": TEST_PRICES})
 
     def usd(usage: TokenUsage, model: str) -> float:
         price = find_price(prices, CLAUDE.model_copy(update={"model": model}))

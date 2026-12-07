@@ -252,6 +252,7 @@ async def test_budget_cap_message_keeps_sub_cent_amounts_and_names_the_estimate(
             estimate_usd=None,
             job_id=7,
             job_title=None,
+            model="invented-model",  # issue #10: the message names it
         ),
     ]
     for cap in caps:
@@ -264,7 +265,7 @@ async def test_budget_cap_message_keeps_sub_cent_amounts_and_names_the_estimate(
         "Jobs are paused because of the daily budget: $0.0004 spent of $0.001, and the next"
         " step's estimate of $0.00075 would go over it. Paused job: Invented Film (2021) (fr).",
         "Jobs are paused because of the cost limit of one job: $0.0012 spent of $0.001.",
-        "Jobs are paused because of a model without a known price: $0.00 spent.",
+        "Jobs are paused because of a model without a known price (invented-model): $0.00 spent.",
         "Learning subtitles for Invented Film (2021) (fr) are ready (cost $0.0042).",
     ]
 

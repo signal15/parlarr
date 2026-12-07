@@ -158,7 +158,8 @@ class FuseStage:
                         settings=translation,
                         system_template=hybrid.system_template,
                         ref=ref,
-                    )
+                    ),
+                    model=ref.model,
                 )
                 request = FusionRequest(
                     source_language=language.code,

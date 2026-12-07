@@ -171,6 +171,8 @@ class OpenAICompatibleProviderConfig(CamelModel):
             "Base URL of an OpenAI-compatible API, e.g. https://api.openai.com/v1 or "
             "http://ollama:11434/v1; /chat/completions is appended."
         ),
+        # Notes under the field that models on a server in the local network cost nothing.
+        json_schema_extra={"x-widget": "openai-base-url"},
     )
     api_key: SecretStr | None = Field(None, description="Sent as a bearer token; may be empty.")
     structured_output: Literal["auto", "json_schema", "tools", "prompt"] = Field(

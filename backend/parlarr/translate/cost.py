@@ -21,11 +21,16 @@ estimate is not an upper bound. The shown range is 0.7x to 1.5x.
 
 from __future__ import annotations
 
+import ipaddress
 import math
-from collections.abc import Sequence
+import socket
+import time
 from decimal import ROUND_HALF_UP, Decimal
 from fnmatch import fnmatchcase
+from urllib.parse import urlsplit
 
+# _blocked_reason is the outbound policy's address classification; reused, not copied.
+from parlarr.core.http import IPAddress, OutboundPolicy, _blocked_reason
 from parlarr.core.languages import get_language
 from parlarr.core.models import CamelModel
 from parlarr.core.scripts import Script, script_of
@@ -52,15 +57,69 @@ LOW_FACTOR = 0.7
 HIGH_FACTOR = 1.5
 
 
-def find_price(table: Sequence[ModelPrice], ref: ModelRef) -> ModelPrice | None:
-    """Exact (provider, model) first, then the longest matching fnmatch pattern for that
-    provider."""
-    candidates = [p for p in table if p.provider == ref.provider]
+LOCAL_SERVER_TTL_S = 60.0
+_PUBLIC_ONLY = OutboundPolicy(allow_loopback=False, allow_private=False)
+_local_servers: dict[str, tuple[float, bool]] = {}  # host -> (monotonic time checked, local)
+
+
+def _on_lan(ip: IPAddress) -> bool:
+    """Loopback or private network (RFC 1918, IPv6 ULA, carrier-grade NAT): refused by a
+    public-only policy, allowed by the default one, which still refuses link-local, cloud
+    metadata, multicast and unspecified addresses."""
+    return (
+        _blocked_reason(ip, _PUBLIC_ONLY) is not None
+        and _blocked_reason(ip, OutboundPolicy()) is None
+    )
+
+
+def is_local_server(base_url: str) -> bool:
+    """True when the host of ``base_url`` resolves only to loopback or private-network addresses:
+    a server on the user's own network, such as a compose service named ``ollama``. A host that
+    does not resolve is not local. The answer is cached per host for ``LOCAL_SERVER_TTL_S``."""
+    try:
+        host = urlsplit(base_url.strip()).hostname
+    except ValueError:  # an unbalanced [ in the host
+        return False
+    if not host:
+        return False
+    try:
+        return _on_lan(ipaddress.ip_address(host))
+    except ValueError:
+        pass  # a host name
+    now = time.monotonic()
+    if (hit := _local_servers.get(host)) is not None and now - hit[0] < LOCAL_SERVER_TTL_S:
+        return hit[1]
+    # ponytail: a blocking lookup, at most once per host and minute, also from the event loop;
+    # resolve ahead in a worker thread if a slow resolver ever stalls it.
+    try:
+        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        local = bool(infos) and all(_on_lan(ipaddress.ip_address(i[4][0])) for i in infos)
+    except OSError, UnicodeError, ValueError:  # unresolvable, or not a valid name
+        local = False
+    _local_servers[host] = (now, local)
+    return local
+
+
+def find_price(settings: TranslationSettings, ref: ModelRef) -> ModelPrice | None:
+    """Exact (provider, model) row of ``settings.price_table`` first, then the longest matching
+    fnmatch pattern for that provider. Without a row, a model on an OpenAI-compatible server on
+    the local network (``is_local_server``) costs nothing: Ollama, LM Studio or vLLM on the
+    user's own hardware. A row the user adds still wins."""
+    candidates = [p for p in settings.price_table if p.provider == ref.provider]
     for price in candidates:
         if price.model == ref.model:
             return price
     matches = [p for p in candidates if fnmatchcase(ref.model, p.model)]
-    return max(matches, key=lambda p: len(p.model), default=None)
+    found = max(matches, key=lambda p: len(p.model), default=None)
+    if (
+        found is None
+        and ref.provider == "openai_compatible"
+        and is_local_server(settings.openai_compatible.base_url)
+    ):
+        return ModelPrice(
+            provider=ref.provider, model=ref.model, input_per_mtok_usd=0, output_per_mtok_usd=0
+        )
+    return found
 
 
 def cost_microusd(usage: TokenUsage, price: ModelPrice) -> int:
@@ -163,7 +222,7 @@ def estimate_translation(
     parts = [(usage, ref)]
     if hybrid:
         parts.append((_fusion_usage(cue_count, t, settings), settings.models.fusion or ref))
-    prices = [find_price(settings.price_table, part_ref) for _, part_ref in parts]
+    prices = [find_price(settings, part_ref) for _, part_ref in parts]
     known = all(price is not None for price in prices)
     cost = (
         sum(cost_microusd(u, p) for (u, _), p in zip(parts, prices, strict=True) if p) / 1e6
@@ -193,7 +252,7 @@ def estimate_remaining_microusd(
     source_language: str | None = None,
 ) -> int | None:
     """Estimate for the rest of a running stage (budget check before each batch)."""
-    price = find_price(settings.price_table, ref)
+    price = find_price(settings, ref)
     if price is None:
         return None
     if remaining_cues <= 0:

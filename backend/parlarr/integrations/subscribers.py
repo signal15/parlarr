@@ -239,6 +239,8 @@ async def _on_budget_cap(event: events.Event) -> None:
     limit, estimate = data.get("limitUsd"), data.get("estimateUsd")
     spent = float(data.get("spentUsd") or 0)
     scope = _SCOPES.get(str(data.get("scope")), "a budget cap")
+    if data.get("model"):  # price_unknown names the model without a price
+        scope += f" ({data['model']})"
     message = f"Jobs are paused because of {scope}: {format_usd(spent)} spent"
     if limit is not None:
         message += f" of {format_usd(limit)}"

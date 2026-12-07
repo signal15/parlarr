@@ -9,7 +9,7 @@ import sqlalchemy as sa
 
 from parlarr.core import events
 from parlarr.core.errors import ParlarrError
-from parlarr.db.models.jobs import JobStage
+from parlarr.db.models.jobs import JobStage, UsageLedger
 from parlarr.db.models.pipeline import CueSet, GeneratedFile, ProbeResultRow
 from parlarr.db.session import session_scope
 from parlarr.jobs import queue
@@ -20,7 +20,7 @@ from parlarr.pipeline.stages import StageId
 from parlarr.pipeline.stages import write as write_stage
 from tests.plugins.integrations import register_output
 from tests.plugins.jobs import job_row, wait_status, wait_until
-from tests.plugins.llm import ANTHROPIC_KEY, OPENAI_KEY
+from tests.plugins.llm import ANTHROPIC_KEY, OPENAI_KEY, TEST_PRICES
 from tests.plugins.pipeline import Pipeline
 
 pytestmark = [pytest.mark.anyio, pytest.mark.integration, pytest.mark.usefixtures("ffmpeg")]
@@ -179,6 +179,47 @@ async def test_failed_stage_is_marked_and_keeps_the_work_dir(pipeline: Pipeline)
     for secret in (ANTHROPIC_KEY, OPENAI_KEY):
         assert secret not in json.dumps(job.snapshot)
         assert secret not in stored
+
+
+async def ledger_costs() -> list[int | None]:
+    async with session_scope() as session:
+        return list(await session.scalars(sa.select(UsageLedger.cost_microusd)))
+
+
+async def test_lesson10_a_local_server_runs_free_without_a_price_row(pipeline: Pipeline) -> None:
+    """Issue #10: the OpenAI-compatible mock listens on loopback, so its model, which has no
+    price row, costs nothing: the job neither pauses nor records calls without a cost."""
+    local = {"provider": "openai_compatible", "model": "invented-local-model"}
+    await pipeline.configure(translation={"models": {"translation": local}})
+    job = await pipeline.generate(pipeline.media().video, language="fr", source="embedded")
+    assert job.status == "completed", (job.pause_reason, job.error_message)
+    costs = await ledger_costs()
+    assert costs and all(cost == 0 for cost in costs)
+
+
+async def test_lesson10_unknown_price_pause_names_the_model_and_resume_reads_new_prices(
+    pipeline: Pipeline,
+) -> None:
+    """Issue #10: the pause names the model without a price; once the user adds its price, a
+    plain Resume runs the job at that price (the price table is read live, not from the job's
+    settings snapshot)."""
+    unpriced = {"provider": "anthropic", "model": "claude-invented-unpriced"}
+    await pipeline.configure(translation={"models": {"translation": unpriced}})
+    job = await pipeline.generate(pipeline.media().video, language="fr", source="embedded")
+    assert (job.status, job.pause_reason, job.current_stage) == (
+        "paused",
+        "price_unknown",
+        "translate",
+    )
+    assert job.progress_message == "No price for claude-invented-unpriced in the price table"
+    row = {"provider": "anthropic", "model": "claude-invented-*"}
+    rates = {"input_per_mtok_usd": 3.0, "output_per_mtok_usd": 15.0}
+    await pipeline.configure(translation={"price_table": [*TEST_PRICES, row | rates]})
+    await queue.resume(job.id)
+    job = await wait_status(job.id, "completed", "paused", "failed", timeout=60)
+    assert job.status == "completed", (job.pause_reason, job.error_message)
+    costs = await ledger_costs()
+    assert costs and all(cost is not None and cost > 0 for cost in costs)
 
 
 @pytest.mark.parametrize(

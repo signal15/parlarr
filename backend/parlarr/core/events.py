@@ -111,6 +111,7 @@ class BudgetCapReached(CamelModel):
     estimate_usd: float | None
     job_id: int | None
     job_title: str | None
+    model: str | None = None  # price_unknown: the model without a price
 
 
 class TaskEvent(CamelModel):

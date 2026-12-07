@@ -196,7 +196,8 @@ class TranslateStage:
                             ref=ref,
                             translit=translit,
                             source_language=ctx.language.code if ctx.language else None,
-                        )
+                        ),
+                        model=ref.model,
                     )
                     task = group.create_task(translate(batch))
                     task.add_done_callback(lambda _task: slots.release())

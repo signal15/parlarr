@@ -149,7 +149,7 @@ async def budget_job(estimates: list[int | None]) -> queue.JobRef:
     async def handler(ctx: JobContext) -> None:
         for estimate in estimates[len(ledger) :]:
             await ctx.checkpoint()
-            await ctx.ensure_budget(estimate)
+            await ctx.ensure_budget(estimate, model="invented-model")
             ledger.append(estimate)
             await ctx.record_usage(entry(estimate))
 
@@ -179,6 +179,7 @@ async def test_lesson10_budget_cap_pauses_job(job_runner: JobRunner) -> None:
         "estimateUsd": 0.6,
         "jobId": ref.id,
         "jobTitle": "Invented Film",
+        "model": None,  # only price_unknown names the model
     }
     await queue.resume(ref.id)  # without the override it pauses again at the same batch
     job = await wait_status(ref.id, "paused")
@@ -192,13 +193,15 @@ async def test_lesson10_budget_cap_pauses_job(job_runner: JobRunner) -> None:
 async def test_lesson10_unknown_price_pauses_when_configured(job_runner: JobRunner) -> None:
     """Spec lesson 10: an unknown price (estimate None) pauses with price_unknown when
     budgets.pause_on_unknown_price is on; otherwise the job runs and the ledger row has a NULL
-    cost."""
+    cost. Issue #10: the pause names the model, in the progress message and the event."""
     log = EventLog(events.EventType.BUDGET_CAP_REACHED)
     ref = await budget_job([None])
     job = await wait_status(ref.id, "paused")
     assert job.pause_reason == "price_unknown"
+    assert job.progress_message == "No price for invented-model in the price table"
     await log.wait(events.EventType.BUDGET_CAP_REACHED)
-    assert log.of(events.EventType.BUDGET_CAP_REACHED)[0]["scope"] == "price_unknown"
+    cap = log.of(events.EventType.BUDGET_CAP_REACHED)[0]
+    assert (cap["scope"], cap["model"]) == ("price_unknown", "invented-model")
     await queue.cancel(ref.id)
 
     await put_settings("budgets", pauseOnUnknownPrice=False)

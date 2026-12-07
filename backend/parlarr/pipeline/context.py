@@ -70,7 +70,9 @@ def live_snapshot() -> PipelineSnapshot:
 async def load_snapshot(job: JobContext) -> PipelineSnapshot:
     """``jobs.snapshot`` if present, else a new snapshot of the live settings with every secret
     removed (01-architecture.md section 4.6 step 1). Secrets are always read live: they are put
-    back with the settings merge rules, so a secret is reused only for an unchanged address."""
+    back with the settings merge rules, so a secret is reused only for an unchanged address. The
+    price table is read live too, so a job paused with ``price_unknown`` continues on Resume once
+    its model has a price."""
     service = get_service()
     models = _section_models()
     if job.snapshot is None:
@@ -79,12 +81,14 @@ async def load_snapshot(job: JobContext) -> PipelineSnapshot:
             {name: secrets.strip_secrets(getattr(live, name)) for name in models}
         )
     stored = job.snapshot or {}
-    return PipelineSnapshot.model_validate(
+    snapshot = PipelineSnapshot.model_validate(
         {
             name: secrets.merge(stored.get(name, {}), service.get_cached(model))
             for name, model in models.items()
         }
     )
+    snapshot.translation.price_table = service.get_cached(TranslationSettings).price_table
+    return snapshot
 
 
 _ADAPTERS: dict[str, TypeAdapter[Any]] = {
@@ -255,8 +259,8 @@ class StageContext:
     async def checkpoint(self) -> None:
         await self.job.checkpoint()
 
-    async def ensure_budget(self, estimate_microusd: int | None) -> None:
-        await self.job.ensure_budget(estimate_microusd)
+    async def ensure_budget(self, estimate_microusd: int | None, model: str | None = None) -> None:
+        await self.job.ensure_budget(estimate_microusd, model)
 
     async def record_usage(
         self,
@@ -267,12 +271,12 @@ class StageContext:
         *,
         audio_ms: int = 0,
     ) -> int | None:
-        """Ledger entry; LLM costs come from ``translation.price_table`` (None = unknown price),
-        transcription has no price and costs nothing. Returns the cost in micro-USD."""
+        """Ledger entry; LLM costs come from ``translate.cost.find_price`` (None = unknown
+        price), transcription has no price and costs nothing. Returns the cost in micro-USD."""
         cost: int | None = 0
         if task != "transcription":
             price = find_price(
-                self.snapshot.translation.price_table,
+                self.snapshot.translation,
                 ModelRef.model_validate({"provider": provider, "model": model}),
             )
             cost = None if price is None else cost_microusd(usage, price)

@@ -92,6 +92,14 @@ async def test_estimate_unknown_price_and_bad_input(
     )
     body = (await client.post("/api/v1/estimate", json={"movieIds": [movie]})).json()
     assert body["totalCostUsd"] is None and body["items"][0]["estimate"]["costUsd"] is None
+    # Issue #10: a model on an OpenAI-compatible server in the local network costs nothing.
+    await put_settings(
+        "translation",
+        openaiCompatible={"baseUrl": "http://192.168.1.20:11434/v1"},
+        models={"translation": {"provider": "openai_compatible", "model": "invented-local"}},
+    )
+    body = (await client.post("/api/v1/estimate", json={"movieIds": [movie]})).json()
+    assert body["totalCostUsd"] == 0 and body["items"][0]["estimate"]["costUsd"] == 0
     outside = await client.post("/api/v1/estimate", json={"videoPaths": [str(tmp_path / "x.mkv")]})
     assert (outside.status_code, outside.json()["code"]) == (403, "path_not_allowed")
     bad = await client.post("/api/v1/estimate", json={"language": "Klingonish"})

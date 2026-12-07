@@ -14,7 +14,7 @@ from parlarr.jobs.costs import BudgetScope
 from parlarr.pipeline.stages import fuse as fuse_stage
 from parlarr.pipeline.stages.fuse import FuseStage
 from parlarr.pipeline.stages.translate import TranslateStage
-from parlarr.settings.sections.translation import ModelPrice, ModelRef, TranslationSettings
+from parlarr.settings.sections.translation import ModelRef, TranslationSettings
 from parlarr.translate.base import TokenUsage
 from parlarr.translate.batch import LlmTranslator
 from parlarr.translate.cost import cost_microusd, find_price
@@ -41,7 +41,7 @@ MODELS = {"translation": CLAUDE.model_dump(), "review": REVIEW.model_dump()}
 
 
 def cost(usage: TokenUsage, ref: ModelRef) -> int:
-    price = find_price([ModelPrice.model_validate(p) for p in TEST_PRICES], ref)
+    price = find_price(TranslationSettings.model_validate({"price_table": TEST_PRICES}), ref)
     assert price is not None
     return cost_microusd(usage, price)
 
