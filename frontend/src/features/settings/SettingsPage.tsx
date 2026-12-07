@@ -18,6 +18,7 @@ import { errorMessage, fieldErrors } from '../../lib/errors';
 import { readStored, writeStored } from '../../lib/storage';
 import { alertStyles, toneStyle } from '../../theme/tone';
 import { useSettingsSchema } from './queries';
+import { warnAboutRoots } from './rootFolders';
 import { SchemaForm } from './SchemaForm';
 import { getAt, placeErrors, restartPaths, sameValue, toPayload, validate, visiblePaths, type JsonSchema, type Values } from './schema';
 import classes from './settings.module.css';
@@ -137,6 +138,7 @@ export function SettingsTab({ tab }: { tab: string }) {
         setDrafts((current) => omit(current, section.name));
         // The instance name is shown in the page title (initialize.json).
         if (section.name === 'general') void queryClient.invalidateQueries({ queryKey: keys.initialize() });
+        if (section.name === 'media_management') void warnAboutRoots(result, t);
       } catch (error) {
         anyFailed = true;
         const fields = fieldErrors(error);

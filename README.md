@@ -127,8 +127,10 @@ The screenshots come from the demo instance with invented titles and dialogue
 <!-- --8<-- [start:quick-start] -->
 
 You need Docker and a media folder that Sonarr or Radarr manage. Mount the media at the same path
-inside Parlarr as inside Sonarr and Radarr (here `/data/media`), so the paths they report need no
-mapping.
+inside Parlarr as inside Sonarr and Radarr, so the paths they report need no mapping.
+`/data/media` below is only an example: before you start, look up the media lines of your Sonarr
+and Radarr containers (the `volumes:` of their services, or `Mounts` in `docker inspect sonarr`)
+and use them on Parlarr's media line, both sides, one line each.
 
 ```sh
 docker run -d --name parlarr \
@@ -154,7 +156,7 @@ services:
       TZ: Etc/UTC
     volumes:
       - ./config/parlarr:/config
-      - /path/to/media:/data/media
+      - /path/to/media:/data/media  # an example: use Sonarr's and Radarr's media lines
     ports:
       - "9797:9797"
     restart: unless-stopped
@@ -183,7 +185,15 @@ step after the first can be skipped and finished later in Settings.
    you learn, most important first.
 3. **Library**: add Sonarr and Radarr (URL and API key from their Settings → General, then
    **Test**), pick the root folders Parlarr may read and write, and add path mappings if Sonarr
-   or Radarr see the media under other paths.
+   or Radarr see the media under other paths. Library roots are Parlarr's own paths, as it sees
+   them inside its container. Each root folder shows Parlarr's own check: "Not accessible from
+   Parlarr" means the folder does not exist or cannot be read inside Parlarr's container (fix
+   the media line of the compose file, or add a path mapping), and "Parlarr cannot write here"
+   means `PUID:PGID` lacks write access. A path mapping pairs a **remote path**, the folder as
+   Sonarr or Radarr report it, with a **local path**, the same folder inside Parlarr's container:
+   if Sonarr reports `/tv` and Parlarr mounts that folder at `/data/media/tv`, enter `/tv` as the
+   remote path and `/data/media/tv` as the local path, and use `/data/media/tv` as the library
+   root.
 4. **Transcription**: a remote Whisper server (recommended, for example whisper.cpp on a Mac),
    the local faster-whisper in the container, or none.
 5. **Translation**: Anthropic or an OpenAI-compatible provider, the model, and optional budgets.
@@ -636,6 +646,11 @@ Start with System → Status (health checks) and System → Logs. The log files 
 | Locked out | `docker exec --user 1000:1000 parlarr parlarr auth reset` (with your `PUID:PGID`), then restart the container; the setup wizard asks for new credentials. |
 | Sonarr or Radarr test fails, or the webhook gets "Connection refused" | The URL must be reachable from the other container: in the compose stack `http://sonarr:8989` from Parlarr and `http://parlarr:9797` from Sonarr. |
 | `path_not_allowed`: "The path is outside the library roots" | Add the folder in Settings → Media Management → Library roots, or a path mapping when Sonarr sees the media under another path. |
+| A setup root folder shows "Not accessible from Parlarr", or System → Status says a library root "does not exist inside Parlarr's container" | Parlarr's container does not have the media at that path. Compare its media line with Sonarr's and Radarr's ([Volumes and ports](https://parlarr.app/docs/install/#volumes-and-ports)) and fix it, or add a path mapping to where Parlarr has the folder. |
+| The library sync reports "… is outside the library roots (check the path mappings)" | Sonarr or Radarr report the file under a path that, after the path mappings, lies in no library root. Add a path mapping from their path (remote) to Parlarr's path (local), or add Parlarr's folder as a library root, then sync again. |
+| A job fails with `file_missing`: "The video file is missing" | Parlarr cannot find the video at the path Sonarr or Radarr reported (after the path mappings): the media is mounted at another path in Parlarr's container, a path mapping points to the wrong folder, or the file was moved or deleted since the last sync. Check the media line and the path mappings, then retry. |
+| A job fails with `output_not_writable` | `PUID:PGID` cannot create files in the video's folder. Give that user write access (on a NAS, in the shared folder's permissions) and retry; the job stopped before transcription and translation, so it cost nothing. |
+| Parlarr no longer recognises its own subtitles after a mount change | It records each file by its full path; see [Changing the media mount](https://parlarr.app/docs/install/#changing-the-media-mount). |
 | A job fails with `output_exists` | A subtitle with the target name exists and Parlarr did not write it (or Overwrite is "never"). Rename or delete that file, change the file pattern, or use Regenerate. |
 | A job fails with `output_modified` | Someone edited Parlarr's file; it is kept. Delete or rename it to let Parlarr write a new one. |
 | Transcription comes back in English or the wrong language | Keep Language hint on (whisper-server otherwise uses its `-l` default, English). |

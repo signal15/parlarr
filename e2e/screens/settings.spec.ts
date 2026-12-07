@@ -1,6 +1,6 @@
 import { capture, errorReply, expect, mockApi, test, type HandlerSet, type MockState } from '../mocks/api';
 import { API_KEY, base, shellState } from '../mocks/base';
-import { connectionsState } from '../mocks/fixtures/connections';
+import { connectionsState, MOCK_ROOTS_WARNING } from '../mocks/fixtures/connections';
 import { lockedUsageSchema, settingsState } from '../mocks/fixtures/settings';
 import { connections } from '../mocks/handlers/connections';
 import { settings } from '../mocks/handlers/settings';
@@ -268,7 +268,7 @@ test.describe('connect', () => {
     test.skip(info.project.name !== 'desktop-dark', 'behaviour only');
     const api = await open(page, 'connect');
     await page.getByRole('button', { name: 'Root folders' }).first().click();
-    await expect(page.getByText('Not in library roots')).toHaveCount(2);
+    await expect(page.getByText('Not in library roots')).toHaveCount(4);
     await page.getByRole('button', { name: 'Add to library roots' }).first().click();
     await expect.poll(() => settingsState(api).puts.at(-1)?.body.libraryRoots).toEqual(['/media/movies', '/media/tv', '/media/tv-kids']);
   });
@@ -435,7 +435,18 @@ test.describe('dialogs and transient states', () => {
   test('root folders dialog with warnings', async ({ page }) => {
     await open(page, 'connect');
     await page.getByRole('button', { name: 'Root folders' }).first().click();
-    await expect(page.getByText('Not in library roots')).toHaveCount(2);
+    await expect(page.getByText('Not in library roots')).toHaveCount(4);
+    await expect(page.getByText('Parlarr cannot write here')).toBeVisible();
     await capture(page, 'settings-connect', 'root-folders');
+  });
+
+  test('saving library roots Parlarr cannot use leaves a warning', async ({ page }) => {
+    const api = await open(page, 'media-management');
+    settingsState(api).testResult.media_management = MOCK_ROOTS_WARNING;
+    await page.getByLabel('Also write SRT').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Parlarr cannot use every library root')).toBeVisible();
+    await expect(page.getByText(MOCK_ROOTS_WARNING.message)).toBeVisible();
+    await capture(page, 'settings-media-management', 'roots-warning');
   });
 });

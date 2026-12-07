@@ -52,7 +52,7 @@ export type ConnectionTestRequest = Api<
 
 export type RootFolderResource = Api<
   'RootFolderResource',
-  { path: string; localPath: string | null; accessible: boolean; inLibraryRoots: boolean }
+  { path: string; localPath: string | null; accessible: boolean; readable: boolean; writable: boolean; inLibraryRoots: boolean }
 >;
 
 export type WebhookInfo = Api<'WebhookInfo', { url: string; events: string[]; instructions: string }>;

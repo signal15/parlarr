@@ -320,6 +320,7 @@
     "validation_failed": "The model's output failed validation",
     "output_exists": "An output file already exists",
     "output_modified": "The output was changed by someone else",
+    "output_not_writable": "Parlarr cannot write to the video's folder",
     "layout_unavailable": "This subtitle layout is not available",
     "no_handler": "No handler for this job type",
     "restored": "Stopped by a restore from a backup",

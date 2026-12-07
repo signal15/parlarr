@@ -40,6 +40,7 @@ import { FieldRow, SchemaForm } from './SchemaForm';
 import { initialValue, placeErrors, toPayload, validate, visiblePaths, type JsonSchema, type Values } from './schema';
 import classes from './settings.module.css';
 import type { TabExtensionProps } from './extension';
+import { RootFolderBadges, warnAboutRoots } from './rootFolders';
 import { TestResult } from './TestResult';
 import type {
   BazarrCommandInfo,
@@ -510,6 +511,7 @@ function RootFoldersModal({ connection, onClose }: { connection: ConnectionResou
       queryClient.setQueryData(keys.settings('media_management'), saved);
       void queryClient.invalidateQueries({ queryKey: keys.rootFolders(connection.id) });
       notifications.show({ color: 'teal', message: t('connections:rootFolders.added', { path }) });
+      void warnAboutRoots(saved, t);
     },
     onError: (error) => notifications.show({ color: 'red', message: errorMessage(error, t) }),
   });
@@ -536,17 +538,13 @@ function RootFoldersModal({ connection, onClose }: { connection: ConnectionResou
               )}
             </Box>
             <Group gap={6}>
-              {!folder.accessible && (
-                <Badge variant="light" radius="sm" style={toneStyle('danger')}>
-                  {t('connections:rootFolders.notAccessible')}
-                </Badge>
-              )}
+              <RootFolderBadges folder={folder} connection={connection} />
               {!folder.inLibraryRoots && (
                 <Badge variant="light" radius="sm" style={toneStyle('warning')}>
                   {t('connections:rootFolders.notInRoots')}
                 </Badge>
               )}
-              {!folder.inLibraryRoots && media.data && (
+              {!folder.inLibraryRoots && folder.readable && media.data && (
                 <Button
                   size="compact-xs"
                   variant="default"

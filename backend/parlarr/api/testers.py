@@ -19,6 +19,7 @@ from parlarr.core.redact import MASK, redact, url_parts_pattern
 from parlarr.integrations import connections
 from parlarr.settings import secrets
 from parlarr.settings.sections.general import GeneralSettings
+from parlarr.settings.sections.media_management import check_roots
 from parlarr.settings.sections.transcription import TranscriptionSettings
 from parlarr.settings.sections.translation import TranslationSettings
 from parlarr.settings.service import get_service
@@ -112,6 +113,7 @@ async def translation_tester(section: CamelModel) -> CheckResult:
 
 SECTION_TESTERS["transcription"] = transcription_tester
 SECTION_TESTERS["translation"] = translation_tester
+SECTION_TESTERS["media_management"] = check_roots
 
 
 HEALTH_TIMEOUT_S = 8.0  # per connection, inside the refresher's 10 s budget

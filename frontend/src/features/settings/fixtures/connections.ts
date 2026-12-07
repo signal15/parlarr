@@ -1,5 +1,5 @@
 type JsonSchema = Record<string, unknown>;
-import type { BazarrCommandInfo, ConnectionKindSchema, ConnectionResource, RootFolderResource, WebhookInfo } from '../types';
+import type { BazarrCommandInfo, CheckResult, ConnectionKindSchema, ConnectionResource, RootFolderResource, WebhookInfo } from '../types';
 
 /**
  * Connection kinds and invented connections for the Connect tab (02-contracts.md §11.1, §13.2),
@@ -192,10 +192,21 @@ export function mockWebhook(id: number, apiKey: string): WebhookInfo {
 }
 
 export const MOCK_ROOT_FOLDERS: RootFolderResource[] = [
-  { path: '/tv', localPath: '/media/tv', accessible: true, inLibraryRoots: true },
-  { path: '/tv-kids', localPath: '/media/tv-kids', accessible: true, inLibraryRoots: false },
-  { path: '/archive/tv', localPath: null, accessible: false, inLibraryRoots: false },
+  { path: '/tv', localPath: '/media/tv', accessible: true, readable: true, writable: true, inLibraryRoots: true },
+  { path: '/tv-kids', localPath: '/media/tv-kids', accessible: true, readable: true, writable: true, inLibraryRoots: false },
+  { path: '/archive/tv', localPath: null, accessible: false, readable: false, writable: false, inLibraryRoots: false },
+  // Sonarr reaches it, but the mapped local path is not mounted in Parlarr's container (issue #7).
+  { path: '/anime', localPath: '/media/anime', accessible: true, readable: false, writable: false, inLibraryRoots: false },
+  // Parlarr can read it but cannot write subtitles into it.
+  { path: '/tv-shared', localPath: '/media/tv-shared', accessible: true, readable: true, writable: false, inLibraryRoots: false },
 ];
+
+/** The save warning when library roots are missing or read-only (`POST /settings/media_management/test`). */
+export const MOCK_ROOTS_WARNING: CheckResult = {
+  ok: false,
+  message: "/media/movies does not exist inside Parlarr's container; Parlarr cannot write to /media/tv. Library roots are paths as Parlarr sees them: mount the media at that path in Parlarr's container and give the user Parlarr runs as (PUID and PGID) read and write access.",
+  details: {},
+};
 
 export function mockBazarrCommand(apiKey: string): BazarrCommandInfo {
   return {

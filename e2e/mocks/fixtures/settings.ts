@@ -53,6 +53,7 @@ export function settingsState(target: Pick<MockContext, 'store'> | Pick<MockHand
     testResult: {
       transcription: { ok: true, message: 'Connected to whisper.lan:8080 (whisper.cpp server, model large-v3-turbo).', details: { audioLeavesLocalNetwork: false, latencyMs: 41 } },
       translation: { ok: true, message: 'Anthropic: claude-sonnet-example answered in 0.8 s.', details: {} },
+      media_management: { ok: true, message: 'The library root is readable and writable', details: {} },
     },
     reject: null,
     schemes: SCHEMES,
