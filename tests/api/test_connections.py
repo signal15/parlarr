@@ -281,9 +281,14 @@ async def test_root_folders_report_a_read_only_folder(
 
 
 async def test_root_folders_answer_503_while_a_folder_probe_hangs(
-    client: httpx2.AsyncClient, tmp_path: Path, arr_media: MediaSource
+    client: httpx2.AsyncClient,
+    tmp_path: Path,
+    arr_media: MediaSource,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """While an earlier probe is stuck on a hung share, the endpoint starts no new thread."""
+    """While an earlier probe stays stuck on a hung share past the deadline, the endpoint starts
+    no new thread and answers 503."""
+    monkeypatch.setattr(media_management, "PROBE_TIMEOUT_S", 0.2)
     library = ArrLibrary.build(tmp_path / "media", media=arr_media, remote_root="/data")
     with serve(arr.create_app("sonarr", library, api_key=SONARR_KEY)) as url:
         saved = await create(client, url)

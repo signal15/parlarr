@@ -75,25 +75,28 @@ _probe_running = threading.Lock()  # held by the probe thread until its file sys
 
 async def probe_folders[T](fn: Callable[[], T]) -> T:
     """Run the blocking folder probe ``fn`` in a worker thread, at most one at a time, and wait
-    at most PROBE_TIMEOUT_S for it. A thread blocked on a hung network share cannot be cancelled,
-    so while an earlier probe still runs no new thread starts: that raises TimeoutError at once,
-    which keeps a hung share from filling the default executor one probe at a time."""
-    if not _probe_running.acquire(blocking=False):
-        raise TimeoutError(ROOTS_HUNG)
-
-    def run() -> T:
-        try:
-            return fn()
-        finally:
-            _probe_running.release()
-
-    try:
-        future = asyncio.get_running_loop().run_in_executor(None, run)
-    except BaseException:
-        _probe_running.release()
-        raise
+    at most PROBE_TIMEOUT_S in all. A thread blocked on a hung network share cannot be cancelled,
+    so while an earlier probe still runs no new thread starts: the caller waits for it to finish
+    (polling the lock, which starts no thread) and raises TimeoutError only when the deadline
+    passes first. This keeps a hung share from filling the default executor one probe at a time,
+    while overlapping probes of healthy storage both get the real answer."""
     try:
         async with asyncio.timeout(PROBE_TIMEOUT_S):
+            # The worker thread releases the lock, possibly after this loop has closed, so poll it.
+            while not _probe_running.acquire(blocking=False):  # noqa: ASYNC110
+                await asyncio.sleep(0.05)
+
+            def run() -> T:
+                try:
+                    return fn()
+                finally:
+                    _probe_running.release()
+
+            try:
+                future = asyncio.get_running_loop().run_in_executor(None, run)
+            except BaseException:
+                _probe_running.release()
+                raise
             return await asyncio.shield(future)  # a timeout leaves the thread to finish alone
     except TimeoutError:
         raise TimeoutError(ROOTS_HUNG) from None

@@ -349,3 +349,21 @@ async def test_a_hung_library_root_blocks_at_most_one_worker_thread(
         return not media_management._probe_running.locked()
 
     await wait_until(idle)  # the released thread frees the probe for the next check
+
+
+async def test_overlapping_checks_of_slow_storage_both_get_the_real_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A second check that starts while the first probe of slow but healthy storage still runs
+    waits for it and then probes, instead of reporting a hung share."""
+    real_isdir = os.path.isdir
+
+    def slow_isdir(path: str) -> bool:
+        time.sleep(0.3)
+        return real_isdir(path)
+
+    monkeypatch.setattr(media_management.os.path, "isdir", slow_isdir)
+    section = media_management.MediaManagementSettings(library_roots=[str(tmp_path)])
+    results = await asyncio.gather(*(media_management.check_roots(section) for _ in range(2)))
+    ok = CheckResult(ok=True, message="The library root is readable and writable")
+    assert results == [ok, ok]
