@@ -105,7 +105,8 @@
       "cleanup": "Clean up work folders and job history",
       "backup": "Back up the database and settings",
       "update_check": "Check for updates",
-      "usage_ping": "Send anonymous usage data"
+      "usage_ping": "Send anonymous usage data",
+      "model_check": "Check the translation models"
     }
   },
   "logs": {

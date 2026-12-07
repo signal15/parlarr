@@ -5,7 +5,9 @@ Structured output mode ``auto`` tries a strict JSON schema response format, then
 function call, then prompt-only (schema appended to the system prompt, first JSON object taken
 from the answer). The first mode that does not answer 400 is remembered per (base URL, model)
 for the life of the process. A 400 that names ``max_tokens`` or ``temperature`` (OpenAI's
-reasoning models) switches to ``max_completion_tokens`` or drops the temperature instead.
+reasoning models) switches to ``max_completion_tokens`` or drops the temperature instead. Any
+other 4xx answer makes the provider fetch ``{base_url}/models``: a model the server no longer
+lists raises ``ModelUnavailable``, which pauses the job instead of failing it (issue #11).
 """
 
 from __future__ import annotations
@@ -23,11 +25,16 @@ from parlarr.core.http import BlockedDestinationError, OutboundPolicy, ResponseT
 from parlarr.core.redact import register_secret
 from parlarr.settings.sections.translation import OpenAICompatibleProviderConfig
 from parlarr.translate.base import (
+    MODEL_LIST_TIMEOUT_S,
     LlmRequest,
     LlmResponse,
+    ModelInfo,
+    ModelUnavailable,
     TokenUsage,
     TransientError,
     TranslationError,
+    check_model,
+    model_gone,
     parse_json_object,
     token_count,
     upstream_text,
@@ -81,7 +88,10 @@ class OpenAICompatibleProvider:
                 logger.info("OpenAI-compatible: %s mode rejected; trying the next mode", mode)
                 continue
             if response.status_code >= 400:
-                raise TranslationError(f"HTTP {response.status_code}: {_error_message(response)}")
+                error = TranslationError(f"HTTP {response.status_code}: {_error_message(response)}")
+                if await model_gone(self, request.model, error):
+                    raise ModelUnavailable(request.model) from error
+                raise error
             if self._mode == "auto":
                 _working_mode[key] = mode
             return _parse(response, mode, request.model)
@@ -125,27 +135,25 @@ class OpenAICompatibleProvider:
                 raise TransientError("unreadable response body") from exc
         return response
 
-    async def check(self, model: str) -> CheckResult:
+    async def list_models(self) -> list[ModelInfo]:
+        """``GET {base_url}/models``; ``data[].id`` is the only field every server sends."""
         try:
-            response = await self._client.get("models")
-            ids = [m["id"] for m in response.json()["data"]] if response.status_code == 200 else []
+            response = await self._client.get("models", timeout=MODEL_LIST_TIMEOUT_S)
         except BlockedDestinationError as exc:
-            return CheckResult(ok=False, message=f"destination not allowed: {exc}")
+            raise TranslationError(f"destination not allowed: {exc}") from exc
         except ResponseTooLargeError as exc:
-            return CheckResult(ok=False, message=f"unusable response: {exc}")
+            raise TranslationError(f"unusable response: {exc}") from exc
         except httpx2.HTTPError as exc:
-            return CheckResult(ok=False, message=f"connection failed: {upstream_text(str(exc))}")
-        except ValueError, KeyError, TypeError:
-            return CheckResult(ok=False, message="the server's model list is not understood")
+            raise TransientError(f"connection failed: {upstream_text(str(exc))}") from exc
         if response.status_code != 200:
-            return CheckResult(
-                ok=False, message=f"HTTP {response.status_code}: {_error_message(response)}"
-            )
-        if model not in ids:
-            return CheckResult(
-                ok=False, message=f"model {model} is not offered", details={"models": len(ids)}
-            )
-        return CheckResult(ok=True, message=f"connected; {model} is available")
+            raise TranslationError(f"HTTP {response.status_code}: {_error_message(response)}")
+        try:
+            return [ModelInfo(id=m["id"]) for m in response.json()["data"]]
+        except ValueError, KeyError, TypeError:
+            raise TranslationError("the server's model list is not understood") from None
+
+    async def check(self, model: str) -> CheckResult:
+        return await check_model(self, model)
 
     async def aclose(self) -> None:
         await self._client.aclose()

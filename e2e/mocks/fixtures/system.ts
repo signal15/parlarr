@@ -85,6 +85,7 @@ export function tasks(): TaskResource[] {
       lastStatus: 'failed',
       lastDurationMs: 8_020,
     }),
+    task({ name: 'model_check', title: 'Check the translation models', intervalMinutes: 1440, lastDurationMs: 1_240, nextRunAt: '2026-01-16T08:15:00Z' }),
     task({ name: 'recommendations_refresh', title: 'Refresh recommendations', intervalMinutes: 720, enabled: false }),
     task({ name: 'update_check', title: 'Check for updates', intervalMinutes: 1440, lastDurationMs: 640, nextRunAt: '2026-01-16T09:00:00Z' }),
   ];

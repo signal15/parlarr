@@ -112,6 +112,7 @@ One OS process, one Uvicorn worker (`workers=1`), one asyncio event loop. Blocki
 | `backup` | `backup` | `general.backup_interval_days` | 15 |
 | `update_check` | `update_check` | 24 h | 15 |
 | `usage_ping` | `usage_ping` | 24 h plus up to 1 h of random jitter (`jitter_minutes`); first run 5 min after the first start-up; sends nothing until the setup wizard is finished, and `POST /setup/complete` brings a later next run forward to 5 min after it | D22 |
+| `model_check` | `model_check` | 24 h; first run 15 min after the first start-up; also at once after every save of the `translation` section (`rerun_on`) and when a job finds its model gone. Looks up every configured model (translation, Hybrid fusion, review) in its provider's list: a model no longer offered, or deprecated on Anthropic, becomes a health warning (source `models`) naming the newest model of its line and one `model_retirement` notification; while a model is missing the `select` stage pauses jobs that use it (`model_unavailable`); a run without a missing model requeues them (§4.6). State in `app_state` `model_check` | #11 |
 
 Besides these tasks, the scheduler loop runs `budget_window` every minute (PR-09): an in-process check, not a job, that resumes budget-paused jobs when the local day or month rolls over (§4.10). It is not a scheduled task: it is not stored in `scheduled_tasks`, not listed by `GET /api/v1/system/tasks` and cannot be run manually.
 
@@ -527,6 +528,8 @@ When a job (re)starts, the runner:
 
 Retry of a `failed`/`cancelled` job resumes the same way. `fromScratch=true` deletes the work dir, stage and batch rows and the snapshot first.
 
+One exception to step 1 (issue #11): a job paused with `model_unavailable` takes the live `translation` section into its snapshot when it is requeued, by the `model_check` task or by **Resume** (`queue.refresh_translation`), because the user was asked to choose another model; the provider connection and the price table come along. Every other section of the snapshot, the stage and batch rows and the stored batch plan stay, so the job resumes where it stopped.
+
 ### 4.7 Cancellation and pause
 
 - `queued`/`paused` jobs are cancelled at once.
@@ -538,7 +541,7 @@ Retry of a `failed`/`cancelled` job resumes the same way. `fromScratch=true` del
 
 - HTTP-level retries (429, 5xx, timeouts) happen inside clients: `translation.retries` with exponential backoff and jitter, honouring `Retry-After`; transcription retries 2 times.
 - Job-level: a handler exception with `retryable = True` (attribute) is transient → back to `queued` with backoff (`jobs.retry_delays_s`, default `[60, 300, 1800]`) until `max_attempts` (default 3), then `failed`. Anything else is permanent → `failed`.
-- `error_code` comes from the exception's `code` attribute (default `internal_error`, the same default as `core.errors.ParlarrError`, so a `ParlarrError` raised inside a job and an exception without a code end up with one code). Codes: `source_unavailable`, `language_unresolved`, `file_missing`, `path_not_allowed`, `ffmpeg_failed`, `transcription_failed`, `translation_failed`, `validation_failed`, `output_exists`, `output_modified`, `layout_unavailable`, `no_handler`, `internal_error`, `restored` (a job stopped by a restore, §11), plus the domain codes of `02-contracts.md` (`unreadable`, `ocr_failed`, `extra_missing`, `unsupported_response`, `provider_not_configured`) and any HTTP code of §10 carried by a `ParlarrError` subclass.
+- `error_code` comes from the exception's `code` attribute (default `internal_error`, the same default as `core.errors.ParlarrError`, so a `ParlarrError` raised inside a job and an exception without a code end up with one code). Codes: `source_unavailable`, `language_unresolved`, `file_missing`, `path_not_allowed`, `ffmpeg_failed`, `transcription_failed`, `translation_failed`, `validation_failed`, `output_exists`, `output_modified`, `layout_unavailable`, `no_handler`, `internal_error`, `restored` (a job stopped by a restore, §11), plus the domain codes of `02-contracts.md` (`unreadable`, `ocr_failed`, `extra_missing`, `unsupported_response`, `provider_not_configured`, and `model_unavailable`, which pauses the job instead of failing it: `PauseReason.MODEL_UNAVAILABLE`, issue #11) and any HTTP code of §10 carried by a `ParlarrError` subclass.
 - Job error codes and HTTP error codes (§10) share one namespace but name different things where they differ: `validation_failed` (job) means model output or cue data failed validation after repair; `validation_error` (HTTP 422) means a request body failed schema validation.
 - Blocklist: a `(video_path, language)` on the blocklist is never enqueued by rules, webhooks or recommendations; manual UI/API/CLI requests still run (and say so).
 
@@ -594,7 +597,7 @@ Retry of a `failed`/`cancelled` job resumes the same way. `fromScratch=true` del
 - Each section is a Pydantic v2 model in `parlarr/settings/sections/<name>.py` with module constants `NAME`, `TITLE`, `TAB`, `ORDER`, `MODEL`. Models use the camelCase alias generator; `extra="ignore"` on load so removed fields do not break old rows; every field has a default so new fields need no migration.
 - Secrets are fields typed `pydantic.SecretStr | None` (nested models allowed). Nothing else marks a secret.
 - `settings.service.SettingsService` caches validated sections in memory; `get(Model)` returns the current instance; `put(name, data)` validates, merges secrets (§7), stores, updates the cache, re-registers secrets with `core.redact`, and publishes `settings.updated`.
-- Schema: `GET /api/v1/settings/schema` returns each section's JSON Schema (`MODEL.model_json_schema(by_alias=True)`) plus `x-section`, `x-tab`, `x-order`, `x-title`. Field UI hints go in `Field(json_schema_extra=...)`: `x-widget` (`textarea`, `prompt`, `source-priority`, `palette`, `path-list`, `path-mappings`, `price-table`, `language`, `language-list`, `learning-languages`, `string-list`, `font-map`, `key-value`, `auth-required`, `anonymous-usage`, `openai-base-url`), `x-group` (group label), `x-advanced` (hidden behind "Show advanced"), `x-restart` (needs restart), `x-show-if` (`{"field": "<dotted camelCase path in section>", "equals": <value>}`), `x-unit` (`ms`, `s`, `MB`, `GB`, `USD`, `%`, `px`). Secret fields get `"x-secret": true` (Pydantic already emits `writeOnly` and `format: password`). Field `description` is the English help text; the UI's i18n keys are `settings.<section>.<field>.label|help` with schema fallback.
+- Schema: `GET /api/v1/settings/schema` returns each section's JSON Schema (`MODEL.model_json_schema(by_alias=True)`) plus `x-section`, `x-tab`, `x-order`, `x-title`. Field UI hints go in `Field(json_schema_extra=...)`: `x-widget` (`textarea`, `prompt`, `source-priority`, `palette`, `path-list`, `path-mappings`, `price-table`, `language`, `language-list`, `learning-languages`, `string-list`, `font-map`, `key-value`, `auth-required`, `anonymous-usage`, `openai-base-url`, `model-select`), `x-group` (group label), `x-advanced` (hidden behind "Show advanced"), `x-restart` (needs restart), `x-show-if` (`{"field": "<dotted camelCase path in section>", "equals": <value>}`), `x-unit` (`ms`, `s`, `MB`, `GB`, `USD`, `%`, `px`). Secret fields get `"x-secret": true` (Pydantic already emits `writeOnly` and `format: password`). Field `description` is the English help text; the UI's i18n keys are `settings.<section>.<field>.label|help` with schema fallback.
 - `parlarr settings schema [--format json|markdown]` prints the same schema (docs reference, PR-28).
 - Connection lists (Sonarr, Radarr, Bazarr, media servers, notifications) are **not** settings sections; they are rows in `connections` (§6.3).
 
@@ -739,7 +742,7 @@ Port, URL base, database URL and config dir are env-only (D9) and shown read-onl
 | openai_compatible.api_key | SecretStr \| None | None | S | |
 | openai_compatible.structured_output | Lit["auto","json_schema","tools","prompt"] | `"auto"` | | `auto` tries json_schema, then tools, then prompt-only |
 | openai_compatible.allow_link_local | bool | False | | |
-| models.translation | ModelRef | `provider="anthropic"`, model = current Sonnet-class id (PR-08 picks from Anthropic's model list) | | |
+| models.translation | ModelRef | `provider="anthropic"`, model = current Sonnet-class id (PR-08 picks from Anthropic's model list) | | `ModelRef.model` has `x-widget: model-select` (#11); the daily `model_check` task warns when a configured model is retired |
 | models.fusion | ModelRef \| None | None | | None = translation model |
 | models.review | ModelRef \| None | None | | None = translation model |
 | temperature | float 0–2 | 0.2 | | |

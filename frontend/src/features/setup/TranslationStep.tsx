@@ -1,11 +1,11 @@
-import { Button, Group, SegmentedControl, Switch, Text, TextInput } from '@mantine/core';
+import { Button, Group, SegmentedControl, Switch, Text } from '@mantine/core';
 import { IconPlugConnected } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldRow } from '../settings/SchemaForm';
 import { getAt, setAt, type JsonSchema, type Values } from '../settings/schema';
-import settingsClasses from '../settings/settings.module.css';
 import { TestResult } from '../settings/TestResult';
+import { ModelPicker } from '../settings/widgets/model-select';
 import type { CheckResult } from '../settings/types';
 import type { StepProps } from './frame';
 import classes from './setup.module.css';
@@ -88,11 +88,12 @@ export function TranslationStep(props: StepProps) {
       <SectionForm sections={sections} name="translation" disabled={testing} showAdvanced={chosen === 'anthropic' && showAdvanced} />
       {values && (
         <FieldRow id="setup-translation-model" label={t('setup:translation.model')} required help={t('setup:translation.modelHelp')}>
-          <TextInput
+          <ModelPicker
             id="setup-translation-model"
-            className={settingsClasses.long}
+            provider={chosen}
+            section={values}
             value={model}
-            onChange={(event) => sections.setValue('translation', setAt(values, MODEL, event.currentTarget.value), MODEL)}
+            onChange={(next) => sections.setValue('translation', setAt(values, MODEL, next), MODEL)}
             error={sections.errors.translation?.[MODEL]}
             disabled={testing}
           />

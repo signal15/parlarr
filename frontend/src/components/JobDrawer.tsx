@@ -191,12 +191,24 @@ function JobBody({ job, onRemoved }: { job: JobDetail; onRemoved: () => void }) 
             // The worker names the model: "No price for <model> in the price table".
             <Text size="sm">{t('activity:drawer.priceUnknown', { reason: job.progressMessage })}</Text>
           ) : (
-            <Text size="sm">{t(`activity:drawer.pausedBecause.${pauseReason}`, { defaultValue: t(`enums:pauseReason.${pauseReason}`, { defaultValue: pauseReason }) })}</Text>
+            <>
+              {pauseReason === 'model_unavailable' && job.errorMessage && (
+                <Text size="sm" mb={4} style={{ overflowWrap: 'anywhere' }}>
+                  {job.errorMessage}
+                </Text>
+              )}
+              <Text size="sm">{t(`activity:drawer.pausedBecause.${pauseReason}`, { defaultValue: t(`enums:pauseReason.${pauseReason}`, { defaultValue: pauseReason }) })}</Text>
+            </>
           )}
           {priceUnknown && (
             <Anchor component={Link} to={PRICE_TABLE} size="sm" fw={500} underline="always" c="var(--parlarr-text)">
               {t('activity:drawer.openPriceTable')}
             </Anchor>
+          )}
+          {pauseReason === 'model_unavailable' && (
+            <Button component={Link} to="/settings/translation" size="xs" mt="sm">
+              {t('activity:drawer.openTranslationSettings')}
+            </Button>
           )}
         </Alert>
       )}

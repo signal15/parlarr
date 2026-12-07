@@ -127,6 +127,24 @@ test('an unknown price names the model and links banner and drawer to the price 
   await capture(page, 'activity-queue', 'price-unknown-drawer');
 });
 
+test('drawer: a job paused because its model is gone names the model and links the translation settings', async ({ page }) => {
+  const api = await mockApi(page, [activity, base]);
+  await page.goto('/activity/queue');
+  await expect(page.getByRole('link', { name: 'El Jardín de las Horas Lentas (2022)' })).toBeVisible();
+  const state = activityState(api);
+  const message = 'model claude-example-1 is no longer offered; choose another in Settings → Translation';
+  state.jobs = state.jobs.map((j) =>
+    j.id === 104 ? { ...j, pauseReason: 'model_unavailable', errorCode: 'model_unavailable', errorMessage: message } : j,
+  );
+  await page.goto('/activity/queue?job=104');
+  const drawer = page.getByRole('dialog', { name: 'El Jardín de las Horas Lentas (2022)' });
+  await expect(drawer.getByText(message)).toBeVisible();
+  await expect(drawer.getByText('Saving a new model there resumes the job where it stopped.')).toBeVisible();
+  await capture(page, 'activity-queue', 'model-paused-drawer');
+  await drawer.getByRole('link', { name: 'Open translation settings' }).click();
+  await expect(page).toHaveURL('/settings/translation');
+});
+
 test('drawer: stages with live bars, batches, warnings, ledger; Esc closes it', async ({ page }) => {
   await mockApi(page, [activity, base]);
   await page.goto('/activity/queue?job=101');

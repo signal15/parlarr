@@ -31,10 +31,11 @@ from parlarr.jobs.context import (
     WorkerContext,
 )
 from parlarr.jobs.costs import day_window, month_window
-from parlarr.jobs.maintenance import cleanup
+from parlarr.jobs.maintenance import cleanup, model_check
 from parlarr.jobs.payloads import JobStatus, JobType, Lane, PauseReason
 from parlarr.settings.sections.jobs import JobsSettings
 from parlarr.settings.service import get_service
+from parlarr.translate.base import ModelUnavailable
 
 log = logging.getLogger(__name__)
 
@@ -268,6 +269,7 @@ async def execute(
     context.RUNNING[job.id] = ctx
     handler = registry.get_handler(JobType(job.type))
     budget: BudgetPaused | None = None
+    gone: ModelUnavailable | None = None
     values: dict[str, Any]
     heartbeat: asyncio.Task[None] | None = None
     refresh: asyncio.Task[None] | None = None
@@ -305,6 +307,14 @@ async def execute(
         except BudgetPaused as exc:
             budget = exc
             values = _budget_pause(exc)
+        except ModelUnavailable as exc:  # pause, not fail: the user chooses another model
+            gone = exc
+            values = {
+                "status": JobStatus.PAUSED,
+                "pause_reason": PauseReason.MODEL_UNAVAILABLE,
+                "error_code": exc.code,
+                "error_message": str(exc),
+            }
         except asyncio.CancelledError:
             if not ctx.cancel_task_cancels_job:
                 raise  # shutdown: the job stays `running` and is recovered at the next start
@@ -335,6 +345,8 @@ async def execute(
         )
     if final is None:  # removed or changed under us; report what is stored
         return job
+    if gone is not None:
+        await model_check.on_model_gone(gone.model)
     if budget is not None:
         if (resumed := await _recheck_budget_pause(final)) is not None:
             return resumed

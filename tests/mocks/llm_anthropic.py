@@ -24,6 +24,7 @@ from starlette.routing import Route
 from tests.mocks.llm_responder import FUSION, TRANSLATION, LlmMockServer
 
 MODEL_ID = "claude-test-model"
+REVIEW_MODEL_ID = "claude-test-review"  # the tests' review model; listed like a real one
 API_VERSION = "2026-10-21"
 _ERROR_TYPES = {
     400: "invalid_request_error",
@@ -130,14 +131,13 @@ def create_app(*, api_key: str = "sk-ant-test") -> LlmMockServer:
     async def models(request: Request) -> JSONResponse:
         if (failure := check_headers(request)) is not None:
             return failure
-        info = {
-            "type": "model",
-            "id": MODEL_ID,
-            "display_name": "Claude Test Model",
-            "created_at": "2026-01-01T00:00:00Z",
-        }
+        names = ((MODEL_ID, "Claude Test Model"), (REVIEW_MODEL_ID, "Claude Test Review"))
+        data = [
+            {"type": "model", "id": i, "display_name": n, "created_at": "2026-01-01T00:00:00Z"}
+            for i, n in names
+        ]
         return JSONResponse(
-            {"data": [info], "has_more": False, "first_id": MODEL_ID, "last_id": MODEL_ID}
+            {"data": data, "has_more": False, "first_id": MODEL_ID, "last_id": REVIEW_MODEL_ID}
         )
 
     app = Starlette(

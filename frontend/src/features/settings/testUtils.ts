@@ -1,4 +1,5 @@
 import { apiError, json, mockApi, renderRoutes } from '../../test/utils';
+import { modelList } from './fixtures/models';
 import { MOCK_LANGUAGES, mockSectionValues, mockSettingsSchema } from './fixtures/schema';
 import { routes } from './routes';
 import type { SettingsSchema, SystemStatus } from './types';
@@ -60,6 +61,7 @@ export function settingsServer(overrides: Record<string, Handler> = {}, schema: 
     'GET /api/v1/languages': () => json(MOCK_LANGUAGES),
     'GET /api/v1/system/status': () => json(SYSTEM_STATUS),
     'GET /api/v1/transliteration/schemes': () => apiError(404, 'not_found'),
+    'POST /api/v1/settings/translation/models': (request) => json(modelList(new URL(request.url).searchParams.get('provider') ?? 'anthropic')),
   };
   for (const { name } of schema.sections) {
     values[name] ??= {};
