@@ -12,6 +12,8 @@ export const handlers: EventHandlers = {
     if (!section || section === 'ui') return;
     invalidateSoon(queryClient, keys.settings(section));
     if (section === 'languages') invalidateSoon(queryClient, ['recommendations']);
+    // The note that a local server's models cost nothing follows the saved URL (issue #10).
+    if (section === 'translation') invalidateSoon(queryClient, keys.systemStatus());
   },
   'connections.changed': (_data, queryClient) => invalidateSoon(queryClient, ['connections']),
 };

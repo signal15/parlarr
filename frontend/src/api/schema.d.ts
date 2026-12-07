@@ -3718,6 +3718,8 @@ export interface components {
             localWhisperAvailable: boolean;
             /** Transcriptionleaveslocalnetwork */
             transcriptionLeavesLocalNetwork: boolean | null;
+            /** Translationserverlocal */
+            translationServerLocal: boolean;
             /** Setupwizardcompleted */
             setupWizardCompleted: boolean;
         };

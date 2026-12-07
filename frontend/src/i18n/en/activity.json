@@ -290,8 +290,10 @@
       "budget_job": "This job reached its budget. Resume and override the budget to let it finish.",
       "budget_daily": "The daily budget is used up. The job resumes when the day's budget resets (if automatic resume is on), or resume it now.",
       "budget_monthly": "The monthly budget is used up. The job resumes when the month's budget resets (if automatic resume is on), or resume it now.",
-      "price_unknown": "The model's price is not in the price table. Resume and override the budget to run it at an unknown cost."
+      "price_unknown": "The model's price is not in the price table. Add it under Settings → Translation → Costs (0 for a free server) and resume, or resume and override the budget to run it at an unknown cost."
     },
+    "priceUnknown": "{{reason}}. Add its price under Settings → Translation → Costs (0 for a free server) and resume, or resume and override the budget to run it at an unknown cost.",
+    "openPriceTable": "Open the price table",
     "failedTitle": "Failed"
   },
   "budgetBanner": {
@@ -299,9 +301,11 @@
     "daily": "Daily budget reached: {{spent}} of {{limit}} spent today.",
     "monthly": "Monthly budget reached: {{spent}} of {{limit}} spent this month.",
     "price_unknown": "A job uses a model with no price in the price table.",
+    "priceUnknownModel": "A job uses {{model}}, which has no price in the price table.",
     "jobPaused": "“{{title}}” is paused.",
     "openQueue": "Open queue",
-    "settings": "Budget settings"
+    "settings": "Budget settings",
+    "priceTable": "Price table"
   },
   "errorCodes": {
     "source_unavailable": "No usable subtitle or audio source",

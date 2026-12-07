@@ -177,6 +177,9 @@
     "noRoots": "No library roots are set. Add one under Settings → Media Management to pick a video."
   },
   "widgets": {
+    "openaiBaseUrl": {
+      "localServer": "Models on this server are treated as free because it is on your network."
+    },
     "prompt": {
       "variables": "Variables",
       "insert": "Insert {{name}}",

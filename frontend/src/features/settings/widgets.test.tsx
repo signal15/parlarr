@@ -55,8 +55,33 @@ describe('widget discovery', () => {
   it('finds every built-in widget by file name', () => {
     // Later PRs add their own widgets (palette and font-map: PR-21, style.test.tsx).
     expect(Object.keys(widgets)).toEqual(
-      expect.arrayContaining(['key-value', 'language', 'language-list', 'learning-languages', 'path-list', 'path-mappings', 'price-table', 'prompt', 'string-list', 'textarea']),
+      expect.arrayContaining(['key-value', 'language', 'language-list', 'learning-languages', 'openai-base-url', 'path-list', 'path-mappings', 'price-table', 'prompt', 'string-list', 'textarea']),
     );
+  });
+});
+
+describe('openai-base-url', () => {
+  const saved = 'http://192.168.1.20:11434/v1';
+  const api = (local: boolean) =>
+    mockApi({
+      'GET /api/v1/system/status': () => json({ translationServerLocal: local }),
+      'GET /api/v1/settings/translation': () => json({ openaiCompatible: { baseUrl: saved } }),
+    });
+
+  it('edits the URL and notes that the saved local server is free (issue #10)', async () => {
+    api(true);
+    const { changes } = render({ name: 'openai-base-url', initial: saved });
+    expect(await screen.findByTestId('local-server-note')).toHaveTextContent('treated as free because it is on your network');
+    await userEvent.type(screen.getByLabelText('Field'), 'x');
+    expect(changes.at(-1)).toBe(`${saved}x`);
+    expect(screen.queryByTestId('local-server-note')).not.toBeInTheDocument();
+  });
+
+  it('says nothing for a server outside the network', async () => {
+    api(false);
+    render({ name: 'openai-base-url', initial: saved });
+    await waitFor(() => expect(screen.getByLabelText('Field')).toHaveValue(saved));
+    expect(screen.queryByTestId('local-server-note')).not.toBeInTheDocument();
   });
 });
 
