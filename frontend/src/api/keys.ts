@@ -46,7 +46,7 @@ export const keys = {
   palettes: () => ['style', 'palettes'] as const,
   fonts: () => ['style', 'fonts'] as const,
   /** `POST /settings/translation/models` per provider and unsaved connection (read-only). */
-  translationModels: (provider: string, connection: Params) => ['translationModels', provider, connection] as const,
+  translationModels: (provider: string, connection: string) => ['translationModels', provider, connection] as const,
   transliterationSchemes: () => ['transliteration', 'schemes'] as const,
   /** The preview also depends on the saved `vowelRestoration`, which the request body does not carry. */
   transliterationPreview: (body: string | null, vowelRestoration: string) => ['transliteration', 'preview', { body, vowelRestoration }] as const,

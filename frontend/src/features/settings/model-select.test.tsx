@@ -117,4 +117,34 @@ describe('model-select', () => {
     });
     expect(screen.getAllByRole('button', { name: 'Refresh the model list' })).toHaveLength(2);
   });
+
+  it('a typed key asks once, after the typing pauses, and hides the stale error meanwhile', async () => {
+    const keysSent: unknown[] = [];
+    mockApi({
+      [URL_PATH]: async (request) => {
+        const body = (await request.json()) as { anthropic: Values };
+        keysSent.push(body.anthropic.apiKey);
+        return body.anthropic.apiKey ? json(modelList('anthropic')) : apiError(502, 'upstream_error', 'HTTP 401: invalid x-api-key');
+      },
+    });
+    function KeyHarness() {
+      const [section, setSection] = useState<Values>(mockSectionValues().translation);
+      return (
+        <>
+          <label htmlFor="k">Key</label>
+          <input id="k" onChange={(event) => setSection({ ...section, anthropic: { ...(section.anthropic as Values), apiKey: event.target.value } })} />
+          <label htmlFor="m">Model</label>
+          <ModelSelectWidget schema={{}} rootSchema={{}} root={section} path="models.translation.model" id="m" labelId="m-label" label="Model" value="claude-sonnet-example" onChange={() => undefined} />
+        </>
+      );
+    }
+    renderUi(<KeyHarness />);
+    expect(await screen.findByTestId('model-list-error')).toHaveTextContent('HTTP 401');
+    await userEvent.type(screen.getByLabelText('Key'), 'sk-new');
+    expect(screen.queryByTestId('model-list-error')).not.toBeInTheDocument(); // stale while typing
+    await waitFor(() => expect(keysSent).toEqual([null, 'sk-new']), { timeout: 3000 }); // not per keystroke
+    await userEvent.click(screen.getByRole('combobox', { name: 'Model' }));
+    expect(await screen.findByRole('option', { name: /claude-haiku-example/ })).toBeInTheDocument();
+  });
 });
+

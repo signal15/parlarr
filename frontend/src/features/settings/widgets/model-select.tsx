@@ -54,14 +54,17 @@ interface ModelPickerProps {
 export function ModelPicker({ id, provider, section, value, onChange, error, disabled }: ModelPickerProps) {
   const { t } = useTranslation();
   const refresh = useRef(false);
-  // Only the connection matters; typing a key or URL asks again once the typing pauses.
-  const [connection] = useDebouncedValue({ anthropic: getAt(section, 'anthropic'), openaiCompatible: getAt(section, 'openaiCompatible') }, 600);
+  // Only the connection matters; typing a key or URL asks again once the typing pauses. A string,
+  // so an equal connection from the next render is no change.
+  const current = JSON.stringify({ anthropic: getAt(section, 'anthropic'), openaiCompatible: getAt(section, 'openaiCompatible') });
+  const [connection] = useDebouncedValue(current, 600);
+  const pending = connection !== current; // an answer for the previous connection is stale
   const list = useQuery({
     queryKey: keys.translationModels(provider, connection),
     queryFn: ({ signal }) => {
       const params = { provider, refresh: refresh.current || undefined };
       refresh.current = false;
-      return request<ModelList>('POST', '/settings/translation/models', { params, body: connection, signal });
+      return request<ModelList>('POST', '/settings/translation/models', { params, body: JSON.parse(connection) as Values, signal });
     },
     staleTime: 5 * 60_000,
     retry: false,
@@ -93,7 +96,7 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
           filter={filter}
           limit={200}
           maxDropdownHeight={300}
-          rightSection={list.isFetching ? <Loader size={14} aria-label={t('models:loading')} /> : null}
+          rightSection={pending || list.isFetching ? <Loader size={14} aria-label={t('models:loading')} data-loading /> : null}
           comboboxProps={{ withinPortal: true }}
           renderOption={({ option }) => {
             const info = byId.get(option.value);
@@ -121,12 +124,12 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
           </ActionIcon>
         </Tooltip>
       </Group>
-      {list.isError && (
+      {list.isError && !pending && (
         <Text size="xs" c="var(--parlarr-text-secondary)" data-testid="model-list-error">
           {t('models:unavailable', { reason })}
         </Text>
       )}
-      {list.isSuccess && model !== '' && !byId.has(model) && (
+      {list.isSuccess && !pending && model !== '' && !byId.has(model) && (
         <Text size="xs" c="var(--parlarr-text-secondary)">
           {t('models:notListed', { model })}
         </Text>
