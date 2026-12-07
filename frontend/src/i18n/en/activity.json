@@ -290,7 +290,8 @@
       "budget_job": "This job reached its budget. Resume and override the budget to let it finish.",
       "budget_daily": "The daily budget is used up. The job resumes when the day's budget resets (if automatic resume is on), or resume it now.",
       "budget_monthly": "The monthly budget is used up. The job resumes when the month's budget resets (if automatic resume is on), or resume it now.",
-      "price_unknown": "The model's price is not in the price table. Resume and override the budget to run it at an unknown cost."
+      "price_unknown": "The model's price is not in the price table. Resume and override the budget to run it at an unknown cost.",
+      "model_unavailable": "A model this job uses is no longer offered by its provider. Choose another in Settings → Translation; saving there resumes the job with the new model."
     },
     "failedTitle": "Failed"
   },

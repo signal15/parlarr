@@ -2,7 +2,7 @@
 (01-architecture.md section 2.1 step 9)."""
 
 from parlarr.jobs import registry, scheduler
-from parlarr.jobs.maintenance import backup, cleanup, updates, usage
+from parlarr.jobs.maintenance import backup, cleanup, model_check, updates, usage
 from parlarr.jobs.payloads import JobType
 
 
@@ -39,4 +39,14 @@ def register() -> None:
         interval_minutes=usage.INTERVAL_MINUTES,
         first_run_minutes=usage.FIRST_PING_MINUTES,
         jitter_minutes=usage.JITTER_MINUTES,
+    )
+    registry.register(JobType.MODEL_CHECK, model_check.run)
+    # Issue #11: daily, and at once after every save of the translation settings.
+    scheduler.register_task(
+        model_check.TASK_NAME,
+        JobType.MODEL_CHECK,
+        title="Check the translation models",
+        interval_minutes=model_check.INTERVAL_MINUTES,
+        first_run_minutes=model_check.FIRST_CHECK_MINUTES,
+        rerun_on=("translation",),
     )

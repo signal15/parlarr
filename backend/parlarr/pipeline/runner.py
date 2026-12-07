@@ -54,6 +54,7 @@ from parlarr.pipeline.stages.verify import VerifyStage
 from parlarr.pipeline.stages.write import WriteStage
 from parlarr.settings.sections.sources import SourceKind
 from parlarr.transcribe import TranscriptionError
+from parlarr.translate.base import ModelUnavailable
 
 log = logging.getLogger(__name__)
 
@@ -81,6 +82,7 @@ _CONTROL = (
     JobPauseRequested,
     ShutdownRequested,
     BudgetPaused,
+    ModelUnavailable,  # a pause (issue #11): the stage row stays pending, not failed
     asyncio.CancelledError,
 )
 

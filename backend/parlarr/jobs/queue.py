@@ -35,7 +35,9 @@ from parlarr.jobs.payloads import (
     Priority,
     RequestedBy,
 )
+from parlarr.settings import secrets
 from parlarr.settings.sections.jobs import JobsSettings
+from parlarr.settings.sections.translation import TranslationSettings
 from parlarr.settings.service import get_service
 
 CLAIM_CANDIDATES = 5  # candidates read per claim attempt
@@ -311,13 +313,27 @@ async def pause(job_id: int) -> events.JobSummary:
     return summary(job)
 
 
+async def refresh_translation(_session: AsyncSession, job: Job) -> None:
+    """``then`` hook of a requeue after a ``model_unavailable`` pause: the snapshot takes the live
+    ``translation`` section (models, provider connection, price table), because the user was
+    asked to choose another model; the stored batch plan stays (01-architecture.md section
+    4.6)."""
+    if job.snapshot is not None:
+        live = get_service().get_cached(TranslationSettings)
+        job.snapshot = {**job.snapshot, "translation": secrets.strip_secrets(live)}
+
+
 async def resume(job_id: int, *, override_budget: bool = False) -> events.JobSummary:
     """Paused → queued. ``override_budget`` lifts the per-job cap and the unknown-price pause
-    for this job (``budget_override``); a pause request not yet acknowledged is withdrawn."""
+    for this job (``budget_override``); a pause request not yet acknowledged is withdrawn. A job
+    paused because its model is no longer offered takes the live translation settings."""
     extra: dict[str, Any] = {"budget_override": True} if override_budget else {}
+    async with session_scope() as session:
+        reason = await session.scalar(sa.select(Job.pause_reason).where(Job.id == job_id))
     job = await transition(
         job_id,
         (JobStatus.PAUSED,),
+        refresh_translation if reason == PauseReason.MODEL_UNAVAILABLE else None,
         status=JobStatus.QUEUED,
         pause_reason=None,
         pause_requested=False,
