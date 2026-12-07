@@ -39,12 +39,13 @@ async def test_cleanup_task_is_listed_and_budget_window_is_not(
     assert response.status_code == 200
     tasks = response.json()
     # budget_window is not a task (A§2.3); backup, update_check: PR-15; library_sync: PR-12;
-    # auto_generate, recommendations_refresh: PR-17; usage_ping: brief D22.
+    # auto_generate, recommendations_refresh: PR-17; usage_ping: brief D22; model_check: #11.
     assert [t["name"] for t in tasks] == [
         "auto_generate",
         "backup",
         "cleanup",
         "library_sync",
+        "model_check",
         "recommendations_refresh",
         "update_check",
         "usage_ping",

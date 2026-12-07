@@ -1,0 +1,11 @@
+{
+  "placeholder": "Choose or type a model ID",
+  "loading": "Loading the model list",
+  "refresh": "Refresh the model list",
+  "retires": "retires {{date}}",
+  "deprecated": "deprecated",
+  "unavailable": "Model list unavailable ({{reason}}). You can still type a model ID.",
+  "held": "Open the list or press refresh to load the models from the new address with the key you typed.",
+  "notListed": "{{model}} is not in the provider's model list.",
+  "noPrice": "No price for this model in the price table: while Pause on unknown price is on, its jobs pause before translating."
+}

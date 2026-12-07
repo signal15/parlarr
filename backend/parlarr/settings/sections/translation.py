@@ -138,7 +138,8 @@ type BaseUrl = Annotated[str, AfterValidator(_check_base_url)]
 
 class ModelRef(CamelModel):
     provider: ProviderName
-    model: str = Field(min_length=1)
+    # A searchable list of the provider's models that still accepts a typed ID (issue #11).
+    model: str = Field(min_length=1, json_schema_extra={"x-widget": "model-select"})
 
 
 class ModelPrice(CamelModel):

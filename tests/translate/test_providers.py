@@ -14,7 +14,14 @@ from pydantic import SecretStr
 
 from parlarr.core import http
 from parlarr.settings.sections.translation import TranslationSettings
-from parlarr.translate.base import LlmProvider, LlmRequest, TranslationError
+from parlarr.translate.base import (
+    LlmProvider,
+    LlmRequest,
+    ModelUnavailable,
+    TransientError,
+    TranslationError,
+)
+from parlarr.translate.providers import anthropic as anthropic_provider
 from parlarr.translate.providers import build_provider
 from parlarr.translate.schema import SCHEMA_NAME, TRANSLATION_SCHEMA
 from tests.corpus import lines
@@ -290,7 +297,7 @@ async def test_check_reports_model_availability(
     finally:
         await checker.aclose()
     assert ok.ok and MODELS[provider] in ok.message
-    assert not missing.ok and missing.details == {"models": 1}
+    assert not missing.ok and missing.details == {"models": 2 if provider == "anthropic" else 1}
 
 
 @pytest.mark.integration
@@ -511,3 +518,137 @@ async def test_answer_with_an_over_long_integer_goes_to_repair(
     provider = build_provider("openai_compatible", translation_settings)
     response = await complete(provider, llm_request("openai_compatible"))
     assert response.data == {"cues": []}  # nothing usable; the batch asks again
+
+
+# --- model list and retired models (issue #11) ---
+
+
+def anthropic_models(*models: dict[str, Any]) -> dict[str, Any]:
+    data = [
+        {"type": "model", "display_name": m["id"], "created_at": "2026-01-01T00:00:00Z"} | m
+        for m in models
+    ]
+    return {"data": data, "has_more": False, "first_id": None, "last_id": None}
+
+
+def model_list(provider: str, *ids: str) -> dict[str, Any]:
+    if provider == "anthropic":
+        return anthropic_models(*({"id": i, "lifecycle": "active"} for i in ids))
+    return {"object": "list", "data": [{"id": i, "object": "model"} for i in ids]}
+
+
+@pytest.mark.integration
+async def test_anthropic_list_models_keeps_lifecycle_and_asks_for_retired_models(
+    translation_settings: TranslationSettings, anthropic_mock: LlmMockServer
+) -> None:
+    body = anthropic_models(
+        {"id": "claude-new-2", "lifecycle": "active", "line": "sonnet",
+         "created_at": "2026-06-01T00:00:00Z"},
+        {"id": "claude-old-1", "lifecycle": "deprecated", "line": "sonnet",
+         "retires_at": "2027-01-15T00:00:00Z"},
+        {"id": "claude-gone-0", "lifecycle": "retired", "line": "sonnet"},
+    )  # fmt: skip
+    anthropic_mock.fail("GET /v1/models", status=200, body=body, times=2)
+    provider = build_provider("anthropic", translation_settings)
+    try:
+        models = await provider.list_models()
+        retired = await provider.check("claude-gone-0")
+    finally:
+        await provider.aclose()
+    assert [(m.id, m.lifecycle, m.line) for m in models] == [
+        ("claude-new-2", "active", "sonnet"),
+        ("claude-old-1", "deprecated", "sonnet"),
+        ("claude-gone-0", "retired", "sonnet"),
+    ]
+    assert models[1].retires_at is not None and models[1].retires_at.year == 2027
+    query = anthropic_mock.calls[0].query
+    assert sorted(v for k, vs in query.items() if k.startswith("lifecycle") for v in vs) == [
+        "active", "deprecated", "retired",
+    ]  # fmt: skip
+    assert not retired.ok and retired.message == "model claude-gone-0 is not offered"
+
+
+@pytest.mark.integration
+async def test_anthropic_list_models_stops_on_a_server_that_pages_without_end(
+    translation_settings: TranslationSettings, anthropic_mock: LlmMockServer
+) -> None:
+    body = anthropic_models({"id": "m1", "lifecycle": "active"}) | {
+        "has_more": True,
+        "last_id": "m1",
+    }
+    anthropic_mock.fail("GET /v1/models", status=200, body=body, times=None)
+    provider = build_provider("anthropic", translation_settings)
+    try:
+        models = await provider.list_models()
+    finally:
+        await provider.aclose()
+    assert [m.id for m in models] == ["m1"]
+    assert len(anthropic_mock.calls_to("GET", "/v1/models")) == 2  # the repeated page ends it
+
+
+@pytest.mark.integration
+async def test_anthropic_list_models_has_one_deadline_for_every_page(
+    translation_settings: TranslationSettings,
+    anthropic_mock: LlmMockServer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Only the total deadline is short: the 2 s answer is well inside the per-request timeout.
+    monkeypatch.setattr(anthropic_provider, "MODEL_LIST_DEADLINE_S", 0.3)
+    anthropic_mock.fail("GET /v1/models", kind="timeout", delay_s=2.0, times=None)
+    provider = build_provider("anthropic", translation_settings)
+    try:
+        with pytest.raises(TransientError):
+            await provider.list_models()
+    finally:
+        await provider.aclose()
+
+
+@pytest.mark.integration
+async def test_openai_list_models_returns_the_ids(
+    translation_settings: TranslationSettings, openai_mock: LlmMockServer
+) -> None:
+    openai_mock.fail("GET /v1/models", status=200, body=model_list("openai_compatible", "a", "b"))
+    provider = build_provider("openai_compatible", translation_settings)
+    try:
+        models = await provider.list_models()
+    finally:
+        await provider.aclose()
+    assert [m.id for m in models] == ["a", "b"] and models[0].lifecycle is None
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("provider", ["anthropic", "openai_compatible"])
+async def test_model_not_found_raises_model_unavailable(
+    translation_settings: TranslationSettings, mocks: dict[str, LlmMockServer], provider: str
+) -> None:
+    mocks[provider].fail(f"POST {PATHS[provider]}", status=404)
+    mocks[provider].fail("GET /v1/models", status=200, body=model_list(provider, "other-model"))
+    with pytest.raises(ModelUnavailable) as caught:
+        await complete(build_provider(provider, translation_settings), llm_request(provider))
+    assert caught.value.code == "model_unavailable" and caught.value.retryable is False
+    assert caught.value.model == MODELS[provider]
+    assert str(caught.value) == (
+        f"model {MODELS[provider]} is no longer offered; choose another in Settings → Translation"
+    )
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("list_status", [200, 500])
+@pytest.mark.parametrize("provider", ["anthropic", "openai_compatible"])
+async def test_a_4xx_for_a_listed_model_or_without_a_list_fails_as_before(
+    translation_settings: TranslationSettings,
+    mocks: dict[str, LlmMockServer],
+    provider: str,
+    list_status: int,
+) -> None:
+    mocks[provider].fail(f"POST {PATHS[provider]}", status=404)
+    mocks[provider].fail(
+        "GET /v1/models",
+        status=list_status,
+        body=model_list(provider, MODELS[provider]) if list_status == 200 else None,
+        times=None,
+    )
+    with pytest.raises(TranslationError, match="HTTP 404") as caught:
+        await complete(build_provider(provider, translation_settings), llm_request(provider))
+    assert not isinstance(caught.value, ModelUnavailable)
+    assert caught.value.code == "translation_failed"

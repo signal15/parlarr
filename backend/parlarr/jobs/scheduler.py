@@ -5,7 +5,8 @@ Tasks are registered at start-up; their interval, enabled flag and last run pers
 the dedupe key ``task:<name>``, so a task never runs twice at once. Once a minute it also runs
 ``budget_window``, which resumes budget-paused jobs whose day or month has ended (an in-process
 check, not a scheduled task). A change of the ``budgets`` settings runs ``budget_recheck``,
-which resumes the budget-paused jobs that fit under the new caps.
+which resumes the budget-paused jobs that fit under the new caps, and a change of a section a
+task names in ``rerun_on`` runs that task at once.
 """
 
 import asyncio
@@ -52,6 +53,7 @@ class TaskInfo:
     enabled: bool
     first_run_minutes: int | None = None  # None: the first run is one interval after start-up
     jitter_minutes: int = 0  # each next run is up to this much later than one interval
+    rerun_on: tuple[str, ...] = ()  # settings sections whose save runs the task at once
 
 
 _tasks: dict[str, TaskInfo] = {}
@@ -69,10 +71,18 @@ def register_task(
     enabled: bool = True,
     first_run_minutes: int | None = None,
     jitter_minutes: int = 0,
+    rerun_on: tuple[str, ...] = (),
 ) -> None:
     """Register a task; the interval and enabled flag are defaults the user can change."""
     _tasks[name] = TaskInfo(
-        name, job_type, title, interval_minutes, enabled, first_run_minutes, jitter_minutes
+        name,
+        job_type,
+        title,
+        interval_minutes,
+        enabled,
+        first_run_minutes,
+        jitter_minutes,
+        rerun_on,
     )
 
 
@@ -233,10 +243,14 @@ async def budget_recheck() -> int:
 
 
 async def _on_settings_updated(event: events.Event) -> None:
-    if event.data.get("section") == "budgets":
+    section = event.data.get("section")
+    if section == "budgets":
         resumed = await budget_recheck()
         if resumed:
             log.info("budget settings changed: %d paused job(s) resumed", resumed)
+    for info in list(_tasks.values()):
+        if section in info.rerun_on:
+            await run_task_now(info.name)
 
 
 async def _on_job_updated(event: events.Event) -> None:

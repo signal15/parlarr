@@ -185,7 +185,17 @@ function JobBody({ job, onRemoved }: { job: JobDetail; onRemoved: () => void }) 
 
       {job.status === 'paused' && (
         <Alert variant="light" icon={<IconPlayerPause size={18} />} styles={alertStyles('warning')} title={t('activity:drawer.pausedTitle')}>
+          {pauseReason === 'model_unavailable' && job.errorMessage && (
+            <Text size="sm" mb={4} style={{ overflowWrap: 'anywhere' }}>
+              {job.errorMessage}
+            </Text>
+          )}
           <Text size="sm">{t(`activity:drawer.pausedBecause.${pauseReason}`, { defaultValue: t(`enums:pauseReason.${pauseReason}`, { defaultValue: pauseReason }) })}</Text>
+          {pauseReason === 'model_unavailable' && (
+            <Button component={Link} to="/settings/translation" size="xs" mt="sm">
+              {t('activity:drawer.openTranslationSettings')}
+            </Button>
+          )}
         </Alert>
       )}
 

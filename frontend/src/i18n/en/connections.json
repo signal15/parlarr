@@ -249,6 +249,10 @@
       "label": "New recommendations",
       "help": "When new titles are recommended for subtitles."
     },
+    "onModelRetirement": {
+      "label": "Model retired",
+      "help": "When a configured translation model is retired or about to be."
+    },
     "allowLinkLocal": {
       "label": "Allow link-local addresses",
       "help": "Allow link-local and cloud metadata addresses (normally refused)."
@@ -303,6 +307,10 @@
       "label": "New recommendations",
       "help": "When new titles are recommended for subtitles."
     },
+    "onModelRetirement": {
+      "label": "Model retired",
+      "help": "When a configured translation model is retired or about to be."
+    },
     "allowLinkLocal": {
       "label": "Allow link-local addresses",
       "help": "Allow link-local and cloud metadata addresses (normally refused)."
@@ -331,6 +339,10 @@
     "onNewRecommendations": {
       "label": "On new recommendations",
       "help": "When new titles are recommended for subtitles."
+    },
+    "onModelRetirement": {
+      "label": "On model retirement",
+      "help": "When a configured translation model is retired or about to be."
     },
     "allowLinkLocal": {
       "label": "Allow link local",
@@ -365,6 +377,10 @@
       "label": "On new recommendations",
       "help": "When new titles are recommended for subtitles."
     },
+    "onModelRetirement": {
+      "label": "On model retirement",
+      "help": "When a configured translation model is retired or about to be."
+    },
     "allowLinkLocal": {
       "label": "Allow link local",
       "help": "Allow link-local and cloud metadata addresses (normally refused)."
@@ -394,6 +410,10 @@
     "onNewRecommendations": {
       "label": "On new recommendations",
       "help": "When new titles are recommended for subtitles."
+    },
+    "onModelRetirement": {
+      "label": "On model retirement",
+      "help": "When a configured translation model is retired or about to be."
     },
     "allowLinkLocal": {
       "label": "Allow link local",
@@ -429,6 +449,10 @@
       "label": "On new recommendations",
       "help": "When new titles are recommended for subtitles."
     },
+    "onModelRetirement": {
+      "label": "On model retirement",
+      "help": "When a configured translation model is retired or about to be."
+    },
     "allowLinkLocal": {
       "label": "Allow link local",
       "help": "Allow link-local and cloud metadata addresses (normally refused)."
@@ -461,6 +485,10 @@
     "onNewRecommendations": {
       "label": "On new recommendations",
       "help": "When new titles are recommended for subtitles."
+    },
+    "onModelRetirement": {
+      "label": "On model retirement",
+      "help": "When a configured translation model is retired or about to be."
     },
     "allowLinkLocal": {
       "label": "Allow link local",

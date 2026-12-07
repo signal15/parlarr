@@ -54,9 +54,11 @@ export function wizardServer({ account = true, localWhisper = false, overrides =
   return { ...server, state, connections, posted };
 }
 
-/** Non-GET requests as "METHOD /path" (the order the wizard saved things in). */
+/** Non-GET requests as "METHOD /path" (the order the wizard saved things in); the model list is a read. */
 export const writes = (calls: Request[]) =>
-  calls.filter((c) => c.method !== 'GET').map((c) => `${c.method} ${new URL(c.url).pathname.replace('/api/v1', '')}`);
+  calls
+    .map((c) => `${c.method} ${new URL(c.url).pathname.replace('/api/v1', '')}`)
+    .filter((call) => !call.startsWith('GET ') && call !== 'POST /settings/translation/models');
 
 export function renderSetup(path = '/setup') {
   return renderRoutes([...routes, { path: '/movies', element: null }, { path: '/', element: null }], { path });

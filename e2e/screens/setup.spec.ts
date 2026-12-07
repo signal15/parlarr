@@ -41,8 +41,8 @@ async function addSonarr(page: Page) {
 /** API requests the page made, as `METHOD /path`, without the boot and widget lookups. */
 function calls(api: { requests: { method: () => string; url: () => string }[] }) {
   return api.requests
-    .filter((r) => r.method() !== 'GET')
-    .map((r) => `${r.method()} ${new URL(r.url()).pathname.replace('/api/v1', '')}`);
+    .map((r) => `${r.method()} ${new URL(r.url()).pathname.replace('/api/v1', '')}`)
+    .filter((call) => !call.startsWith('GET ') && call !== 'POST /settings/translation/models'); // a read
 }
 
 test('setup: a fresh instance goes through every step and calls the endpoints in order', async ({ page }) => {
@@ -323,6 +323,22 @@ test('setup: the Anthropic API URL is an optional advanced field and the Test us
   await capture(page, 'setup-translation', 'advanced', { fullPage: true, axe: false });
   await next(page);
   await expect(page).toHaveURL('/setup/finish');
+});
+
+test('setup: the model field says when the model list is unavailable', async ({ page }) => {
+  const models: HandlerSet = () => [
+    {
+      method: 'POST',
+      path: '/api/v1/settings/translation/models',
+      reply: () => errorReply(400, 'provider_not_configured', 'the Anthropic provider has no API key'),
+    },
+  ];
+  await afterAccount(page, [models]);
+  await allSkipped(page);
+  await page.goto('/setup/translation');
+  await heading(page, 'Translation model');
+  await expect(page.getByTestId('model-list-error')).toContainText('Model list unavailable (the Anthropic provider has no API key)');
+  await capture(page, 'setup-translation', 'model-list-error');
 });
 
 test('setup: Enter in the connection form saves the connection, not the step', async ({ page }) => {

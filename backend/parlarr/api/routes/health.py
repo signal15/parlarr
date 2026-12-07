@@ -6,7 +6,8 @@ recomputes the list at start-up, every 5 minutes and 10 s after ``settings.updat
 ``connections.changed`` (debounced), running every check concurrently under a 10 s timeout:
 
 1. fixed checks: ffmpeg with libass, tesseract when OCR is enabled, free space on ``/config`` (with
-   the size of the job work folders);
+   the size of the job work folders), and one warning per translation model the daily model
+   check found missing or deprecated (issue #11; a finished check refreshes the list too);
 2. each ``SECTION_TESTERS`` entry whose section has been saved;
 3. each ``HEALTH_SOURCES`` entry (untrusted proxy peers, connections once PR-12 registers them).
 """
@@ -27,7 +28,7 @@ from parlarr.core import events
 from parlarr.core.redact import redact
 from parlarr.db.models.core import SettingsRow
 from parlarr.db.session import session_scope
-from parlarr.jobs.maintenance import cleanup
+from parlarr.jobs.maintenance import cleanup, model_check
 from parlarr.settings.sections.sources import SourceKind, SourcesSettings
 from parlarr.settings.service import get_service
 
@@ -105,6 +106,12 @@ async def disk_check(app: FastAPI) -> list[HealthCheck]:
     return [HealthCheck(source="disk", type=level, message=message)]
 
 
+async def models_check() -> list[HealthCheck]:
+    """The problems the last ``model_check`` run found; it makes no request itself."""
+    state = await model_check.load_state()
+    return [HealthCheck(source="models", type="warning", message=p.message) for p in state.problems]
+
+
 async def tester_check(section: str) -> list[HealthCheck]:
     tester = SECTION_TESTERS[section]
     result = await tester(await get_service().get_by_name(section))
@@ -135,6 +142,7 @@ async def refresh(app: FastAPI) -> list[HealthCheck]:
         ("ffmpeg", partial(ffmpeg_check, app)),
         ("tesseract", partial(tesseract_check, app)),
         ("disk", partial(disk_check, app)),
+        ("models", models_check),
     ]
     checks += [(name, partial(tester_check, name)) for name in SECTION_TESTERS if name in saved]
     checks += list(HEALTH_SOURCES.items())
@@ -172,6 +180,11 @@ async def _on_change(event: events.Event) -> None:
         _debounce = asyncio.create_task(_after_debounce(_wake), name="health-debounce")
 
 
+async def _on_task_finished(event: events.Event) -> None:
+    if event.data.get("name") == model_check.TASK_NAME:
+        await _on_change(event)
+
+
 def start(app: FastAPI) -> None:
     """Start the refresher (start-up step 12); the first refresh runs in the background."""
     global _task, _wake, _db_lock
@@ -179,6 +192,7 @@ def start(app: FastAPI) -> None:
     _wake, _db_lock = asyncio.Event(), asyncio.Lock()
     for event_type in (events.EventType.SETTINGS_UPDATED, events.EventType.CONNECTIONS_CHANGED):
         _unsubscribe.append(events.bus.on(event_type, _on_change))
+    _unsubscribe.append(events.bus.on(events.EventType.TASK_FINISHED, _on_task_finished))
     _task = asyncio.create_task(_run(app, _wake), name="health-refresher")
 
 

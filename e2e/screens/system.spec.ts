@@ -72,6 +72,18 @@ test('status: health issues first, libass missing is a danger badge, restart ask
   await expect(page.getByText('Parlarr is restarting…')).toBeVisible();
 });
 
+test('status: a configured translation model the provider no longer offers is a health warning', async ({ page }) => {
+  const api = await mockApi(page, [system, base]);
+  const state = systemState(api);
+  const message =
+    'Translation model claude-example-1 is no longer offered by Anthropic; choose another in Settings → Translation (the newest model of its line is claude-example-2)';
+  state.health = [...state.health, { source: 'models', type: 'warning', message }];
+  await page.goto('/system/status');
+  const health = page.getByRole('region', { name: 'Health' });
+  await expect(health).toContainText(message);
+  await capture(page, 'system-status', 'model-retired');
+});
+
 test('tasks: keyboard "Run now" shows the task running, then finished after task.finished', async ({ page }) => {
   const api = await mockApi(page, [system, base]);
   await page.goto('/system/tasks');

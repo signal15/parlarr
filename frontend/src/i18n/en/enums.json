@@ -43,7 +43,8 @@
     "backup": "Backup",
     "update_check": "Check for updates",
     "cleanup": "Cleanup",
-    "usage_ping": "Anonymous usage data"
+    "usage_ping": "Anonymous usage data",
+    "model_check": "Model check"
   },
   "lane": {
     "media": "Media",
@@ -55,7 +56,8 @@
     "budget_job": "job budget reached",
     "budget_daily": "daily budget reached",
     "budget_monthly": "monthly budget reached",
-    "price_unknown": "model price unknown"
+    "price_unknown": "model price unknown",
+    "model_unavailable": "model no longer offered"
   },
   "requestedBy": {
     "ui": "Web UI",

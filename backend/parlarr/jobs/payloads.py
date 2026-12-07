@@ -38,6 +38,7 @@ class JobType(StrEnum):
     UPDATE_CHECK = "update_check"
     CLEANUP = "cleanup"
     USAGE_PING = "usage_ping"
+    MODEL_CHECK = "model_check"
 
 
 class JobStatus(StrEnum):
@@ -87,6 +88,7 @@ class PauseReason(StrEnum):
     BUDGET_DAILY = "budget_daily"
     BUDGET_MONTHLY = "budget_monthly"
     PRICE_UNKNOWN = "price_unknown"
+    MODEL_UNAVAILABLE = "model_unavailable"  # a model the provider no longer offers
 
 
 class StageStatus(StrEnum):
@@ -145,6 +147,7 @@ JOB_TYPES: dict[JobType, tuple[Lane, type[CamelModel]]] = {
     JobType.UPDATE_CHECK: (Lane.SYSTEM, TaskPayload),
     JobType.CLEANUP: (Lane.SYSTEM, TaskPayload),
     JobType.USAGE_PING: (Lane.SYSTEM, TaskPayload),
+    JobType.MODEL_CHECK: (Lane.SYSTEM, TaskPayload),
 }
 
 
