@@ -27,6 +27,7 @@ type CheckpointFn = Callable[[], Awaitable[None]]
 # Exponential backoff for HTTP retries: RETRY_BASE_S * 2**attempt plus up to RETRY_BASE_S jitter.
 # Tests set RETRY_BASE_S near zero and replace ``sleep`` to observe delays.
 RETRY_BASE_S = 2.0
+MODEL_LIST_TIMEOUT_S = 30.0  # a model list request, not the long translation timeout
 MAX_RETRY_DELAY_S = 600.0  # an absurd Retry-After never stalls a job for longer
 sleep = anyio.sleep
 

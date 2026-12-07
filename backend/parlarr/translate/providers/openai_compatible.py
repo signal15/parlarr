@@ -25,6 +25,7 @@ from parlarr.core.http import BlockedDestinationError, OutboundPolicy, ResponseT
 from parlarr.core.redact import register_secret
 from parlarr.settings.sections.translation import OpenAICompatibleProviderConfig
 from parlarr.translate.base import (
+    MODEL_LIST_TIMEOUT_S,
     LlmRequest,
     LlmResponse,
     ModelInfo,
@@ -137,7 +138,7 @@ class OpenAICompatibleProvider:
     async def list_models(self) -> list[ModelInfo]:
         """``GET {base_url}/models``; ``data[].id`` is the only field every server sends."""
         try:
-            response = await self._client.get("models")
+            response = await self._client.get("models", timeout=MODEL_LIST_TIMEOUT_S)
         except BlockedDestinationError as exc:
             raise TranslationError(f"destination not allowed: {exc}") from exc
         except ResponseTooLargeError as exc:

@@ -5,7 +5,6 @@ no longer offers, and the run after a save of the translation settings. No netwo
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -309,5 +308,4 @@ async def test_saving_the_translation_settings_runs_the_check_and_refreshes_heal
     entries = (await client.get("/api/v1/system/health")).json()
     [warning] = [e for e in entries if e["source"] == "models"]
     assert warning["type"] == "warning" and "claude-next-2" in warning["message"]
-    await asyncio.sleep(0)  # the notification went out from the job
     assert [n.event for n in sent] == [NotificationEvent.MODEL_RETIREMENT]

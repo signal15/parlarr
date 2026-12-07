@@ -33,6 +33,7 @@ from parlarr.core.http import BlockedDestinationError, OutboundPolicy, ResponseT
 from parlarr.core.redact import register_secret
 from parlarr.settings.sections.translation import AnthropicProviderConfig
 from parlarr.translate.base import (
+    MODEL_LIST_TIMEOUT_S,
     LlmRequest,
     LlmResponse,
     ModelInfo,
@@ -152,7 +153,9 @@ class AnthropicProvider:
         # from_attributes: a proxy behind a custom base URL may leave out the lifecycle fields.
         return [
             ModelInfo.model_validate(m, from_attributes=True)
-            async for m in self._client.models.list(lifecycle=LIFECYCLES, limit=1000)
+            async for m in self._client.models.list(
+                lifecycle=LIFECYCLES, limit=1000, timeout=MODEL_LIST_TIMEOUT_S
+            )
         ]
 
     async def check(self, model: str) -> CheckResult:
