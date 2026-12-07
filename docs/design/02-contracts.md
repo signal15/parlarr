@@ -510,7 +510,8 @@ class ModelInfo(CamelModel):  # one entry of a provider's model list (issue #11)
 
 
 class ModelUnavailable(TranslationError):  # code "model_unavailable", not retryable
-    model: str  # message: "model <id> is no longer offered; choose another in Settings → Translation"
+    # message: "model <id> is no longer offered; choose another in Settings → Translation"
+    model: str
 
 
 class LlmProvider(Protocol):
