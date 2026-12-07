@@ -263,13 +263,20 @@ def test_a_host_name_resolving_to_the_local_network_costs_nothing(
         "https://mixed.invented.example/v1",  # one public address is enough
         "http://unresolvable:11434/v1",
         "http://169.254.169.254/v1",  # link-local and cloud metadata are not the LAN
+        "http://[2002:808:808::1]/v1",  # 6to4 wraps a public IPv4 address
+        "http://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/v1",  # so does Teredo
+        "https://tunnel.invented.example/v1",  # a name whose only address is 6to4
     ],
 )
 def test_other_servers_keep_an_unknown_price(
     base_url: str, fake_dns: Callable[[dict[str, list[str]]], None]
 ) -> None:
     fake_dns(
-        {"llm.invented.example": ["8.8.8.8"], "mixed.invented.example": ["192.168.1.9", "8.8.8.8"]}
+        {
+            "llm.invented.example": ["8.8.8.8"],
+            "mixed.invented.example": ["192.168.1.9", "8.8.8.8"],
+            "tunnel.invented.example": ["2002:808:808::1"],
+        }
     )
     assert find_price(on_server(base_url), LOCAL_MODEL) is None
 

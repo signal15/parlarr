@@ -64,7 +64,11 @@ _local_hosts: dict[str, bool] = {}  # host name -> resolves only to local addres
 def _on_lan(ip: IPAddress) -> bool:
     """Loopback or private network (RFC 1918, IPv6 ULA, carrier-grade NAT): refused by a
     public-only policy, allowed by the default one, which still refuses link-local, cloud
-    metadata, multicast and unspecified addresses."""
+    metadata, multicast and unspecified addresses. 6to4 and Teredo addresses carry a public
+    IPv4 address and route to that host, so they are never local, although the standard
+    library counts their ranges as private."""
+    if isinstance(ip, ipaddress.IPv6Address) and (ip.sixtofour or ip.teredo):
+        return False
     return (
         _blocked_reason(ip, _PUBLIC_ONLY) is not None
         and _blocked_reason(ip, OutboundPolicy()) is None
