@@ -51,7 +51,7 @@ def chunk(tmp_path: Path, start_ms: int = 0, end_ms: int = 10_000) -> AudioInput
 
 
 def config(**changes: Any) -> RemoteTranscriptionConfig:
-    return RemoteTranscriptionConfig(base_url=URL, **changes)
+    return RemoteTranscriptionConfig(**{"base_url": URL} | changes)
 
 
 async def run(
@@ -90,6 +90,7 @@ async def test_request_carries_verbose_json_word_granularity_language_and_key(
         {"filename": "chunk_000.flac", "size": len(flac_bytes(10_000)), "duration_ms": 10_000}
     ]
     assert "prompt" not in form
+    assert form["max_context"] == ["0"]  # issue #15: no decoded text carried between windows
 
     transcript = result.transcript
     assert (result.audio_ms, result.model, transcript.language) == (10_000, "large-v3", "fr")
@@ -117,6 +118,30 @@ async def test_prompt_extra_fields_and_temperature_are_sent(
         ["true"],
     )
     assert "authorization" not in whisper_client.calls[0].headers
+    assert "max_context" not in form  # max_context=0 would silence the prompt
+
+
+async def test_an_extra_field_replaces_the_default_max_context(
+    whisper_client: WhisperMock, tmp_path: Path
+) -> None:
+    await run(RemoteTranscriber(config(extra_fields={"max_context": "64"})), chunk(tmp_path))
+    assert whisper_client.forms[0]["max_context"] == ["64"]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"prompt": "Margaux, Yanis"},
+        {"extra_fields": {"prompt": "Margaux, Yanis"}},
+        {"base_url": "https://api.openai.com"},
+        {"base_url": "https://API.OpenAI.com:443/"},
+    ],
+)
+async def test_max_context_is_not_sent_with_a_prompt_or_to_openai(
+    whisper_client: WhisperMock, tmp_path: Path, changes: dict[str, Any]
+) -> None:
+    await run(RemoteTranscriber(config(**changes)), chunk(tmp_path))
+    assert "max_context" not in whisper_client.forms[0]
 
 
 @pytest.mark.parametrize(
