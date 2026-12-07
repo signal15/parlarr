@@ -105,8 +105,8 @@ class TranscribeStage:
                 ctx.warn(
                     "transcript_chunk_empty",
                     f"no text kept from {_clock(spec.start_ms)} to {_clock(spec.end_ms)}: the "
-                    "transcription of this part was empty or only text the hallucination filter "
-                    "removed, so it has no subtitles",
+                    "transcription of this part was empty or held only text that the "
+                    "hallucination filter removed",
                 )
             await ctx.record_usage(
                 "transcription",

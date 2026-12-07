@@ -51,8 +51,8 @@ async def test_an_empty_chunk_warns_with_its_time_range_once(
     assert job.warnings == [
         (
             EMPTY,
-            "no text kept from 00:18 to 00:41: the transcription of this part was empty or only "
-            "text the hallucination filter removed, so it has no subtitles",
+            "no text kept from 00:18 to 00:41: the transcription of this part was empty or held "
+            "only text that the hallucination filter removed",
         )
     ]
     # A resumed run reuses the empty chunk's file without warning about it a second time.
