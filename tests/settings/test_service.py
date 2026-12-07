@@ -13,6 +13,7 @@ from parlarr.db.models.core import SettingsRow
 from parlarr.settings import registry, service
 from parlarr.settings.registry import SectionInfo
 from parlarr.settings.sections.general import GeneralSettings
+from parlarr.settings.sections.translation import TranslationSettings
 from parlarr.settings.sections.ui import UiSettings
 from tests.helpers import Golden
 
@@ -82,6 +83,26 @@ async def test_put_stores_registers_secret_and_publishes(db: None) -> None:
     assert isinstance(cleared, SecretSettings)
     assert cleared.token is None
     assert cleared.url == "http://other"
+
+
+async def test_saved_translation_model_survives_a_new_default(db: None) -> None:
+    """Saved sections are stored in full, so an install that saved Sonnet keeps it after the
+    default moved to Haiku (#35); only installs without a saved row get the new default."""
+    svc = await service.init(sections())
+    assert svc.get_cached(TranslationSettings).models.translation.model == "claude-haiku-5-5"
+    async with session.session_scope() as s:
+        s.add(
+            SettingsRow(
+                section="translation",
+                data={
+                    "models": {
+                        "translation": {"provider": "anthropic", "model": "claude-sonnet-5-5"}
+                    }
+                },
+            )
+        )
+    svc = await service.init(sections())
+    assert svc.get_cached(TranslationSettings).models.translation.model == "claude-sonnet-5-5"
 
 
 async def test_invalid_stored_row_falls_back_to_defaults(
@@ -162,6 +183,6 @@ def test_markdown_shows_default_factory_defaults() -> None:
     found = registry.load_sections()
     text = service.render_markdown(found)
     assert "| `retryDelaysS` | list of integer | `[60, 300, 1800]` |" in text
-    assert '| `models.translation.model` | string | `"claude-sonnet-5-5"` |' in text
+    assert '| `models.translation.model` | string | `"claude-haiku-5-5"` |' in text
     assert "| `models.translation` | object | fields below |" in text
     assert "| `models.fusion.model` | string | `-` |" in text  # optional model, null by default

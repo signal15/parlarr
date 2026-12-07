@@ -37,7 +37,10 @@ def settings_with(*prices: ModelPrice, **fields: object) -> TranslationSettings:
 def test_lesson10_estimate_uses_price_table() -> None:
     """A 1,400-cue film on a Sonnet-class model, priced from a pattern entry, follows the
     formula documented in parlarr/translate/cost.py."""
-    settings = settings_with(SONNET_PATTERN)
+    settings = settings_with(
+        SONNET_PATTERN,
+        models={"translation": {"provider": "anthropic", "model": "claude-sonnet-5-5"}},
+    )
     estimate = estimate_translation(
         cue_count=1400, avg_chars=40, settings=settings, translit=False, hybrid=False
     )

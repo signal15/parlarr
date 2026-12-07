@@ -165,9 +165,9 @@ variables only bootstrap the server; they are listed under
 | `openaiCompatible.structuredOutput` | "auto", "json_schema", "tools", "prompt" | `"auto"` | auto tries a JSON schema response format, then tool calling, then a prompt. |
 | `openaiCompatible.allowLinkLocal` | boolean | `false` | Allow link-local and cloud metadata addresses for this connection. |
 | `models` | object | fields below | Model per task. |
-| `models.translation` | object | fields below | Model that translates cues. |
+| `models.translation` | object | fields below | Model that translates cues. If the gloss or alignment is not good enough for a language, choose claude-sonnet-5-5 in Settings → Translation. |
 | `models.translation.provider` | "anthropic", "openai_compatible" | `"anthropic"` |  |
-| `models.translation.model` | string | `"claude-sonnet-5-5"` |  |
+| `models.translation.model` | string | `"claude-haiku-5-5"` |  |
 | `models.fusion` | object or null | `null` | Model for hybrid fusion; empty uses the translation model. |
 | `models.fusion.provider` | "anthropic", "openai_compatible" | `-` |  |
 | `models.fusion.model` | string | `-` |  |

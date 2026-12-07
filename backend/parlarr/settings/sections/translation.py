@@ -188,8 +188,11 @@ class OpenAICompatibleProviderConfig(CamelModel):
 
 class TaskModels(CamelModel):
     translation: ModelRef = Field(
-        default_factory=lambda: ModelRef(provider="anthropic", model="claude-sonnet-5-5"),
-        description="Model that translates cues.",
+        default_factory=lambda: ModelRef(provider="anthropic", model="claude-haiku-5-5"),
+        description=(
+            "Model that translates cues. If the gloss or alignment is not good enough for a "
+            "language, choose claude-sonnet-5-5 in Settings → Translation."
+        ),
     )
     fusion: ModelRef | None = Field(
         None, description="Model for hybrid fusion; empty uses the translation model."

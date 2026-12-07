@@ -29,13 +29,17 @@ def test_defaults_match_the_architecture_table() -> None:
     assert s.openai_compatible.base_url == "" and s.openai_compatible.api_key is None
     assert s.openai_compatible.structured_output == "auto"
     assert s.models.translation.provider == "anthropic"
-    assert s.models.translation.model == "claude-sonnet-5-5"
+    assert s.models.translation.model == "claude-haiku-5-5"
     assert s.models.fusion is None and s.models.review is None
     assert (s.temperature, s.max_output_tokens, s.batch_size, s.concurrency) == (0.2, 16000, 40, 2)
     assert (s.request_timeout_s, s.retries, s.repair_attempts, s.context_cues) == (300, 3, 2, 3)
     assert s.reference_mode is False
     assert (s.system_template, s.user_template) == (DEFAULT_SYSTEM, DEFAULT_USER)
-    assert {p.model for p in s.price_table} >= {"claude-sonnet-5-5", "claude-opus-5-5"}
+    assert {p.model for p in s.price_table} >= {
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+    }
 
 
 def test_schema_carries_ui_hints_and_write_only_secrets() -> None:
