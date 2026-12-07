@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { keys } from '../../api/keys';
 import { apiError, FakeWebSocket, json, mockApi } from '../../test/utils';
-import type { StageResource } from './data';
+import type { JobDetail, StageResource } from './data';
 import { detail, ledgerEntry, openSocket, page, renderActivity, sentBody, summaryRoute } from './testing';
 import { HistoryPage } from './HistoryPage';
 
@@ -145,6 +146,34 @@ describe('job drawer', () => {
     await userEvent.click(drawer.getByRole('button', { name: 'Remove' }));
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Remove job' })).getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
+  it('issue #14: a stage shows its error only while it is failed, not after it runs again', async () => {
+    const retried = detail({
+      id: 16,
+      stages: [
+        stage('translate', 8, 'failed', { error: 'HTTP 400 from the provider' }),
+        stage('verify', 9, 'completed', { attempt: 2, error: 'cue 12 failed verification' }),
+      ],
+    });
+    mockApi({ 'GET /api/v1/jobs/16': json(retried), 'GET /api/v1/costs/ledger': json(page([])) });
+    const { queryClient } = renderActivity(<></>, '/activity/queue?job=16');
+    const drawer = within(await screen.findByRole('dialog', { name: 'Invented Film 16 (2024)' }));
+    const verify = within(drawer.getByTestId('stage-verify'));
+    expect(verify.getByText(/attempt 2/)).toBeInTheDocument();
+    expect(verify.queryByText('cue 12 failed verification')).not.toBeInTheDocument();
+    const translate = within(drawer.getByTestId('stage-translate'));
+    expect(translate.getByText('HTTP 400 from the provider')).toBeInTheDocument();
+
+    const { socket } = openSocket(queryClient);
+    socket.message('job.progress', {
+      jobId: 16, status: 'running', stage: 'translate', stageIndex: 8, stageCount: 12, stageProgress: 0.1,
+      overall: 0.6, message: 'Translating cues 1–40', done: 0, total: 8, etaSeconds: 60, costUsd: 0.1,
+    });
+    expect(await translate.findByText('Translating cues 1–40')).toBeInTheDocument();
+    expect(translate.queryByText('HTTP 400 from the provider')).not.toBeInTheDocument();
+    const cached = queryClient.getQueryData<JobDetail>(keys.job(16))?.stages.find((s) => s.stage === 'translate');
+    expect(cached).toMatchObject({ status: 'running', error: null });
   });
 
   it('a missing job shows the error in the drawer and keeps the "Job <id>" title', async () => {

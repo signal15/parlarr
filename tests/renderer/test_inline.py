@@ -368,6 +368,23 @@ def test_inline_language_override_covers_letterless_and_empty_lines() -> None:
     assert second.count("\\fn") == 1
 
 
+def test_inline_cue_without_glosses_has_no_gloss_line() -> None:
+    """Issue #12: a cue flagged needs_gloss (empty lit, transliteration kept or left out) shows
+    its source, transliteration and translation, with no empty styled line between them."""
+    (cue,) = load("he.json")[:1]
+    glossless = cue.model_copy(update={"lit": [], "flags": ["needs_gloss"]})
+    bare = glossless.model_copy(update={"translit": None})
+    with_translit, without = events(
+        render_inline([glossless, bare], STYLE, fonts=NO_FONTS, language=lang("he"))
+    )
+    line_a, line_b, line_d = with_translit.split("\\N")
+    assert line_b.startswith(f"{{\\fs{STYLE.translit_size}\\b0")
+    assert line_d.startswith("{\\c") and line_d.endswith(cue.natural)
+    assert f"\\fs{STYLE.gloss_size}" not in with_translit
+    bare_a, bare_d = without.split("\\N")
+    assert bare_a == line_a and bare_d.endswith(cue.natural)
+
+
 def test_inline_names_the_fallback_font_per_run() -> None:
     (cue,) = load("he.json")[:1]  # Noto Sans Hebrew has no comma or full stop
     (event,) = events(render_inline([cue], STYLE, fonts=FONTS, language=lang("he")))

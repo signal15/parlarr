@@ -71,7 +71,7 @@ function StageRow({ stage, batches }: { stage: StageResource; batches?: { total:
           {stage.message}
         </Text>
       )}
-      {stage.error && (
+      {stage.status === 'failed' && stage.error && (
         <Code block style={{ color: 'var(--parlarr-danger)', whiteSpace: 'pre-wrap' }}>
           {stage.error}
         </Code>

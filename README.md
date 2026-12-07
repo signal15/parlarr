@@ -355,6 +355,15 @@ In Parlarr, set Settings → Transcription → Backend **Remote**, Base URL `htt
 and press **Test**. (A container cannot resolve `.local` Bonjour names; use the address, or map
 the name with `extra_hosts` as the compose overlay does.)
 
+whisper.cpp prompts each 30-second window with the text it decoded before. After a stretch
+without dialogue, that can make it repeat one hallucinated line to the end of the upload; the
+filter removes the line and leaves that part without subtitles. So Parlarr sends `max_context=0`,
+which turns this off, with every request, except when a **Prompt** is set (the field would silence the prompt) or
+the Base URL is the OpenAI API. An entry `max_context` under **Extra form fields** replaces the
+value. If other clients use the same server, start it with `-mc 0` as well, so their requests get
+the same limit (it silences their prompts too). When a part still comes back without text, the
+job shows a warning with its time range.
+
 **4. Start it at login with launchd.** Save this as
 `~/Library/LaunchAgents/local.whisper-server.plist`, with your user name and address:
 
