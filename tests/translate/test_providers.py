@@ -592,7 +592,8 @@ async def test_anthropic_list_models_has_one_deadline_for_every_page(
     anthropic_mock: LlmMockServer,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(anthropic_provider, "MODEL_LIST_TIMEOUT_S", 0.3)
+    # Only the total deadline is short: the 2 s answer is well inside the per-request timeout.
+    monkeypatch.setattr(anthropic_provider, "MODEL_LIST_DEADLINE_S", 0.3)
     anthropic_mock.fail("GET /v1/models", kind="timeout", delay_s=2.0, times=None)
     provider = build_provider("anthropic", translation_settings)
     try:

@@ -53,6 +53,7 @@ from parlarr.translate.base import (
 EFFORT: Literal["low"] = "low"
 LIFECYCLES: list[Literal["active", "deprecated", "retired"]] = ["active", "deprecated", "retired"]
 MAX_LISTED_MODELS = 5000  # stop paging past this many models
+MODEL_LIST_DEADLINE_S = MODEL_LIST_TIMEOUT_S  # every page of one model list together
 _no_effort: set[tuple[str, str]] = set()  # (base URL, model) pairs that reject output_config.effort
 
 
@@ -152,7 +153,7 @@ class AnthropicProvider:
         # One deadline for every page: a server that keeps answering has_more must not hold the
         # caller (the models endpoint, the daily check, a job that asks whether its model is gone).
         try:
-            async with asyncio.timeout(MODEL_LIST_TIMEOUT_S):
+            async with asyncio.timeout(MODEL_LIST_DEADLINE_S):
                 return await _guard(self._list_models())
         except TimeoutError as exc:
             raise TransientError("the model list timed out") from exc

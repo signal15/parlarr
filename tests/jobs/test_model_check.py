@@ -239,6 +239,31 @@ async def test_a_save_during_the_list_request_is_checked_by_the_same_run(
     assert (await job_row(paused.id)).status == "queued"
 
 
+async def test_a_save_while_the_notification_is_sent_is_checked_by_the_same_run(
+    configured: TranslationSettings,
+    anthropic_mock: LlmMockServer,
+    sent: list[Notification],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A save while the run waits on a notification (a slow target) also finds the run going:
+    the run checks the saved models before it returns, so the warning clears and the paused
+    job resumes now, not at the next daily run."""
+    paused = await make_job("paused", pause_reason=PauseReason.MODEL_UNAVAILABLE, snapshot={})
+    anthropic_mock.fail("GET /v1/models", status=200, body=RETIRED, times=None)
+    real = model_check._notify
+
+    async def notify(problem: model_check.ModelProblem) -> None:
+        await real(problem)
+        new = {"translation": {"provider": "anthropic", "model": "claude-next-2"}}
+        await save(configured, models=new)
+
+    monkeypatch.setattr(model_check, "_notify", notify)
+    result = await check()
+    assert (result.problems, result.resumed) == (0, 1)
+    assert await health.models_check() == [] and len(sent) == 1
+    assert (await job_row(paused.id)).status == "queued"
+
+
 async def test_fixing_one_of_two_missing_models_requeues_the_jobs_that_can_run(
     configured: TranslationSettings, anthropic_mock: LlmMockServer, sent: list[Notification]
 ) -> None:

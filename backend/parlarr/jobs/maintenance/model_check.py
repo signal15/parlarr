@@ -223,15 +223,28 @@ async def requeue_paused() -> int:
 async def run(ctx: JobContext) -> ModelCheckResult:
     while True:
         settings = get_service().get_cached(TranslationSettings)
-        refs = configured(settings)
-        lists: dict[str, list[ModelInfo] | None] = {}
-        for provider in dict.fromkeys(ref.provider for _, ref in refs):
-            await ctx.checkpoint()
-            lists[provider] = await _models_of(provider, settings)
-        # A save during the list requests found this run already going (run_task_now dedupes),
-        # so it would run no check of its own: check the saved settings now.
-        if get_service().get_cached(TranslationSettings) == settings:
-            break
+        result = await _check(ctx, settings)
+        # A save while this run was going found it already running (run_task_now dedupes), so
+        # it gets no check of its own: check the saved settings now. This test comes after the
+        # notifications and the requeue, since a save can land while they wait.
+        if result is not None and not _changed(settings):
+            return result
+
+
+def _changed(settings: TranslationSettings) -> bool:
+    return get_service().get_cached(TranslationSettings) != settings
+
+
+async def _check(ctx: JobContext, settings: TranslationSettings) -> ModelCheckResult | None:
+    """Check ``settings``; None when they were replaced during the list requests, before
+    anything is recorded or notified for models that are no longer configured."""
+    refs = configured(settings)
+    lists: dict[str, list[ModelInfo] | None] = {}
+    for provider in dict.fromkeys(ref.provider for _, ref in refs):
+        await ctx.checkpoint()
+        lists[provider] = await _models_of(provider, settings)
+    if _changed(settings):
+        return None
     previous = await load_state()
     problems: list[ModelProblem] = []
     for task, ref in refs:
