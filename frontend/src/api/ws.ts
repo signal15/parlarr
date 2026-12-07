@@ -94,8 +94,9 @@ export function applyProgress(queryClient: QueryClient, p: JobProgress): void {
   );
   queryClient.setQueryData<JobDetail>(keys.job(p.jobId), (job) => {
     if (!job) return job;
+    // The stage runs again: an earlier attempt's error no longer applies (issue #14).
     const stages = job.stages.map((s) =>
-      s.stage === p.stage ? { ...s, status: 'running', progress: p.stageProgress, message: p.message } : s,
+      s.stage === p.stage ? { ...s, status: 'running', progress: p.stageProgress, message: p.message, error: null } : s,
     );
     const batches =
       p.stage && p.total != null
