@@ -15,7 +15,8 @@ import sqlalchemy as sa
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from parlarr.db.models.library import Connection, MediaFile, Movie, Series
+from parlarr.db.models.library import Connection, Episode, MediaFile, Movie, Series
+from parlarr.library.targets import display_title
 from parlarr.pipeline.select import TitleOverrides
 from parlarr.settings.sections.output_style import LayoutMode
 from parlarr.settings.sections.sources import SourcePriorityItem
@@ -49,13 +50,24 @@ async def lookup_many(
     """``lookup`` for many paths in one query (callers chunk long lists); a file outside the
     synced library has no entry."""
     found: dict[str, TitleOverrides] = {}
-    for path, movie, series, config in await session.execute(
-        sa.select(MediaFile.path, Movie, Series, Connection.config)
+    for path, movie, series, config, season, episode in await session.execute(
+        sa.select(
+            MediaFile.path,
+            Movie,
+            Series,
+            Connection.config,
+            Episode.season_number,
+            Episode.episode_number,
+        )
         .outerjoin(Movie, Movie.id == MediaFile.movie_id)
         .outerjoin(Series, Series.id == MediaFile.series_id)
         .outerjoin(Connection, Connection.id == MediaFile.connection_id)
+        .outerjoin(Episode, Episode.media_file_id == MediaFile.id)
         .where(MediaFile.path.in_(video_paths))
+        .order_by(Episode.season_number, Episode.episode_number)
     ):
+        if path in found:  # a multi-episode file: its first episode names it
+            continue
         title: Movie | Series | None = movie or series
         connection_priority = _priority((config or {}).get("source_priority_override"))
         if title is None:
@@ -67,8 +79,19 @@ async def lookup_many(
             layout_override=_layout(title.layout_override),
             title_priority=_priority(title.source_priority_override),
             connection_priority=connection_priority,
+            title=prompt_title(title, season, episode),
         )
     return found
+
+
+def prompt_title(title: Movie | Series, season: int | None, episode: int | None) -> str:
+    """$title of the prompts (issue #9): the film with its year, the series with season and
+    episode (no episode title), the series alone while its episode is not synced."""
+    if isinstance(title, Movie):
+        return display_title("movie", title.title, title.year)
+    if season is None:
+        return title.title
+    return display_title("episode", title.title, None, season, episode)
 
 
 def apply(row: Movie | Series, values: Mapping[str, Any]) -> bool:

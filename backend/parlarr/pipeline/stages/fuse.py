@@ -164,7 +164,7 @@ class FuseStage:
                 request = FusionRequest(
                     source_language=language.code,
                     cues=part,
-                    title=ctx.video.stem,
+                    title=ctx.title,
                     model=ref,
                     system_template=hybrid.system_template,
                     user_template=hybrid.user_template,

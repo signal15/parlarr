@@ -71,7 +71,6 @@ exactly one object per input cue, no more and no fewer. Output only the JSON obj
 
 DEFAULT_USER_TEMPLATE = """\
 Title: $title
-
 Previous cues (read-only context):
 $context_json
 $reference_block

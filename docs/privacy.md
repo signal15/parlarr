@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 5 December 2026
+Last updated: 7 December 2026
 
 ## Who runs this
 
@@ -16,7 +16,10 @@ Analytics, without cookies, and loads nothing from other sites apart from the We
 
 Parlarr runs on your own server. Your media, audio and subtitles stay there unless you configure a
 cloud transcription backend or a translation provider: the transcription backend then receives the
-audio, and the translation provider the subtitle text.
+audio, and the translation provider receives the subtitle text and the title of the film or episode
+from your library, for example "Invented Film (2021)" or "Invented Show S01E02". The translation
+provider never receives file names, paths, audio or video; a file that is not in your library is
+sent without a title.
 
 ### Daily usage ping
 

@@ -85,7 +85,7 @@ def batch_request(
         context=[ContextCue(i=c.index, text=c.text, natural=None) for c in context],
         reference=lines,
         translit=plan.spec() if plan else None,
-        title=ctx.video.stem,
+        title=ctx.title,
         model=model or ctx.snapshot.translation.models.translation,
     )
 

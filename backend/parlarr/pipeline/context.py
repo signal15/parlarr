@@ -192,6 +192,9 @@ class StageContext:
         # Why transcription failed in this run; set by the runner before it re-runs select
         # without transcription (D-A9), so the fallback happens at most once per run.
         self.transcription_failure: str | None = None
+        # $title of the prompts: the library title the runner looked up, None for a file
+        # outside the synced library; never the file name (issue #9).
+        self.title: str | None = None
         self._language: Language | None = None
         self._plan: SourcePlan | None = None
         self._translator: LlmTranslator | None = None
