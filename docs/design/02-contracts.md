@@ -500,11 +500,25 @@ class LlmResponse(CamelModel):
     stop_reason: str | None
 
 
+class ModelInfo(CamelModel):  # one entry of a provider's model list (issue #11)
+    id: str
+    display_name: str | None = None  # Anthropic only, like the fields below
+    created_at: datetime | None = None
+    lifecycle: Literal["active", "deprecated", "retired"] | None = None
+    retires_at: datetime | None = None
+    line: str | None = None  # haiku, sonnet, opus, ...; never inferred from the ID
+
+
+class ModelUnavailable(TranslationError):  # code "model_unavailable", not retryable
+    model: str  # message: "model <id> is no longer offered; choose another in Settings → Translation"
+
+
 class LlmProvider(Protocol):
     name: Literal["anthropic", "openai_compatible"]
 
     async def complete_json(self, request: LlmRequest) -> LlmResponse: ...
-    async def check(self, model: str) -> CheckResult: ...
+    async def list_models(self) -> list[ModelInfo]: ...  # TranslationError or TransientError
+    async def check(self, model: str) -> CheckResult: ...  # check_model: listed and not retired
     async def aclose(self) -> None: ...
 
 
@@ -517,6 +531,7 @@ def build_provider(
 - **Anthropic**: official SDK `AsyncAnthropic(api_key=..., base_url=..., http_client=core.http.create_client(...), max_retries=0)` (Parlarr does its own retries). Structured output via one tool whose `input_schema` is `json_schema` and `tool_choice={"type": "tool", "name": schema_name}` (or the SDK's native structured-output option if available for the model; PR-08 decides and records). System prompt sent with `cache_control: {"type": "ephemeral"}`. Usage: `input_tokens`, `output_tokens`, `cache_read_input_tokens` → `cached_input_tokens`, `cache_creation_input_tokens` → `cache_write_tokens`.
 - **OpenAI-compatible**: `POST {base_url}/chat/completions` with httpx2. Mode order for `auto`: `response_format={"type": "json_schema", "json_schema": {"name": schema_name, "schema": json_schema, "strict": true}}` → `tools` with one function + `tool_choice` → prompt-only (schema appended to the system prompt; first JSON object extracted from the text, code fences stripped). The first mode that does not return 400 is remembered per `(base_url, model)` in memory. Usage: `prompt_tokens`, `completion_tokens`, `prompt_tokens_details.cached_tokens`.
 - HTTP retries: 429/5xx/timeouts, `translation.retries` attempts, exponential backoff starting at 2 s with jitter, honour `Retry-After`.
+- Model list (issue #11): Anthropic `models.list(lifecycle=["active", "deprecated", "retired"])` (retired models are listed only when asked for, so a retired model's line stays known), OpenAI-compatible `GET {base_url}/models` (`data[].id`). A model is offered when it is listed and not `retired` (`offered()`). Any other 4xx answer to `complete_json` (not 401 or 413) makes the provider fetch its list (`model_gone()`): a model it no longer offers raises `ModelUnavailable`, which pauses the job (`PauseReason.MODEL_UNAVAILABLE`) instead of failing it; a list that cannot be fetched leaves the original `TranslationError`.
 
 ### 4.2 Translator (`translate/batch.py`)
 
@@ -1364,6 +1379,7 @@ class JobType(StrEnum):
     UPDATE_CHECK = "update_check"
     CLEANUP = "cleanup"
     USAGE_PING = "usage_ping"  # brief D22
+    MODEL_CHECK = "model_check"  # issue #11
 
 
 class JobStatus(StrEnum):
@@ -1409,6 +1425,7 @@ class PauseReason(StrEnum):
     BUDGET_DAILY = "budget_daily"
     BUDGET_MONTHLY = "budget_monthly"
     PRICE_UNKNOWN = "price_unknown"
+    MODEL_UNAVAILABLE = "model_unavailable"  # issue #11: a model the provider no longer offers
 
 
 class StageStatus(StrEnum):
@@ -1537,8 +1554,10 @@ def register_task(
     enabled: bool = True,
     first_run_minutes: int | None = None,  # first run after the row is created; None = one interval
     jitter_minutes: int = 0,  # each next run is one interval plus a random 0..jitter_minutes later
+    rerun_on: tuple[str, ...] = (),  # settings sections whose save runs the task at once
 ) -> None: ...  # update_check: first_run_minutes=5, so the first check follows the first start-up;
 # usage_ping (D22): first_run_minutes=5, jitter_minutes=60
+# model_check (#11): first_run_minutes=15, rerun_on=("translation",)
 async def run_task_now(name: str) -> JobRef: ...
 ```
 
@@ -2084,6 +2103,7 @@ class NotificationEvent(StrEnum):
     JOB_FAILED = "job_failed"
     BUDGET_CAP = "budget_cap"
     NEW_RECOMMENDATIONS = "new_recommendations"
+    MODEL_RETIREMENT = "model_retirement"  # issue #11; toggle on_model_retirement, on by default
     TEST = "test"
 
 
@@ -2103,6 +2123,8 @@ class Notifier(Protocol):
 ```
 
 Generic webhook body: `{"app": "Parlarr", "instanceName": ..., "event": ..., "title": ..., "message": ..., "jobId": ..., "costUsd": ..., "timestamp": ...}`. Email uses stdlib `smtplib` in a thread. Messages never contain secrets; paths appear only as the file name.
+
+`model_retirement` (issue #11) is sent by the `model_check` task through `integrations.subscribers.notify`, once per newly found problem: "Translation model no longer offered: <id>" or "… deprecated: <id>", with the health warning's text as the message.
 
 `check()` has no side-effect-free form: it sends the TEST notification, so only the explicit Test endpoints call it, never the health refresher (§10, issue #131). Amounts in messages use `format_usd` from this module, which matches the UI's `formatUsd`: 2 decimals at $1 or more, up to 4 significant digits below (`$0.001`, `$0.00042`). The `budget_cap` message names the cap, the amount spent, the limit and, when the event has one, the estimate that tripped it: "Jobs are paused because of the daily budget: $0.0004 spent of $0.001, and the next step's estimate of $0.00075 would go over it." The auto-rule guard's skip reasons (§12) format the estimate and the limit the same way.
 
@@ -2345,6 +2367,7 @@ Conventions: `01-architecture.md` §10. Integer path parameters use Starlette's 
 | GET | `/api/v1/settings/{section}` | key | – | masked section object | 03 |
 | PUT | `/api/v1/settings/{section}` | key | section object | masked section object; 422 `validation_error` when a top-level key is no field of the section (camelCase or snake_case name, or a `<secret>Set` flag as GET returns it): message "Unknown key in settings section '<section>': <keys>. Send the section's fields at the top level of the body.", one `details` entry per key (`loc: ["body", key]`, `type: "extra_forbidden"`), nothing stored | 03 |
 | POST | `/api/v1/settings/{section}/test` | key | section object (secrets merged) | `CheckResult` | 03 (testers 10) |
+| POST | `/api/v1/settings/translation/models?provider=anthropic\|openai_compatible[&refresh=true]` | key | the unsaved provider connections (`anthropic`, `openaiCompatible`), merged over the stored section with its secrets like Test | `ModelList` (newest first where the provider sends dates, else by ID); cached in memory 5 min per connection unless `refresh=true`; 400 `provider_not_configured` without key or base URL; 502 `upstream_error` "the model list could not be fetched: …" (redacted like Test) when the provider is unreachable or refuses | #11 |
 | GET | `/api/v1/languages` | key | – | `list[LanguageResource]` | 03 |
 | GET | `/api/v1/system/status` | key | – | `SystemStatus` | 03 |
 | GET | `/api/v1/system/health` | key | – | `list[HealthCheck]` | 15 |
@@ -2450,6 +2473,7 @@ class CredentialsUpdate: current_password: str; username: str; new_password: str
 class ApiKeyResponse: api_key: str
 class SectionSchema: name: str; title: str; tab: str; order: int; json_schema: dict[str, Any]   # serialised as "schema"
 class SettingsSchema: tabs: list[str]; sections: list[SectionSchema]
+class ModelList: provider: ProviderName; models: list[ModelInfo]; local: bool   # api/routes/translation_models.py (#11); local = an OpenAI-compatible server on the local network (its models need no price)
 class LanguageResource: code: str; name: str; native_name: str; iso639_2b: str | None; iso639_3: str | None; script: str; rtl: bool; needs_transliteration: bool
 class SystemStatus: app_name: str; version: str; python_version: str; platform: str; is_docker: bool
     start_time: datetime; uptime_seconds: int; url_base: str; port: int; config_dir: str
