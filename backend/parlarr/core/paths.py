@@ -2,7 +2,7 @@
 
 import os
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 _SEPARATORS = ("/", "\\")
@@ -14,10 +14,21 @@ class PathNotAllowedError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class PathMapping:
-    """``remote`` is the path prefix as the *arr app sees it, ``local`` as Parlarr sees it."""
+    """``remote`` is the path prefix as the *arr app sees it, ``local`` as Parlarr sees it.
+    Pydantic reads the ``description`` metadata into the settings schema and the docs."""
 
-    remote: str
-    local: str
+    remote: str = field(
+        metadata={
+            "description": "The folder as the other side sees it: Sonarr, Radarr or Bazarr, a "
+            "media server, or a transcription server that shares the media (for example /tv)."
+        }
+    )
+    local: str = field(
+        metadata={
+            "description": "The same folder as Parlarr sees it inside its own container (for "
+            "example /data/media/tv)."
+        }
+    )
 
 
 def _map(path: str, pairs: Iterable[tuple[str, str]]) -> str:

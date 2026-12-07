@@ -422,7 +422,7 @@
     },
     "libraryRoots": {
       "label": "Library roots",
-      "help": "Folders that hold your media, as Parlarr sees them inside its own container. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected."
+      "help": "Folders that hold your media. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected."
     },
     "pathMappings": {
       "label": "Path mappings",

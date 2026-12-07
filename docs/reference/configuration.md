@@ -58,10 +58,10 @@ variables only bootstrap the server; they are listed under
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
-| `libraryRoots` | list of string | `[]` | Folders that hold your media, as Parlarr sees them inside its own container. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected. |
+| `libraryRoots` | list of string | `[]` | Folders that hold your media. Paths from the API, webhooks and the library must lie inside one of them; with none, every such path is rejected. |
 | `pathMappings` | list of object | `[]` | Translate paths as Sonarr, Radarr or Bazarr see them into paths as Parlarr sees them (longest prefix wins). |
-| `pathMappings[].remote` | string | `-` | Folder as Sonarr, Radarr or Bazarr report it (their container path), for example /tv. |
-| `pathMappings[].local` | string | `-` | The same folder as Parlarr sees it inside its own container, for example /data/media/tv. It must lie inside a library root. |
+| `pathMappings[].remote` | string | `-` | The folder as the other side sees it: Sonarr, Radarr or Bazarr, a media server, or a transcription server that shares the media (for example /tv). |
+| `pathMappings[].local` | string | `-` | The same folder as Parlarr sees it inside its own container (for example /data/media/tv). |
 | `filePattern` | string | `"{base}.{lang}.learn.ass"` | Output file name. Placeholders: {base}, {lang}, {lang3}, {layout}, {native}. |
 | `bothLayoutsPattern` | string | `"{base}.{lang}.learn.{layout}.ass"` | Output file names when both layouts are written; must contain {layout}. |
 | `srtFallback` | boolean | `false` | Also write a plain three-line .srt for players that ignore styling. |
@@ -140,8 +140,8 @@ variables only bootstrap the server; they are listed under
 | `remote.sharedPath` | boolean | `false` | Send the media file's path instead of uploading audio. Only for a server that sees the same media mount and reads a path from the multipart field below: whisper.cpp whisper-server, speaches and OpenAI accept only an uploaded file. A file whose chosen audio track is not its first and default one is uploaded anyway. |
 | `remote.sharedPathField` | string | `"file_path"` | Multipart field that carries the path. |
 | `remote.sharedPathMappings` | list of object | `[]` | Path prefixes as Parlarr sees them (local) and as the server sees them (remote). |
-| `remote.sharedPathMappings[].remote` | string | `-` |  |
-| `remote.sharedPathMappings[].local` | string | `-` |  |
+| `remote.sharedPathMappings[].remote` | string | `-` | The folder as the other side sees it: Sonarr, Radarr or Bazarr, a media server, or a transcription server that shares the media (for example /tv). |
+| `remote.sharedPathMappings[].local` | string | `-` | The same folder as Parlarr sees it inside its own container (for example /data/media/tv). |
 | `remote.allowLinkLocal` | boolean | `false` | Allow link-local addresses (169.254.0.0/16, fe80::/10) as the server. |
 | `local` | object | fields below |  |
 | `local.model` | string | `"small"` | faster-whisper model name or path; downloaded into /config/models on first use. |

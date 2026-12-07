@@ -12,6 +12,7 @@ from pydantic import Field, field_validator
 
 from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
+from parlarr.core.paths import PathMapping
 
 PATTERN_FIELDS = frozenset({"base", "lang", "lang3", "layout", "native"})
 
@@ -85,26 +86,14 @@ async def check_roots(section: CamelModel) -> CheckResult:
     return CheckResult(ok=True, message=f"{count} readable and writable")
 
 
-class LibraryPathMapping(CamelModel):
-    remote: str = Field(
-        description="Folder as Sonarr, Radarr or Bazarr report it (their container path), "
-        "for example /tv."
-    )
-    local: str = Field(
-        description="The same folder as Parlarr sees it inside its own container, for example "
-        "/data/media/tv. It must lie inside a library root."
-    )
-
-
 class MediaManagementSettings(CamelModel):
     library_roots: list[str] = Field(
         default_factory=list,
-        description="Folders that hold your media, as Parlarr sees them inside its own "
-        "container. Paths from the API, webhooks and the library must lie inside one of them; "
-        "with none, every such path is rejected.",
+        description="Folders that hold your media. Paths from the API, webhooks and the "
+        "library must lie inside one of them; with none, every such path is rejected.",
         json_schema_extra={"x-widget": "path-list"},
     )
-    path_mappings: list[LibraryPathMapping] = Field(
+    path_mappings: list[PathMapping] = Field(
         default_factory=list,
         description="Translate paths as Sonarr, Radarr or Bazarr see them into paths as "
         "Parlarr sees them (longest prefix wins).",
