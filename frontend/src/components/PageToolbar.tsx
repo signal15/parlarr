@@ -105,7 +105,7 @@ export function PageToolbar({ actions = [], children, refreshing }: PageToolbarP
         )}
       </Group>
       <Group gap="xs" wrap="nowrap">
-        {refreshing && <Loader size={14} aria-label={t('common:states.refreshing')} />}
+        {refreshing && <Loader size={14} role="status" aria-label={t('common:states.refreshing')} />}
         {children}
       </Group>
     </div>
