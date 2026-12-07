@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from pydantic import Field
 
-from parlarr.core.models import Cue, LitPair, SourceCue
-from parlarr.pipeline.verify import VerifyIssue, source_similarity, verify
+from parlarr.core.models import Cue, CueFlag, LitPair, SourceCue
+from parlarr.pipeline.verify import VerifyIssue, fill_in, source_similarity, verify
 from parlarr.settings.sections.processing import VerifyConfig
 
 CUES = Path(__file__).parents[1] / "fixtures" / "cues"
@@ -107,6 +107,32 @@ def test_verify_flags_empty_fields(field: str, value: object) -> None:
     report = verify(prepared_for(cues), [broken, *cues[1:]], CONFIG)
     assert (0, "empty_field") in codes(report.issues)
     assert not report.passed
+
+
+def test_verify_accepts_an_empty_lit_when_no_token_has_a_letter() -> None:
+    cues = load("fr.json")
+    music = cues[0].model_copy(
+        update={"tokens": ["\u266a", "42"], "source": "\u266a 42", "lit": []}
+    )
+    report = verify(prepared_for([music, *cues[1:]]), [music, *cues[1:]], CONFIG)
+    assert report.issues == []
+
+
+def test_fill_in_leaves_out_the_gloss_and_transliteration_lines() -> None:
+    """Issue #12: what verification still finds empty or misaligned is left out and flagged;
+    an empty translation stays and still fails."""
+    cues = load("he.json")
+    glossless = cues[0].model_copy(update={"lit": [], "translit": ["boqer"]})
+    blank = cues[1].model_copy(update={"translit": ["", "tov"]})  # two tokens, one left blank
+    untranslated = cues[2].model_copy(update={"lit": [], "natural": " "})
+    filled = [fill_in(c) for c in (glossless, blank, untranslated)]
+    assert [(c.lit == [], c.translit is None) for c in filled] == [
+        (True, True), (False, True), (True, False)
+    ]  # fmt: skip
+    assert all(CueFlag.NEEDS_GLOSS in c.flags for c in filled)
+    report = verify(prepared_for(cues), [*filled, *cues[3:]], CONFIG)
+    assert codes(report.issues) == [(2, "empty_field")]
+    assert report.issues[0].message == "empty natural"
 
 
 def test_verify_flags_translit_length() -> None:

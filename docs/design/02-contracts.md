@@ -575,6 +575,7 @@ class BatchResult(CamelModel):
 class CueProblem(CamelModel):
     i: int
     message: str  # e.g. "lit[2].token 7 is out of range (6 tokens)"
+    cue: TranslatedCue | None = None  # the parsed cue when its only problem is EMPTY_LIT
 
 
 class Translator(Protocol):
@@ -597,8 +598,10 @@ def validate_batch(
     data: Mapping[str, Any], request: BatchRequest
 ) -> tuple[list[TranslatedCue], list[CueProblem]]:
     """Validate a model answer: object with "cues"; each i in the request, no duplicates; tokens non-empty strings;
-    0 <= lit.token < len(tokens); gloss non-empty; translit non-null with len(tokens) items iff request.translit;
-    vocalized with len(tokens) items iff want_vocalized, else null; natural non-empty. Missing cues are problems."""
+    0 <= lit.token < len(tokens); gloss non-empty; lit non-empty when a token contains a letter (str.isalpha, any
+    script; EMPTY_LIT, the problem carries the parsed cue); translit non-null with len(tokens) items iff
+    request.translit; vocalized with len(tokens) items iff want_vocalized, else null; natural non-empty. Missing cues
+    are problems."""
 
 
 class TranslationError(Exception):
@@ -657,7 +660,7 @@ The LLM uses the object form of `LitPair` (strict-mode providers do not support 
 1. Build `system` and `user` from the templates (§4.5) and send one `LlmRequest`.
 2. `validate_batch`. Keep valid cues.
 3. If problems or missing cues remain and `repair_attempts` are left: send a repair request whose user message is the internal `REPAIR_TEMPLATE` (not user-editable) listing each `CueProblem` and only the failed/missing cues as `$cues_json`. Merge the valid answers. Repeat.
-4. Still failing: retry those cues once with `models.review` (if set and different). Still failing: raise `TranslationError(code="translation_failed", retryable=False)` naming the cue indices. Nothing is silently degraded.
+4. Still failing: retry those cues once with `models.review` (if set and different). A cue whose only problem is still an empty `lit` (`EMPTY_LIT`) is returned with it, for the verify stage (§6.5) to ask again and finally flag. Still failing: raise `TranslationError(code="translation_failed", retryable=False)` naming the cue indices. Nothing is silently degraded.
 5. A response cut off by `max_tokens`/`length` is treated as "missing cues" (the parsed prefix is kept when it validates).
 
 `source_fixed` is added by `pipeline.merge` when `notes` is non-empty or the normalised joined tokens differ from the input text.
@@ -1033,6 +1036,7 @@ class GenerateResult(CamelModel):  # jobs.result of a generate job
     cue_set_id: int
     cue_count: int
     flagged_count: int
+    needs_gloss_count: int  # cues flagged needs_gloss (a gloss or transliteration line left out)
     outputs: list[str]  # written paths
     cost_usd: float
 ```
@@ -1097,12 +1101,19 @@ class VerifyReport(CamelModel):
     passed: bool  # no blocking issue (missing, bad_index, empty_field, translit_length)
 
 
+# empty_field "lit": a blank gloss, or no gloss although a token contains a letter (as validate_batch)
+# unless the cue is flagged needs_gloss
 def verify(
     prepared: Sequence[PreparedCue], cues: Sequence[Cue], config: VerifyConfig
 ) -> VerifyReport: ...
+
+
+def fill_in(cue: Cue) -> Cue:
+    """The cue with an empty gloss line (lit []) and a blank or misaligned transliteration (translit None) left
+    out and the flag needs_gloss. Empty tokens or an empty translation stay (verification still fails)."""
 ```
 
-Verify stage behaviour (PR-10): blocking issues and `low_similarity`/`duplicate_run` cues are re-translated once with the review model in one batch; afterwards blocking issues fail the job (`validation_failed`), `low_similarity` cues get `contamination_suspect`, `duplicate_run` cues get `low_confidence`. Then the cue set is persisted (`pipeline/cuestore.py`).
+Verify stage behaviour (PR-10): blocking issues and `low_similarity`/`duplicate_run` cues are re-translated with the review model in one batch; the cues that still have a blocking issue are asked again, up to two more passes, stopping early when none is left. Each pass runs `checkpoint()` and `ensure_budget()` for its cues only, records its usage (`review`), applies line B and verifies again. Afterwards, when every remaining blocking issue is `empty_field` or `translit_length` and at most max(5, 2 % of the cues) cues have one, those cues go through `fill_in` (gloss line or transliteration line left out, flag `needs_gloss`, listed under "Flagged for review"), the stage adds a `needs_gloss` job warning naming them and `GenerateResult.needs_gloss_count` reports them; cues whose tokens or translation are empty still fail. Any `missing` or `bad_index` issue, or more such cues, fails the job (`validation_failed`). `low_similarity` cues get `contamination_suspect`, `duplicate_run` cues get `low_confidence`. Then the cue set is persisted (`pipeline/cuestore.py`).
 
 ### 6.6 Hybrid (PR-18)
 
@@ -2512,7 +2523,7 @@ class CueSetResource: id: int; video_path: str; language: str; job_id: int | Non
 class CueResource(Cue): cue_set_id: int; edited: bool
 class CueUpdate: source: str | None = None; tokens: list[str] | None = None; translit: list[str] | None = None   # in pipeline/models.py (see above)
     lit: list[LitPair] | None = None; natural: str | None = None; start_ms: int | None = None; end_ms: int | None = None
-    # merged into the stored Cue and re-validated (brief §2 rules); sets edited=true; removes low_confidence and contamination_suspect
+    # merged into the stored Cue and re-validated (brief §2 rules); sets edited=true; removes low_confidence, contamination_suspect and needs_gloss
 class RenderRequest: layout: LayoutMode | None = None
 class ConnectionKindSchema: kind: str; category: str; title: str; json_schema: dict[str, Any]   # serialised as "schema"
 class ConnectionResource: id: int; kind: str; category: str; name: str; enabled: bool; config: dict[str, Any]; created_at: datetime; updated_at: datetime

@@ -26,6 +26,7 @@ const FLAG_TONE: Record<string, 'danger' | 'warning' | 'info' | 'neutral'> = {
   contamination_suspect: 'danger',
   translit_mismatch: 'warning',
   source_fixed: 'info',
+  needs_gloss: 'warning',
 };
 
 /** Subtitle or Whisper text against the final source, word by word (03-ui.md §5.6). */

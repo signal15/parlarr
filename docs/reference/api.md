@@ -362,8 +362,8 @@ Responses: `200` [`Page_LedgerEntry_`](#schema-page-ledgerentry), `401` [`ErrorR
 
 Merge ``body`` into the stored cue and re-validate it (every gloss must point at a token,
 ``translit`` must match the tokens, the end must follow the start; 422 details name the
-field). The cue becomes ``edited`` and loses ``low_confidence`` and
-``contamination_suspect``; the set's outputs are out of date until it is re-rendered.
+field). The cue becomes ``edited`` and loses ``low_confidence``, ``contamination_suspect``
+and ``needs_gloss``; the set's outputs are out of date until it is re-rendered.
 
 Authentication: API key.
 
@@ -400,7 +400,7 @@ Responses: `200` [`CueSetResource`](#schema-cuesetresource), `401` [`ErrorRespon
 ### `GET /api/v1/cuesets/{id}/cues`
 
 Cues in index order; ``filter=review`` keeps cues flagged for review (low confidence,
-contamination suspect, transliteration mismatch, fixed source).
+contamination suspect, transliteration mismatch, fixed source, missing gloss).
 
 Authentication: API key.
 

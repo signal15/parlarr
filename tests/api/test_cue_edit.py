@@ -76,6 +76,24 @@ async def test_acceptance1_editing_the_natural_line_persists_and_clears_low_conf
     assert after["editedCount"] == 1
 
 
+async def test_a_cue_without_a_gloss_is_flagged_until_the_gloss_is_saved(
+    client: httpx2.AsyncClient,
+) -> None:
+    """Issue #12: the verify stage's needs_gloss cue is on the review list; saving the gloss
+    takes it off."""
+    glossless = cue(1, lit=[], flags=[CueFlag.NEEDS_GLOSS.value])
+    async with session_scope() as session:
+        set_id = await save_cue_set("/media/w.mkv", "fr", None, PLAN, [cue(0), glossless], session)
+    assert (await client.get(f"/api/v1/cuesets/{set_id}")).json()["flaggedCount"] == 1
+    review = (await client.get(f"/api/v1/cuesets/{set_id}/cues?filter=review")).json()
+    assert [(c["index"], c["flags"]) for c in review["records"]] == [(1, ["needs_gloss"])]
+    lit = [["hello", 0], ["Inès", 1]]
+    response = await client.put(f"/api/v1/cuesets/{set_id}/cues/1", json={"lit": lit})
+    assert response.status_code == 200, response.text
+    assert (response.json()["lit"], response.json()["flags"]) == (lit, [])
+    assert (await client.get(f"/api/v1/cuesets/{set_id}")).json()["flaggedCount"] == 0
+
+
 async def test_acceptance2_a_gloss_pointing_at_a_missing_token_is_a_field_error(
     client: httpx2.AsyncClient, cue_set_id: int
 ) -> None:
