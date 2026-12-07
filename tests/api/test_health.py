@@ -309,10 +309,13 @@ async def test_health_reports_each_library_root_parlarr_cannot_use(
     )
 
 
-async def test_section_test_without_library_roots_fails(client: httpx2.AsyncClient) -> None:
+async def test_section_test_checks_the_unsaved_library_roots(
+    client: httpx2.AsyncClient, tmp_path: Path
+) -> None:
     section = (await client.get("/api/v1/settings/media_management")).json()
-    response = await client.post(
-        "/api/v1/settings/media_management/test", json={**section, "libraryRoots": []}
-    )
-    assert response.json()["ok"] is False
-    assert response.json()["message"].startswith("No library roots are configured")
+    url = "/api/v1/settings/media_management/test"
+    none = (await client.post(url, json={**section, "libraryRoots": []})).json()
+    assert none["ok"] is False
+    assert none["message"].startswith("No library roots are configured")
+    one = (await client.post(url, json={**section, "libraryRoots": [str(tmp_path)]})).json()
+    assert (one["ok"], one["message"]) == (True, "The library root is readable and writable")
