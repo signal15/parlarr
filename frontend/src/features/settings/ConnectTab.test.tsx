@@ -206,12 +206,13 @@ describe('Connect tab', () => {
     await screen.findByRole('button', { name: 'Edit Sonarr' });
     await userEvent.click(screen.getAllByRole('button', { name: 'Root folders' })[0]);
     const dialog = await screen.findByRole('dialog', { name: 'Root folders of Sonarr' });
-    expect(await within(dialog).findAllByText('Not in library roots')).toHaveLength(2);
+    expect(await within(dialog).findAllByText('Not in library roots')).toHaveLength(4);
     // Parlarr's own check decides; the app's flag is labelled as the app's view (issue #7).
-    expect(within(dialog).getByText('Not accessible from Parlarr')).toBeInTheDocument();
-    expect(within(dialog).getByText('Not accessible from Sonarr')).toBeInTheDocument();
-    expect(within(dialog).getAllByRole('button', { name: 'Add to library roots' })).toHaveLength(1); // not the unreadable one
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to library roots' }));
+    expect(within(dialog).getAllByText('Not accessible from Parlarr')).toHaveLength(2);
+    expect(within(dialog).getAllByText('Not accessible from Sonarr')).toHaveLength(1);
+    expect(within(dialog).getAllByText('Parlarr cannot write here')).toHaveLength(1);
+    expect(within(dialog).getAllByRole('button', { name: 'Add to library roots' })).toHaveLength(2); // not the unreadable ones
+    await userEvent.click(within(dialog).getAllByRole('button', { name: 'Add to library roots' })[0]);
     await waitFor(() => expect(checked).toHaveLength(1));
     expect(server.writes.map((w) => w.key)).toEqual(['media']);
     expect(server.writes[0].body.libraryRoots).toEqual(['/media/movies', '/media/tv', '/media/tv-kids']);

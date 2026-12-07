@@ -155,8 +155,10 @@ function ConnectionCard({ connection, roots, onUseAsRoot }: { connection: Connec
       {folders.data?.map((folder) => {
         const path = folder.localPath ?? folder.path;
         const inRoots = folder.inLibraryRoots || roots.includes(path);
+        // The app reports folder.path; a path mapping may turn it into a different local path.
+        const app = t(`connections:kinds.${connection.kind}.title`, { defaultValue: connection.kind });
         const hint = !folder.readable
-          ? t('setup:library.notAccessibleHint', { path, app: t(`connections:kinds.${connection.kind}.title`, { defaultValue: connection.kind }) })
+          ? t(path === folder.path ? 'setup:library.notAccessibleHint' : 'setup:library.notAccessibleMappedHint', { path, remote: folder.path, app })
           : !folder.writable && t('setup:library.notWritableHint');
         return (
           <div key={folder.path} className={classes.folder} data-testid="setup-root-folder">

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { capture, errorReply, expect, mockApi, test, type HandlerSet } from '../mocks/api';
 import { base, shellState } from '../mocks/base';
-import { connectionsState } from '../mocks/fixtures/connections';
+import { connectionsState, MOCK_ROOTS_WARNING } from '../mocks/fixtures/connections';
 import { settingsState } from '../mocks/fixtures/settings';
 import { FAILED_TESTS, setupState } from '../mocks/fixtures/setup';
 import { connections } from '../mocks/handlers/connections';
@@ -73,7 +73,10 @@ test('setup: a fresh instance goes through every step and calls the endpoints in
   await capture(page, 'setup-library', 'add-connection');
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByTestId('setup-connection')).toContainText('Sonarr');
-  await expect(page.getByTestId('setup-root-folder')).toHaveCount(3);
+  await expect(page.getByTestId('setup-root-folder')).toHaveCount(5);
+  // A mapped folder Parlarr cannot read names both paths; a read-only one says so.
+  await expect(page.getByText(/Sonarr uses \/anime, and a path mapping turns it into \/media\/anime/)).toBeVisible();
+  await expect(page.getByText('Parlarr cannot write here')).toBeVisible();
   await page.getByRole('button', { name: 'Use as library root' }).first().click();
   await expect(page.getByTestId('setup-root-folder').first()).toContainText('Library root');
   await expect(page.locator('input[value="/media/tv"]')).toBeVisible();
@@ -337,6 +340,23 @@ test('setup: Enter in the connection form saves the connection, not the step', a
   await expect(page.getByTestId('setup-connection')).toBeVisible();
   await expect(page).toHaveURL('/setup/library');
   expect(calls(api)).toEqual(['PUT /settings/languages', 'POST /connections']);
+});
+
+test('setup: saving library roots Parlarr cannot use warns and still moves on', async ({ page }) => {
+  const api = await afterAccount(page);
+  settingsState(api).testResult.media_management = MOCK_ROOTS_WARNING;
+  await page.goto('/setup/languages');
+  await addLearningLanguage(page, 'French');
+  await next(page);
+  await expect(page).toHaveURL('/setup/library');
+  const form = await addSonarr(page);
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Use as library root' }).first().click();
+  await next(page);
+  await expect(page).toHaveURL('/setup/transcription');
+  await expect(page.getByText('Parlarr cannot use every library root')).toBeVisible();
+  await expect(page.getByText(MOCK_ROOTS_WARNING.message)).toBeVisible();
+  await capture(page, 'setup-library', 'roots-warning');
 });
 
 test('setup: loading and error states of a step', async ({ page }) => {

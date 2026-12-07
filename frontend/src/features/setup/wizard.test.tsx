@@ -156,7 +156,7 @@ describe('LibraryStep', () => {
     expect(posted[0]).toMatchObject({ kind: 'sonarr', name: 'Sonarr', enabled: true, config: { baseUrl: 'http://sonarr.lan:8989', apiKey: 'k1', syncEnabled: true } });
 
     const folders = await screen.findAllByTestId('setup-root-folder');
-    expect(folders).toHaveLength(3);
+    expect(folders).toHaveLength(5);
     expect(within(folders[2]).getByText('Not accessible from Parlarr')).toBeInTheDocument();
     // A folder Parlarr cannot read cannot become a library root; the row says how to fix it.
     expect(within(folders[2]).queryByRole('button', { name: 'Use as library root' })).not.toBeInTheDocument();
@@ -177,6 +177,8 @@ describe('LibraryStep', () => {
       { path: '/Video/TV', localPath: '/Video/TV', accessible: true, readable: false, writable: false, inLibraryRoots: false },
       { path: '/tv', localPath: '/data/media/tv', accessible: true, readable: true, writable: false, inLibraryRoots: false },
       { path: '/films', localPath: '/data/media/films', accessible: false, readable: true, writable: true, inLibraryRoots: false },
+      // A path mapping turns Sonarr's /shows into a local path that is not mounted.
+      { path: '/shows', localPath: '/data/media/shows', accessible: true, readable: false, writable: false, inLibraryRoots: false },
     ];
     wizardServer({ overrides: { 'GET /api/v1/connections/1/rootfolders': () => json(folders) } });
     progress({ languages: 'done' });
@@ -185,9 +187,9 @@ describe('LibraryStep', () => {
     const form = screen.getByTestId('setup-new-connection');
     await userEvent.type(within(form).getByRole('textbox', { name: /^URL/ }), 'http://sonarr.lan:8989');
     await userEvent.click(within(form).getByRole('button', { name: 'Save' }));
-    const [unmounted, readOnly, appView] = await screen.findAllByTestId('setup-root-folder');
+    const [unmounted, readOnly, appView, mapped] = await screen.findAllByTestId('setup-root-folder');
     expect(within(unmounted).getByText('Not accessible from Parlarr')).toBeInTheDocument();
-    expect(within(unmounted).getByText(/Parlarr cannot find or read \/Video\/TV inside its container.*the path Sonarr uses/)).toBeInTheDocument();
+    expect(within(unmounted).getByText(/Parlarr cannot find or read \/Video\/TV inside its container\. Sonarr uses this path/)).toBeInTheDocument();
     expect(within(unmounted).queryByRole('button', { name: 'Use as library root' })).not.toBeInTheDocument();
     expect(within(unmounted).queryByText('Not accessible from Sonarr')).not.toBeInTheDocument();
     expect(within(readOnly).getByText('Parlarr cannot write here')).toBeInTheDocument();
@@ -196,6 +198,12 @@ describe('LibraryStep', () => {
     expect(within(appView).getByText('Not accessible from Sonarr')).toBeInTheDocument();
     expect(within(appView).queryByText('Not accessible from Parlarr')).not.toBeInTheDocument();
     expect(within(appView).getByRole('button', { name: 'Use as library root' })).toBeInTheDocument();
+    // Mapped: the hint names Sonarr's path and the mapped local path separately.
+    expect(
+      within(mapped).getByText(
+        "Sonarr uses /shows, and a path mapping turns it into /data/media/shows, which Parlarr cannot find or read inside its container. Mount the media at /data/media/shows in Parlarr's container, or fix the path mapping below.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it('saving a library root Parlarr cannot read warns and still moves on (issue #7)', async () => {
