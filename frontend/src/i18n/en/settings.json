@@ -825,7 +825,7 @@
         "model": {
           "label": "Model"
         },
-        "help": "Model that translates cues."
+        "help": "Model that translates cues. If the gloss or alignment is not good enough for a language, choose claude-sonnet-5-5 in Settings → Translation."
       },
       "fusion": {
         "label": "Hybrid fusion model",

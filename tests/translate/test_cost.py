@@ -23,6 +23,7 @@ from parlarr.translate.cost import (
 SONNET_PATTERN = ModelPrice(
     provider="anthropic", model="claude-sonnet-*", input_per_mtok_usd=2.0, output_per_mtok_usd=10.0
 )
+SONNET_MODELS = {"translation": {"provider": "anthropic", "model": "claude-sonnet-5-5"}}
 
 
 def price(model: str, provider: str = "anthropic", **rates: float) -> ModelPrice:
@@ -37,10 +38,7 @@ def settings_with(*prices: ModelPrice, **fields: object) -> TranslationSettings:
 def test_lesson10_estimate_uses_price_table() -> None:
     """A 1,400-cue film on a Sonnet-class model, priced from a pattern entry, follows the
     formula documented in parlarr/translate/cost.py."""
-    settings = settings_with(
-        SONNET_PATTERN,
-        models={"translation": {"provider": "anthropic", "model": "claude-sonnet-5-5"}},
-    )
+    settings = settings_with(SONNET_PATTERN, models=SONNET_MODELS)
     estimate = estimate_translation(
         cue_count=1400, avg_chars=40, settings=settings, translit=False, hybrid=False
     )
@@ -194,7 +192,7 @@ def test_estimate_cue_count(duration_ms: int | None, known: int | None, expected
 
 
 def test_estimate_remaining_microusd_for_budget_checks() -> None:
-    settings = settings_with(SONNET_PATTERN)
+    settings = settings_with(SONNET_PATTERN, models=SONNET_MODELS)
     ref = settings.models.translation
     remaining = estimate_remaining_microusd(
         remaining_cues=400, avg_chars=40, settings=settings, ref=ref, translit=False
