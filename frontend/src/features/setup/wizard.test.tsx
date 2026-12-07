@@ -330,7 +330,7 @@ describe('TranslationStep', () => {
     expect(screen.queryByRole('textbox', { name: 'API URL' })).not.toBeInTheDocument();
     await userEvent.click(openai);
     expect(screen.getByRole('textbox', { name: 'API URL' })).toBeInTheDocument();
-    const model = screen.getByRole('textbox', { name: /Translation model/ });
+    const model = screen.getByRole('combobox', { name: /Translation model/ });
     await userEvent.clear(model);
     await next();
     expect(await screen.findByText('Required')).toBeInTheDocument();
@@ -343,6 +343,18 @@ describe('TranslationStep', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/setup/finish'));
     expect(writes(calls)).toEqual(['POST /settings/translation/test', 'PUT /settings/translation', 'PUT /settings/budgets']);
     expect(puts.find((p) => p.section === 'budgets')?.body).toMatchObject({ jobLimitUsd: 10, dailyLimitUsd: null });
+  });
+
+  it("offers the chosen provider's models from the server's list", async () => {
+    const { calls } = wizardServer();
+    progress({ languages: 'done', library: 'skipped', transcription: 'skipped' });
+    renderSetup('/setup/translation');
+    const model = await screen.findByRole('combobox', { name: /Translation model/ });
+    await userEvent.click(model);
+    await userEvent.click(await screen.findByRole('option', { name: /claude-haiku-example/ }));
+    expect(model).toHaveValue('claude-haiku-example');
+    const asked = calls.filter((c) => c.url.includes('/settings/translation/models'));
+    expect(new URL(asked[0].url).searchParams.get('provider')).toBe('anthropic');
   });
 });
 

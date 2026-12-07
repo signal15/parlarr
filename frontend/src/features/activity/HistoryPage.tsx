@@ -13,7 +13,7 @@ import { ActivityPage, BulkBar, errorLabel, JobLink, stageLabel, useCardHidden, 
 import classes from './activity.module.css';
 
 const STATUSES = ['all', 'completed', 'failed', 'cancelled'];
-const TYPES = ['all', 'generate', 'probe', 'library_sync', 'auto_generate', 'recommendations_refresh', 'backup', 'update_check', 'cleanup', 'usage_ping'];
+const TYPES = ['all', 'generate', 'probe', 'library_sync', 'auto_generate', 'recommendations_refresh', 'backup', 'update_check', 'cleanup', 'usage_ping', 'model_check'];
 const SINCE = ['all', 'today', '7d', '30d'];
 /** The API has no text search (C§13.1): a title/path search scans the most recent jobs (API maximum). */
 export const SEARCH_WINDOW = 500;

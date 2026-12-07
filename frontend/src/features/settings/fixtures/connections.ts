@@ -18,6 +18,7 @@ const events: Record<string, JsonSchema> = {
   onJobFailed: { type: 'boolean', default: true, 'x-group': 'Events' },
   onBudgetCap: { type: 'boolean', default: true, 'x-group': 'Events' },
   onNewRecommendations: { type: 'boolean', default: false, 'x-group': 'Events' },
+  onModelRetirement: { type: 'boolean', default: true, 'x-group': 'Events' },
 };
 const pathMappings: JsonSchema = {
   type: 'array',
@@ -172,6 +173,7 @@ export function mockConnections(): ConnectionResource[] {
         onJobFailed: true,
         onBudgetCap: true,
         onNewRecommendations: false,
+        onModelRetirement: true,
         allowLinkLocal: false,
       },
       createdAt: at,

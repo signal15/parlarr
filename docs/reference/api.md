@@ -852,6 +852,21 @@ Request body (`application/json`): `object`
 
 Responses: `200` [`CheckResult`](#schema-checkresult), `401` [`ErrorResponse`](#schema-errorresponse), `403` [`ErrorResponse`](#schema-errorresponse), `422` [`ErrorResponse`](#schema-errorresponse), `429` [`ErrorResponse`](#schema-errorresponse)
 
+### `POST /api/v1/settings/translation/models`
+
+The provider's models, newest first where the provider sends release dates, else by ID.
+
+Authentication: API key.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `provider` | query | [`ProviderName`](#schema-providername) | yes |  |
+| `refresh` | query | `boolean` | no |  |
+
+Request body (`application/json`): `object`
+
+Responses: `200` [`ModelList`](#schema-modellist), `401` [`ErrorResponse`](#schema-errorresponse), `403` [`ErrorResponse`](#schema-errorresponse), `422` [`ErrorResponse`](#schema-errorresponse), `429` [`ErrorResponse`](#schema-errorresponse)
+
 ## Setup
 
 ### `GET /api/v1/setup/status`
@@ -1704,7 +1719,7 @@ One of: `queued`, `running`, `paused`, `completed`, `failed`, `cancelled`
 
 ### `JobType` {#schema-jobtype}
 
-One of: `generate`, `probe`, `library_sync`, `auto_generate`, `recommendations_refresh`, `backup`, `update_check`, `cleanup`, `usage_ping`
+One of: `generate`, `probe`, `library_sync`, `auto_generate`, `recommendations_refresh`, `backup`, `update_check`, `cleanup`, `usage_ping`, `model_check`
 
 ### `Lane` {#schema-lane}
 
@@ -1844,6 +1859,27 @@ Type: list of `any`
 | `audioLanguages` | list of `string` | yes |  |
 | `subtitleLanguages` | list of `string` | yes |  |
 | `runtimeMs` | `integer` or `null` | yes |  |
+
+### `ModelInfo` {#schema-modelinfo}
+
+One entry of a provider's model list. Only Anthropic sends the name, release date, lifecycle, retirement date and line; an OpenAI-style list has the ID alone.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | `string` | yes |  |
+| `displayName` | `string` or `null` | no |  |
+| `createdAt` | `string` or `null` | no |  |
+| `lifecycle` | `active` \| `deprecated` \| `retired` or `null` | no |  |
+| `retiresAt` | `string` or `null` | no |  |
+| `line` | `string` or `null` | no |  |
+
+### `ModelList` {#schema-modellist}
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `provider` | [`ProviderName`](#schema-providername) | yes |  |
+| `models` | list of [`ModelInfo`](#schema-modelinfo) | yes |  |
+| `local` | `boolean` | yes |  |
 
 ### `MovieDetail` {#schema-moviedetail}
 
@@ -2087,6 +2123,10 @@ Type: `string`
 | `formatName` | `string` or `null` | yes |  |
 | `tracks` | list of [`TrackInfo`](#schema-trackinfo) | yes |  |
 | `sidecars` | list of [`SidecarInfo`](#schema-sidecarinfo) | yes |  |
+
+### `ProviderName` {#schema-providername}
+
+One of: `anthropic`, `openai_compatible`
 
 ### `RadarrWebhookPayload` {#schema-radarrwebhookpayload}
 

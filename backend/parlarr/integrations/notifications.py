@@ -48,6 +48,7 @@ class NotificationEvent(StrEnum):
     JOB_FAILED = "job_failed"
     BUDGET_CAP = "budget_cap"
     NEW_RECOMMENDATIONS = "new_recommendations"
+    MODEL_RETIREMENT = "model_retirement"
     TEST = "test"
 
 
@@ -74,6 +75,9 @@ class NotificationEvents(CamelModel):
     on_budget_cap: bool = Field(True, description="When a budget cap pauses jobs.")
     on_new_recommendations: bool = Field(
         False, description="When new titles are recommended for subtitles."
+    )
+    on_model_retirement: bool = Field(
+        True, description="When a configured translation model is retired or about to be."
     )
     allow_link_local: bool = Field(
         False, description="Allow link-local and cloud metadata addresses (normally refused)."
@@ -262,6 +266,7 @@ class DiscordNotifier(_HttpNotifier):
         NotificationEvent.JOB_COMPLETED: 0x2F9E44,
         NotificationEvent.JOB_FAILED: 0xE03131,
         NotificationEvent.BUDGET_CAP: 0xF08C00,
+        NotificationEvent.MODEL_RETIREMENT: 0xF08C00,
     }
 
     def __init__(self, config: DiscordConfig) -> None:
@@ -307,6 +312,7 @@ class NtfyNotifier(_HttpNotifier):
         NotificationEvent.JOB_COMPLETED: "white_check_mark",
         NotificationEvent.JOB_FAILED: "x",
         NotificationEvent.BUDGET_CAP: "money_with_wings",
+        NotificationEvent.MODEL_RETIREMENT: "warning",
     }
 
     def __init__(self, config: NtfyConfig) -> None:
@@ -379,6 +385,7 @@ class AppriseNotifier(_HttpNotifier):
         NotificationEvent.JOB_COMPLETED: "success",
         NotificationEvent.JOB_FAILED: "failure",
         NotificationEvent.BUDGET_CAP: "warning",
+        NotificationEvent.MODEL_RETIREMENT: "warning",
     }
 
     def __init__(self, config: AppriseConfig) -> None:

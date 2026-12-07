@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 
 from parlarr.db.session import session_scope
 from parlarr.integrations.bazarr import BazarrLookupImpl
+from parlarr.jobs.maintenance import model_check
 from parlarr.jobs.payloads import Resource
 from parlarr.pipeline import select as selection
 from parlarr.pipeline.context import StageContext
@@ -122,6 +123,10 @@ class SelectStage:
             if check is None or not check.ok:
                 ctx.warn("transcription_unavailable", check.message if check else "not configured")
                 result = await plan(False)
+        # A model the daily check found missing pauses the job here, before any spend (#11).
+        await model_check.ensure_available(
+            snapshot.translation, hybrid=result.primary.kind is SourceKind.HYBRID
+        )
         await selection.save_verdicts(probe.video_path, language.code, result.verdicts)
         ctx.work.write_json("plan.json", result)
         ctx.plan, ctx.language = result, language

@@ -312,7 +312,7 @@ media under other paths, add path mappings to the connection.
 ### Notifications and scripts
 
 Settings → Connect also takes notification targets (webhook, Discord, Telegram, ntfy, Gotify,
-e-mail and Apprise) for finished and failed jobs, reached budgets and new recommendations. Scripts can drive everything through
+e-mail and Apprise) for finished and failed jobs, reached budgets, retired translation models and new recommendations. Scripts can drive everything through
 the HTTP API with the API key, for example `POST /api/v1/command` with `{"name": "Generate", ...}`.
 See the [API reference](https://parlarr.app/docs/reference/api/).
 <!-- --8<-- [end:integrations] -->
@@ -648,7 +648,7 @@ Start with System → Status (health checks) and System → Logs. The log files 
 | A job fails with `output_modified` | Someone edited Parlarr's file; it is kept. Delete or rename it to let Parlarr write a new one. |
 | Transcription comes back in English or the wrong language | Keep Language hint on (whisper-server otherwise uses its `-l` default, English). |
 | The remote Whisper server is unreachable | Test from the Parlarr host: `curl http://<mac-ip>:8080/`. Check the macOS firewall, the `--host` address and that the Mac is awake. Containers cannot resolve `.local` names. |
-| Jobs are paused | A budget was reached (Activity shows which). Raise the budget or resume the job. |
+| Jobs are paused | A budget was reached, or a model is no longer offered (Activity shows which). Raise the budget or resume the job; for a retired model, choose another in Settings → Translation and save (see Translation and costs). |
 | No colours in the player | The player simplifies ASS; see Player compatibility. |
 | Column layout overlaps or looks misaligned | The player lacks the font: turn on Embed fonts. |
 <!-- --8<-- [end:troubleshooting] -->
