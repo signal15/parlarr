@@ -50,12 +50,60 @@ and stored in the database (see the [configuration reference](reference/configur
 | Path or port | Purpose |
 |---|---|
 | `/config` | database, backups, logs and downloaded models. Required; keep it on fast local storage. |
-| `/data/media` (any path) | your media library. Mount it at the path Sonarr and Radarr use; Parlarr writes each subtitle next to its video. |
+| `/data/media` (an example) | your media library. Mount it at the container path Sonarr and Radarr use; Parlarr writes each subtitle next to its video. |
 | `9797/tcp` | web interface and API |
 
+**Look up the paths Sonarr and Radarr use before you write the compose file.** Sonarr and
+Radarr report every file by its path inside their own containers, and Parlarr has to find the
+file at that path inside its container. `/data/media` in the examples is only a placeholder.
+Find the media lines of your Sonarr and Radarr containers and copy them, both sides: the host
+folder on the left and the container path on the right. Where to see them:
+
+| Where Sonarr and Radarr run | Where their media lines are |
+|---|---|
+| Docker Compose | the `volumes:` lines of their services in the compose file; for a running container, `docker inspect sonarr` lists them under `Mounts` (`Source` is the host folder, `Destination` the container path) |
+| Synology Container Manager | **Container**, open the Sonarr container, **General** → **Volume** |
+| Unraid | the **Docker** tab, Sonarr's icon → **Edit**: the path entries (Container Path and Host Path) |
+| TrueNAS SCALE | **Apps**, select the Sonarr app → **Edit**: its storage settings (Host Path and Mount Path) |
+| Portainer | **Containers**, open the Sonarr container: **Volumes** (Host/volume and Path in container) |
+
+For example, if Sonarr has `/volume1/video/tv:/tv` and Radarr `/volume1/video/movies:/movies`,
+give Parlarr the same two lines. If you cannot use the same container paths, mount the media
+anywhere and add a path mapping in Settings → Media Management for each folder (the remote path
+is Sonarr's or Radarr's, the local path is Parlarr's); library roots are always Parlarr's own
+paths. The setup wizard then shows, for each root folder Sonarr and Radarr report, whether Parlarr
+itself can read and write it, and System → Status names every library root Parlarr cannot find,
+read or write.
+
 Parlarr takes ownership of `/config` (`PUID:PGID`) at start, but not of other mounts: the
-media folders must be writable by `PUID:PGID`. If Sonarr or Radarr see the media under other
-paths than Parlarr, add path mappings in Settings → Media Management.
+media folders must be writable by `PUID:PGID`. A job checks that it can write into the video's
+folder before any transcription or translation and otherwise fails with `output_not_writable`.
+
+## Changing the media mount
+
+Change the media line, then recreate the container:
+
+- **Docker Compose:** edit the `volumes:` line and run `docker compose up -d`; Compose recreates
+  the container with the new mount. (With `docker run`, remove the container and run it again
+  with the new `-v` option; the settings stay in `/config`.)
+- **Synology Container Manager:** **Project**, select `parlarr`, **Action** → **Stop**. Open the
+  project's **YAML Configurations**, **Edit** the media line and save. Then **Action** →
+  **Clean** (this removes the container; your settings stay in the `config` folder) and
+  **Action** → **Build**, and **Action** → **Start** if the project is not running.
+- **Unraid:** the **Docker** tab, Parlarr's icon → **Edit**, change the **Media** path, **Apply**.
+- **TrueNAS SCALE:** **Apps**, select Parlarr → **Edit**, change the media storage entry, **Save**.
+- **Portainer:** open the `parlarr` stack → **Editor**, change the media line, **Update the
+  stack**.
+
+Then update Settings → Media Management (library roots and path mappings) to the new paths and
+run a library sync.
+
+Parlarr records each subtitle it writes by its full path. After a mount change the same files
+have other paths, so Parlarr no longer recognises the subtitles it already wrote as its own: it
+does not replace them (a new job for that video fails with `output_exists`), does not rename or
+delete them when Sonarr or Radarr rename or delete the video, and treats them like any other
+subtitle next to the video. Delete or rename those `.learn.ass` files if you want Parlarr to
+write them again. Keeping the container paths unchanged avoids this.
 
 ## Unraid
 
@@ -68,10 +116,16 @@ wget -O /boot/config/plugins/dockerMan/templates-user/my-parlarr.xml \
   https://parlarr.app/unraid/parlarr.xml
 ```
 
+First look up the media paths of Sonarr and Radarr: on the **Docker** tab, click Sonarr's icon →
+**Edit** and note the path entry for the media (its **Container Path** and **Host Path**); do the
+same for Radarr.
+
 Then open Docker → Add Container, pick **parlarr** as the template, check the Config path
 (default `/mnt/user/appdata/parlarr`) and set **Media** to the share Sonarr and Radarr use, with
-the same container path as in their templates. `PUID` 99 and `PGID` 100 are Unraid's usual
-`nobody:users`.
+the same container path as in their templates. The template's container path `/data/media` is
+only an example: edit the **Media** entry and replace it with Sonarr's and Radarr's container
+path (add a second path entry when they use two, for example `/tv` and `/movies`). `PUID` 99 and
+`PGID` 100 are Unraid's usual `nobody:users`.
 
 ## Synology
 
@@ -99,6 +153,11 @@ Every step works in the DSM web interface; SSH is only an alternative.
 2. **Media.** Use the shared folder that Sonarr and Radarr already use, for example `media`.
    On the NAS, a shared folder lives at `/volume1/<name>` (or `/volume2/<name>` and so on, after
    the volume it was created on).
+3. **The paths Sonarr and Radarr use.** Before you write the compose file, open Container
+   Manager → **Container**, open the Sonarr container and look under **General** → **Volume**:
+   each line pairs a folder on the NAS with a path inside the container, for example
+   `/volume1/video/tv` → `/tv`. Note the media lines of Sonarr and Radarr; Parlarr gets the same
+   ones in step 3.
 
 ### 2. The user Parlarr runs as (`PUID` and `PGID`)
 
@@ -134,8 +193,15 @@ that holds `parlarr/config` (`docker` in the example).
 1. Open Container Manager → **Project** → **Create**.
 2. **Project name**: `parlarr`. **Path**: the `docker/parlarr` folder from step 1. **Source**:
    create a `docker-compose.yml` in the editor and paste the file below.
-3. Edit the values marked in the comments, skip the Web Station portal settings, and finish
-   the wizard with **Done**, letting it start the project.
+3. Edit the values marked in the comments, skip the Web Station portal settings (leave
+   **Set up web portal via Web Station** unticked), and finish the wizard with **Done**,
+   letting it start the project.
+
+Skip the Web Station portal because Parlarr publishes its own port: a portal on port 9797 takes
+that port on the NAS, the container can then not publish it, and the browser gets a 502 error
+from DSM's web server instead of Parlarr. If you created one, remove it: Web Station → **Web
+Portal**, select the portal for `parlarr` and **Delete** it, then restart the project in Container
+Manager (**Project**, select `parlarr`, **Action** → **Stop**, then **Action** → **Start**).
 
 ```yaml
 services:
@@ -148,7 +214,8 @@ services:
       TZ: Europe/Paris  # your time zone
     volumes:
       - ./config:/config
-      # NAS shared folder : the same path inside the container as in Sonarr and Radarr
+      # An example: replace it with the media lines of Sonarr and Radarr from step 1
+      # (NAS folder : the same path inside the container), one line each.
       - /volume1/media:/data/media
     ports:
       - "9797:9797"
@@ -156,9 +223,10 @@ services:
 ```
 
 `./config` is the `config` folder inside the project's path. On the media line, the left side is
-the shared folder on the NAS and the right side the path inside the container: use the container
-path your Sonarr and Radarr containers use (`/data/media`, or for example `/tv` and `/movies`
-with one line each), so the paths they report need no mapping.
+the shared folder on the NAS and the right side the path inside the container: `/data/media` is
+only an example. Use the lines you noted in step 1 (for example `/volume1/video/tv:/tv` and
+`/volume1/video/movies:/movies`), so the paths Sonarr and Radarr report need no mapping. To
+change them later, see [Changing the media mount](#changing-the-media-mount).
 
 Container Manager's **Registry** tab cannot add `ghcr.io` (it shows an error), and you do not
 need it: the project pulls the image straight from the GitHub Container Registry, without a
@@ -203,15 +271,19 @@ your network, such as a Mac with Apple Silicon, and point Parlarr at it: see
 
 ## TrueNAS SCALE
 
-TrueNAS SCALE 24.10 and later run apps with Docker. Create a dataset for the configuration (for
-example `apps/parlarr`), then open Apps → Discover Apps and either:
+TrueNAS SCALE 24.10 and later run apps with Docker. First look up the media paths of the Sonarr
+and Radarr apps: **Apps**, select the app → **Edit**, and note each storage entry for the media
+(its host path and the mount path inside the container). Parlarr needs the same entries.
+
+Create a dataset for the configuration (for example `apps/parlarr`), then open Apps → Discover
+Apps and either:
 
 - choose **Install via YAML** and paste the Compose file from
   [Docker and Docker Compose](#docker-and-docker-compose), with your dataset paths as
-  host paths, or
+  host paths and Sonarr's and Radarr's mount paths instead of the example `/data/media`, or
 - choose **Custom App**: image `ghcr.io/signal15/parlarr`, tag `latest`, port `9797`, the
-  environment variables `PUID`, `PGID` and `TZ`, and two host-path storage entries for `/config`
-  and the media.
+  environment variables `PUID`, `PGID` and `TZ`, and host-path storage entries for `/config`
+  and for the media, with the same host paths and mount paths as Sonarr and Radarr.
 
 TrueNAS's built-in `apps` user is `568:568`; use it for `PUID`/`PGID` when it owns your media
 datasets, or the user that does. Give that user write access to the media datasets (Parlarr
@@ -219,8 +291,13 @@ writes the subtitles next to the videos).
 
 ## Portainer
 
+First look up the media paths of Sonarr and Radarr: **Containers**, open the Sonarr container and
+note the media entries under **Volumes** (the host folder or volume and the path in the
+container); do the same for Radarr.
+
 Open Stacks → Add stack, give it the name `parlarr`, paste the Compose file from
-[Docker and Docker Compose](#docker-and-docker-compose) into the web editor and choose **Deploy the stack**. Values such as `PUID` can go in the stack's
+[Docker and Docker Compose](#docker-and-docker-compose) into the web editor, replace the example
+media line with Sonarr's and Radarr's lines (both sides) and choose **Deploy the stack**. Values such as `PUID` can go in the stack's
 environment variables section and be referenced as `${PUID}` in the file. To update, open the
 stack and choose **Pull and redeploy**.
 
