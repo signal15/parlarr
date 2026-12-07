@@ -1136,6 +1136,7 @@ class TitleOverrides:
     title_priority: list[SourcePriorityItem] | None = None  # title source_priority_override
     # owning connection's source_priority_override
     connection_priority: list[SourcePriorityItem] | None = None
+    title: str | None = None  # $title of the prompts (section 4.5); None outside the library
 
 
 TitleOverrideLookup = Callable[
