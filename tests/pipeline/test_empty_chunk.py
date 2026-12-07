@@ -64,7 +64,7 @@ async def test_an_empty_chunk_warns_with_its_time_range_once(
 
 @pytest.mark.integration
 @pytest.mark.usefixtures("ffmpeg")
-async def test_a_chunk_lost_to_a_repeated_line_completes_the_job_with_a_warning(
+async def test_lesson5_a_chunk_lost_to_a_repeated_credit_line_warns(
     pipeline: Pipeline,
 ) -> None:
     """The reported case through a whole job: the first upload decodes one subtitle-credit line

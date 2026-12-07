@@ -90,7 +90,6 @@ async def test_request_carries_verbose_json_word_granularity_language_and_key(
         {"filename": "chunk_000.flac", "size": len(flac_bytes(10_000)), "duration_ms": 10_000}
     ]
     assert "prompt" not in form
-    assert form["max_context"] == ["0"]  # issue #15: no decoded text carried between windows
 
     transcript = result.transcript
     assert (result.audio_ms, result.model, transcript.language) == (10_000, "large-v3", "fr")
@@ -119,6 +118,15 @@ async def test_prompt_extra_fields_and_temperature_are_sent(
     )
     assert "authorization" not in whisper_client.calls[0].headers
     assert "max_context" not in form  # max_context=0 would silence the prompt
+
+
+async def test_lesson5_requests_carry_max_context_0_against_whisper_cpp_loops(
+    whisper_client: WhisperMock, tmp_path: Path
+) -> None:
+    """Issue #15: no decoded text is carried from one 30-second window into the next, so a
+    hallucinated line cannot repeat to the end of the upload."""
+    await run(RemoteTranscriber(config()), chunk(tmp_path))
+    assert whisper_client.forms[0]["max_context"] == ["0"]
 
 
 async def test_an_extra_field_replaces_the_default_max_context(
