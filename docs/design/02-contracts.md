@@ -444,7 +444,9 @@ class TranscriptionError(Exception):
     retryable: bool  # True for timeouts, 5xx, connection errors
 ```
 
-Remote request: `POST {base_url}{endpoint_path}` multipart with `file` (or `shared_path_field` = mapped path when `shared_path`), `model`, `response_format=verbose_json`, `timestamp_granularities[]=word`, `timestamp_granularities[]=segment`, `temperature`, `language` (ISO 639-1, when `language_hint`), `prompt` (if set), plus `extra_fields`. Header `Authorization: Bearer <api_key>` when set. Client from `core.http.create_client(OutboundPolicy(allow_link_local=...), timeout=httpx2.Timeout(timeout_s, connect=10))`.
+Remote request: `POST {base_url}{endpoint_path}` multipart with `file` (or `shared_path_field` = mapped path when `shared_path`), `model`, `response_format=verbose_json`, `timestamp_granularities[]=word`, `timestamp_granularities[]=segment`, `temperature`, `language` (ISO 639-1, when `language_hint`), `prompt` (if set), `max_context=0` (issue #15), plus `extra_fields`. `max_context=0` stops whisper.cpp from prompting each 30-second window with the text it decoded before, which lets one hallucinated line repeat to the end of the upload; it is left out when a prompt is set (`prompt` or an extra field named `prompt`: the field would silence it) and when the base URL's host is `api.openai.com` (OpenAI documents a fixed field list), and an extra field named `max_context` replaces it. Header `Authorization: Bearer <api_key>` when set. Client from `core.http.create_client(OutboundPolicy(allow_link_local=...), timeout=httpx2.Timeout(timeout_s, connect=10))`.
+
+For the same reason the local backend calls faster-whisper with `condition_on_previous_text=False`. When a chunk it has just transcribed has no segment left after the filter, the transcribe stage adds the job warning `transcript_chunk_empty`, naming the chunk's range as `mm:ss to mm:ss`; a resumed run that reuses the chunk's file does not repeat it.
 
 Hallucination filtering is not done here: the raw `Transcript` keeps `avg_logprob`, `no_speech_prob`, `compression_ratio` and the `segment` stage filters it (`pipeline.segment.filter_segments`).
 

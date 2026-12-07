@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from parlarr.core.health import CheckResult
-from parlarr.core.models import Transcript
+from parlarr.core.models import Transcript, TranscriptSegment
 from parlarr.jobs.payloads import GeneratePayload
 from parlarr.pipeline.stages.transcribe import TranscribeStage, _server_picks
 from parlarr.settings.sections.sources import SourceKind
@@ -90,7 +90,9 @@ class Recorder:
     async def transcribe(self, audio: AudioInput, **kwargs: Any) -> TranscriptionResult:
         ms = audio_duration_ms(audio.path.read_bytes()) if audio.path else None
         self.calls.append((audio, ms))
-        transcript = Transcript(language="fr", duration_ms=None, segments=[])
+        # One segment, so no empty-chunk warning joins the warnings these tests check.
+        segment = TranscriptSegment(start_ms=audio.start_ms, end_ms=audio.end_ms, text=" Salut")
+        transcript = Transcript(language="fr", duration_ms=None, segments=[segment])
         return TranscriptionResult(transcript=transcript, audio_ms=1000, model="whisper-1")
 
     async def aclose(self) -> None:

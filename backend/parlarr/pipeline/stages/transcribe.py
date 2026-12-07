@@ -99,6 +99,15 @@ class TranscribeStage:
                     checkpoint=ctx.checkpoint,
                 )
             ctx.work.write_json(name, result.transcript)  # before the batch is marked done
+            if not result.transcript.segments:
+                # Usually a hallucinated line repeated through the chunk and filtered out
+                # (issue #15). Cached chunks were warned about in the run that wrote them.
+                ctx.warn(
+                    "transcript_chunk_empty",
+                    f"no text kept from {_clock(spec.start_ms)} to {_clock(spec.end_ms)}: the "
+                    "transcription of this part was empty or held only text that the "
+                    "hallucination filter removed",
+                )
             await ctx.record_usage(
                 "transcription",
                 transcriber.name,
@@ -111,6 +120,10 @@ class TranscribeStage:
         transcript = stitch(parts, overlap_ms=overlap_ms)
         ctx.work.write_json("transcript.json", transcript)
         return {"chunks": total, "segments": len(transcript.segments)}
+
+
+def _clock(ms: int) -> str:
+    return f"{ms // 60_000:02d}:{ms // 1000 % 60:02d}"
 
 
 def _server_picks(probe: ProbeResult, index: int | None) -> bool:

@@ -142,7 +142,13 @@ async def test_transcribes_with_settings_and_absolute_times(
     assert (tmp_path / "models").is_dir()
     ((samples, kwargs),) = model.calls
     assert samples == "samples of chunk.flac"
-    assert kwargs == {"language": "fr", "beam_size": 3, "vad_filter": True, "word_timestamps": True}
+    assert kwargs == {
+        "language": "fr",
+        "beam_size": 3,
+        "vad_filter": True,
+        "word_timestamps": True,
+        "condition_on_previous_text": False,  # issue #15: no repeated line through the film
+    }
     transcript = result.transcript
     assert (transcript.language, transcript.duration_ms, result.audio_ms, result.model) == (
         "fr",
