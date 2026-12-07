@@ -5,7 +5,8 @@ and 8)."""
 import asyncio
 import os
 import string
-from collections.abc import Iterable
+import threading
+from collections.abc import Callable, Iterable
 from typing import Literal
 
 from pydantic import Field, field_validator
@@ -67,6 +68,37 @@ ROOT_HINT = (
 )
 
 
+PROBE_TIMEOUT_S = 8.0  # inside the health refresher's 10 s budget
+ROOTS_HUNG = "The library roots did not answer (a network share may be hung)"
+_probe_running = threading.Lock()  # held by the probe thread until its file system calls return
+
+
+async def probe_folders[T](fn: Callable[[], T]) -> T:
+    """Run the blocking folder probe ``fn`` in a worker thread, at most one at a time, and wait
+    at most PROBE_TIMEOUT_S for it. A thread blocked on a hung network share cannot be cancelled,
+    so while an earlier probe still runs no new thread starts: that raises TimeoutError at once,
+    which keeps a hung share from filling the default executor one probe at a time."""
+    if not _probe_running.acquire(blocking=False):
+        raise TimeoutError(ROOTS_HUNG)
+
+    def run() -> T:
+        try:
+            return fn()
+        finally:
+            _probe_running.release()
+
+    try:
+        future = asyncio.get_running_loop().run_in_executor(None, run)
+    except BaseException:
+        _probe_running.release()
+        raise
+    try:
+        async with asyncio.timeout(PROBE_TIMEOUT_S):
+            return await asyncio.shield(future)  # a timeout leaves the thread to finish alone
+    except TimeoutError:
+        raise TimeoutError(ROOTS_HUNG) from None
+
+
 def root_problems(roots: Iterable[str]) -> list[str]:
     """One message per library root Parlarr cannot read or write (blocking: run in a thread)."""
     return [ROOT_PROBLEMS[p].format(root) for root in roots if (p := folder_problem(root))]
@@ -79,7 +111,10 @@ async def check_roots(section: CamelModel) -> CheckResult:
     if not roots:
         message = "No library roots are configured, so every path from Sonarr, Radarr, Bazarr "
         return CheckResult(ok=False, message=message + "and the web UI is rejected")
-    problems = await asyncio.to_thread(root_problems, roots)
+    try:
+        problems = await probe_folders(lambda: root_problems(roots))
+    except TimeoutError:
+        return CheckResult(ok=False, message=ROOTS_HUNG)
     if problems:
         return CheckResult(ok=False, message=f"{'; '.join(problems)}. {ROOT_HINT}")
     count = f"{len(roots)} library roots are" if len(roots) > 1 else "The library root is"

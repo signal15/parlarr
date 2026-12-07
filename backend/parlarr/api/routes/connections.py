@@ -1,7 +1,6 @@
 """Connect tab: connection kinds, CRUD, Test, root folders and webhook info (02-contracts.md
 section 13.1, owner PR-12). Secrets are write-only: read as ``null`` plus ``<field>Set``."""
 
-import asyncio
 from datetime import datetime
 from typing import Annotated, Any, cast
 
@@ -12,7 +11,7 @@ from parlarr.api import auth
 from parlarr.api.deps import general_settings
 from parlarr.api.models import ERROR_RESPONSES
 from parlarr.api.testers import redact_check
-from parlarr.core.errors import BadRequest
+from parlarr.core.errors import BadRequest, Unavailable
 from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
 from parlarr.integrations import connections
@@ -20,7 +19,11 @@ from parlarr.integrations.arr import ArrClient
 from parlarr.integrations.connections import KINDS, ConnectionCategory, ConnectionRow, store
 from parlarr.library.sync import media_paths
 from parlarr.settings import secrets
-from parlarr.settings.sections.media_management import FolderProblem, folder_problem
+from parlarr.settings.sections.media_management import (
+    FolderProblem,
+    folder_problem,
+    probe_folders,
+)
 from parlarr.settings.service import _add_secret_hints
 
 router = APIRouter(prefix="/connections", tags=["connections"], responses=ERROR_RESPONSES)
@@ -205,7 +208,10 @@ async def get_root_folders(id: int) -> list[RootFolderResource]:
     def look() -> tuple[list[bool], list[FolderProblem | None]]:  # file system: in a thread
         return paths.allowed(remotes), [folder_problem(paths.mapped(r)) for r in remotes]
 
-    inside, problems = await asyncio.to_thread(look)
+    try:
+        inside, problems = await probe_folders(look)
+    except TimeoutError as exc:
+        raise Unavailable(str(exc)) from None
     return [
         RootFolderResource(
             path=folder.path,

@@ -3,6 +3,7 @@ PR-15 acceptance 8)."""
 
 import asyncio
 import os
+import threading
 import time
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -20,6 +21,7 @@ from parlarr.core import events, ffmpeg
 from parlarr.core.config import load_bootstrap
 from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
+from parlarr.settings.sections import media_management
 from tests.plugins.app import SetupDone, make_client, running_app
 from tests.plugins.jobs import put_settings, wait_until
 
@@ -319,3 +321,31 @@ async def test_section_test_checks_the_unsaved_library_roots(
     assert none["message"].startswith("No library roots are configured")
     one = (await client.post(url, json={**section, "libraryRoots": [str(tmp_path)]})).json()
     assert (one["ok"], one["message"]) == (True, "The library root is readable and writable")
+
+
+async def test_a_hung_library_root_blocks_at_most_one_worker_thread(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A thread stuck in ``os.path.isdir`` on a hung network share cannot be cancelled. Checks
+    that time out while it still runs report the hung share without starting another thread."""
+    release, calls = threading.Event(), []
+
+    def hung_isdir(path: object) -> bool:
+        calls.append(path)
+        release.wait(10)
+        return True
+
+    monkeypatch.setattr(media_management.os.path, "isdir", hung_isdir)
+    monkeypatch.setattr(media_management, "PROBE_TIMEOUT_S", 0.1)
+    section = media_management.MediaManagementSettings(library_roots=[str(tmp_path)])
+    try:
+        results = [await media_management.check_roots(section) for _ in range(2)]
+    finally:
+        release.set()
+    assert results == [CheckResult(ok=False, message=media_management.ROOTS_HUNG)] * 2
+    assert len(calls) == 1
+
+    async def idle() -> bool:
+        return not media_management._probe_running.locked()
+
+    await wait_until(idle)  # the released thread frees the probe for the next check

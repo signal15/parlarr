@@ -20,6 +20,7 @@ from parlarr.api.models import HealthCheck
 from parlarr.api.routes import health
 from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
+from parlarr.settings.sections import media_management
 from tests.mocks import arr
 from tests.mocks.arr_library import ArrLibrary, MediaSource
 from tests.mocks.notify import GOTIFY_TOKEN, NotifyMock
@@ -277,6 +278,23 @@ async def test_root_folders_report_a_read_only_folder(
         movies.chmod(0o755)
     flags = {f["path"]: (f["readable"], f["writable"]) for f in response.json()}
     assert flags == {"/data/tv": (True, True), "/data/movies": (True, False)}
+
+
+async def test_root_folders_answer_503_while_a_folder_probe_hangs(
+    client: httpx2.AsyncClient, tmp_path: Path, arr_media: MediaSource
+) -> None:
+    """While an earlier probe is stuck on a hung share, the endpoint starts no new thread."""
+    library = ArrLibrary.build(tmp_path / "media", media=arr_media, remote_root="/data")
+    with serve(arr.create_app("sonarr", library, api_key=SONARR_KEY)) as url:
+        saved = await create(client, url)
+        assert media_management._probe_running.acquire(blocking=False)
+        try:
+            response = await client.get(f"/api/v1/connections/{saved['id']}/rootfolders")
+        finally:
+            media_management._probe_running.release()
+    body = response.json()
+    assert (response.status_code, body["code"]) == (503, "unavailable")
+    assert body["message"] == media_management.ROOTS_HUNG
 
 
 async def test_root_folders_upstream_failure_is_502(client: httpx2.AsyncClient) -> None:
