@@ -110,7 +110,7 @@ async def list_cues(
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=500)] = 50,
 ) -> Page[CueResource]:
     """Cues in index order; ``filter=review`` keeps cues flagged for review (low confidence,
-    contamination suspect, transliteration mismatch, fixed source)."""
+    contamination suspect, transliteration mismatch, fixed source, missing gloss)."""
     await _cue_set(id)
     async with session_scope() as session:
         rows = list(

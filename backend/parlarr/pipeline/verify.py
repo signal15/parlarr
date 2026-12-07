@@ -1,13 +1,14 @@
 """Verification of merged cues (spec section 3, stage 8; the prototype's ``merge.py`` checks):
 index ranges, counts, the fuzzy source match that catches batches swapping cues (lesson 7),
-empty fields and runs of one translation repeated over different lines.
+empty fields and runs of one translation repeated over different lines. ``fill_in`` leaves out
+the gloss or transliteration line of a cue that still lacks one (flag ``needs_gloss``).
 """
 
 import difflib
 from collections.abc import Sequence
-from typing import Literal
+from typing import Any, Literal
 
-from parlarr.core.models import CamelModel, Cue
+from parlarr.core.models import CamelModel, Cue, CueFlag
 from parlarr.pipeline.merge import PreparedLike
 from parlarr.settings.sections.processing import VerifyConfig
 
@@ -38,9 +39,29 @@ def source_similarity(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, _letters(a), _letters(b), autojunk=False).ratio()
 
 
+def _empty(cue: Cue) -> list[str]:
+    """Names of the fields left empty. ``lit`` may be empty when no token contains a letter (as
+    in ``translate.batch.validate_batch``) or when the cue is flagged ``needs_gloss``."""
+    glossless = not cue.lit and bool(_letters("".join(cue.tokens)))
+    return [
+        name
+        for name, blank in (
+            ("tokens", not cue.tokens or any(not t.strip() for t in cue.tokens)),
+            (
+                "lit",
+                any(not pair.gloss.strip() for pair in cue.lit)
+                or (glossless and CueFlag.NEEDS_GLOSS not in cue.flags),
+            ),
+            ("natural", not cue.natural.strip()),
+            ("translit", cue.translit is not None and any(not t.strip() for t in cue.translit)),
+        )
+        if blank
+    ]
+
+
 def _structure(cue: Cue) -> list[tuple[IssueCode, str]]:
     """Checks the Cue model already enforces on validation, repeated for cues that bypassed it
-    (stored rows, model_construct)."""
+    (stored rows, model_construct), and the empty fields."""
     found: list[tuple[IssueCode, str]] = []
     bad = [pair.token for pair in cue.lit if not 0 <= pair.token < len(cue.tokens)]
     if bad:
@@ -52,19 +73,39 @@ def _structure(cue: Cue) -> list[tuple[IssueCode, str]]:
                 f"{len(cue.translit)} transliterations for {len(cue.tokens)} tokens",
             )
         )
-    empty = [
-        name
-        for name, blank in (
-            ("tokens", not cue.tokens or any(not t.strip() for t in cue.tokens)),
-            ("lit", not cue.lit or any(not pair.gloss.strip() for pair in cue.lit)),
-            ("natural", not cue.natural.strip()),
-            ("translit", cue.translit is not None and any(not t.strip() for t in cue.translit)),
-        )
-        if blank
-    ]
+    empty = _empty(cue)
     if empty:
         found.append(("empty_field", "empty " + ", ".join(empty)))
     return found
+
+
+def left_out(cue: Cue) -> list[str]:
+    """The lines ``fill_in`` leaves out of ``cue``: "gloss" for an empty or missing gloss line,
+    "transliteration" for a blank or misaligned transliteration."""
+    empty = _empty(cue)
+    misaligned = cue.translit is not None and len(cue.translit) != len(cue.tokens)
+    return [
+        line
+        for line, gone in (
+            ("gloss", "lit" in empty),
+            ("transliteration", "translit" in empty or misaligned),
+        )
+        if gone
+    ]
+
+
+def fill_in(cue: Cue) -> Cue:
+    """``cue`` with the lines ``left_out`` names removed (gloss line: ``lit`` [];
+    transliteration: ``translit`` None) and the flag ``needs_gloss``, so the renderers show the
+    source and the translation and the cue editor asks for the missing line. Empty tokens or an
+    empty translation stay: verification still fails on them."""
+    gone = left_out(cue)
+    update: dict[str, Any] = {"flags": [*cue.flags, CueFlag.NEEDS_GLOSS.value]}
+    if "gloss" in gone:
+        update["lit"] = []
+    if "transliteration" in gone:
+        update["translit"] = None
+    return cue.model_copy(update=update)
 
 
 def verify(
