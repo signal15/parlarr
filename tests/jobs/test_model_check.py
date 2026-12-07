@@ -93,6 +93,18 @@ async def check() -> model_check.ModelCheckResult:
     return await model_check.run(StubContext())  # type: ignore[arg-type]
 
 
+async def model_checks() -> list[Job]:
+    async with session_scope() as session:
+        return list(await session.scalars(sa.select(Job).where(Job.type == "model_check")))
+
+
+async def model_check_finished() -> bool:
+    # The check stores its warning, then notifies, and the worker finishes the job last: wait
+    # for the job, not for the warning (issue #31).
+    checks = await model_checks()
+    return bool(checks) and all(c.status in TERMINAL for c in checks)
+
+
 async def test_retired_model_raises_a_warning_naming_the_newest_of_its_line_and_notifies_once(
     configured: TranslationSettings, anthropic_mock: LlmMockServer, sent: list[Notification]
 ) -> None:
@@ -350,21 +362,13 @@ async def test_model_not_found_pauses_the_job_and_runs_the_check(
         f"model {MODEL} is no longer offered; choose another in Settings → Translation"
     )
 
-    async def check_finished() -> bool:
-        # The check stores its warning, then notifies, and the worker finishes the job last:
-        # wait for the job, not for the warning (issue #31).
-        async with session_scope() as session:
-            statuses = list(
-                await session.scalars(sa.select(Job.status).where(Job.type == "model_check"))
-            )
-        return bool(statuses) and all(status in TERMINAL for status in statuses)
-
-    await wait_for(check_finished)
+    await wait_for(model_check_finished, timeout=10)
+    # A failed check fails here, with its error in the diff.
+    assert [(c.status, c.error_message) for c in await model_checks()] == [
+        (JobStatus.COMPLETED, None)
+    ]
     assert await health.models_check()
     assert len(sent) == 1
-    async with session_scope() as session:
-        checks = list(await session.scalars(sa.select(Job).where(Job.type == "model_check")))
-    assert [c.status for c in checks] == [JobStatus.COMPLETED]
 
 
 @pytest.fixture
@@ -390,7 +394,12 @@ async def test_saving_the_translation_settings_runs_the_check_and_refreshes_heal
     saved = await client.put("/api/v1/settings/translation", json=body)
     assert saved.status_code == 200, saved.text
 
-    async def warned() -> bool:
+    await wait_for(model_check_finished, timeout=10)
+    assert [(c.status, c.error_message) for c in await model_checks()] == [
+        (JobStatus.COMPLETED, None)
+    ]
+
+    async def warned() -> bool:  # health refreshes in the background after the check finishes
         entries = (await client.get("/api/v1/system/health")).json()
         return any(e["source"] == "models" for e in entries)
 
