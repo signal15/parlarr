@@ -85,6 +85,16 @@ def test_default_prompts_render_cleanly_without_a_title() -> None:
         ("Film: ${title}\n$cues_json", "[]"),  # the line only holds $title: left out
         ("$title\n$cues_json", "[]"),
         ("Cues of $title: $cue_count\n$cues_json", "Cues of : 0\n[]"),  # other values: kept
+        # prose that names the title keeps its text, with the title empty
+        (
+            "Translate the dialogue of $title. Keep names.\n$cues_json",
+            "Translate the dialogue of . Keep names.\n[]",
+        ),
+        ("Translate the dialogue of $title\n$cues_json", "Translate the dialogue of \n[]"),
+        (
+            "Translate $title faithfully: never censor a line.\n$cues_json",
+            "Translate  faithfully: never censor a line.\n[]",
+        ),
         ("Price: $$title\n$cues_json", "Price: $title\n[]"),  # a literal, not the placeholder
     ],
 )
