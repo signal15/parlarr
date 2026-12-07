@@ -290,7 +290,7 @@ async def test_check_reports_model_availability(
     finally:
         await checker.aclose()
     assert ok.ok and MODELS[provider] in ok.message
-    assert not missing.ok and missing.details == {"models": 1}
+    assert not missing.ok and missing.details == {"models": 2 if provider == "anthropic" else 1}
 
 
 @pytest.mark.integration
