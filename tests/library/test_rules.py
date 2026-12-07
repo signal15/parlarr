@@ -268,7 +268,10 @@ async def test_lesson10_a_local_server_model_is_not_skipped(
     """Issue #10: a model on an OpenAI-compatible server in the local network (here a compose
     service name) costs nothing, so neither the unknown-price pause nor a per-item limit skips
     its files; the same model behind a public host still has an unknown price."""
-    fake_dns({"ollama": ["172.18.0.3"], "llm.invented.example": ["8.8.8.8"]})
+    # localhost: the PostgreSQL test database is reached by that name.
+    fake_dns(
+        {"ollama": ["172.18.0.3"], "llm.invented.example": ["8.8.8.8"], "localhost": ["127.0.0.1"]}
+    )
     await library.movie("Invented Film")
     local = {"provider": "openai_compatible", "model": "invented-local"}
     await put_settings(

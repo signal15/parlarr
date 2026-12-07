@@ -250,7 +250,10 @@ async def test_system_status_reports_a_local_translation_server(
     client: httpx2.AsyncClient, fake_dns: Callable[[dict[str, list[str]]], None]
 ) -> None:
     """Issue #10: Settings notes that models on a server in the local network cost nothing."""
-    fake_dns({"ollama": ["172.18.0.3"], "llm.invented.example": ["8.8.8.8"]})
+    # localhost: the PostgreSQL test database is reached by that name.
+    fake_dns(
+        {"ollama": ["172.18.0.3"], "llm.invented.example": ["8.8.8.8"], "localhost": ["127.0.0.1"]}
+    )
 
     async def local(base_url: str) -> bool:
         await put_settings("translation", openaiCompatible={"baseUrl": base_url})
