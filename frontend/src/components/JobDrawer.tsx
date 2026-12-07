@@ -5,6 +5,7 @@ import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ACTION_ICONS, useJobActions } from '../features/activity/actions';
+import { PRICE_TABLE } from '../features/activity/budgetBanner';
 import { Cost } from '../features/activity/CostsPage';
 import { availableActions, durationMs, isActive, PRIORITY_LEVELS, useJob, useLedger, type JobDetail, type LedgerEntry, type StageResource } from '../features/activity/data';
 import { errorLabel, formatCount, priorityLabel, stageLabel } from '../features/activity/ui';
@@ -156,6 +157,7 @@ function JobBody({ job, onRemoved }: { job: JobDetail; onRemoved: () => void }) 
     t('activity:drawer.factsTokens', { count: totalTokens, tokens: formatCount(totalTokens) }),
   ].filter(Boolean);
   const pauseReason = job.pauseReason ?? 'user';
+  const priceUnknown = pauseReason === 'price_unknown';
 
   const ledgerColumns: Column<LedgerEntry>[] = [
     { key: 'task', header: t('activity:columns.task'), primary: true, render: (e) => t(`activity:ledger.task.${e.task}`, { defaultValue: e.task }) },
@@ -185,12 +187,24 @@ function JobBody({ job, onRemoved }: { job: JobDetail; onRemoved: () => void }) 
 
       {job.status === 'paused' && (
         <Alert variant="light" icon={<IconPlayerPause size={18} />} styles={alertStyles('warning')} title={t('activity:drawer.pausedTitle')}>
-          {pauseReason === 'model_unavailable' && job.errorMessage && (
-            <Text size="sm" mb={4} style={{ overflowWrap: 'anywhere' }}>
-              {job.errorMessage}
-            </Text>
+          {priceUnknown && job.progressMessage ? (
+            // The worker names the model: "No price for <model> in the price table".
+            <Text size="sm">{t('activity:drawer.priceUnknown', { reason: job.progressMessage })}</Text>
+          ) : (
+            <>
+              {pauseReason === 'model_unavailable' && job.errorMessage && (
+                <Text size="sm" mb={4} style={{ overflowWrap: 'anywhere' }}>
+                  {job.errorMessage}
+                </Text>
+              )}
+              <Text size="sm">{t(`activity:drawer.pausedBecause.${pauseReason}`, { defaultValue: t(`enums:pauseReason.${pauseReason}`, { defaultValue: pauseReason }) })}</Text>
+            </>
           )}
-          <Text size="sm">{t(`activity:drawer.pausedBecause.${pauseReason}`, { defaultValue: t(`enums:pauseReason.${pauseReason}`, { defaultValue: pauseReason }) })}</Text>
+          {priceUnknown && (
+            <Anchor component={Link} to={PRICE_TABLE} size="sm" fw={500} underline="always" c="var(--parlarr-text)">
+              {t('activity:drawer.openPriceTable')}
+            </Anchor>
+          )}
           {pauseReason === 'model_unavailable' && (
             <Button component={Link} to="/settings/translation" size="xs" mt="sm">
               {t('activity:drawer.openTranslationSettings')}

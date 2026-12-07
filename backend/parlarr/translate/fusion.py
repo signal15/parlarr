@@ -270,7 +270,7 @@ def estimate_remaining_microusd(
     """Cost of fusing ``cues`` (budget check before each batch): per batch the system prompt,
     per cue both texts in and the subtitle-length text out (the section 4.6 fusion formula,
     with the real texts instead of an average)."""
-    price = find_price(settings.price_table, ref)
+    price = find_price(settings, ref)
     if price is None:
         return None
     if not cues:

@@ -178,8 +178,11 @@ _CAP_SCOPES: dict[PauseReason, Literal["job", "daily", "monthly", "price_unknown
 
 def _budget_pause(exc: BudgetPaused) -> dict[str, Any]:
     """Daily and monthly pauses carry the end of their window in ``not_before``: the
-    scheduler's ``budget_window`` check resumes them from then on (section 4.10)."""
+    scheduler's ``budget_window`` check resumes them from then on (section 4.10). A
+    ``price_unknown`` pause names the model in the progress message."""
     values: dict[str, Any] = {"status": JobStatus.PAUSED, "pause_reason": exc.reason}
+    if exc.reason is PauseReason.PRICE_UNKNOWN and exc.model:
+        values["progress_message"] = f"No price for {exc.model} in the price table"
     if exc.reason is PauseReason.BUDGET_DAILY:
         values["not_before"] = day_window(payloads.now())[1]
     elif exc.reason is PauseReason.BUDGET_MONTHLY:
@@ -196,6 +199,7 @@ def _cap_reached(job: Job, exc: BudgetPaused) -> events.BudgetCapReached:
         estimate_usd=decision.estimate_usd if decision else None,
         job_id=job.id,
         job_title=job.title,
+        model=exc.model if exc.reason is PauseReason.PRICE_UNKNOWN else None,
     )
 
 

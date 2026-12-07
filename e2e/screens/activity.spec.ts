@@ -106,6 +106,27 @@ test('acceptance 3: budget banner, paused reason and resume with override in the
   await expect(drawer.getByText('Queued').first()).toBeVisible();
 });
 
+test('an unknown price names the model and links banner and drawer to the price table (issue #10)', async ({ page }) => {
+  const title = 'El Jardín de las Horas Lentas (2022)';
+  const api = await mockApi(page, [activity, base]);
+  const paused = activityState(api).jobs.find((j) => j.id === 104);
+  Object.assign(paused ?? {}, { pauseReason: 'price_unknown', progressMessage: 'No price for invented-chat-8b in the price table' });
+  await page.goto('/activity/queue');
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await expect.poll(() => api.socketUrls.length).toBeGreaterThan(0); // events reach open sockets only
+  api.push('budget.cap_reached', { scope: 'price_unknown', limitUsd: null, spentUsd: 0, estimateUsd: null, jobId: 104, jobTitle: title, model: 'invented-chat-8b' });
+  await expect(page.getByText(`A job uses invented-chat-8b, which has no price in the price table. “${title}” is paused.`)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Price table' })).toHaveAttribute('href', '/settings/translation#price-table');
+  await capture(page, 'activity-queue', 'price-unknown');
+
+  await page.getByRole('link', { name: title }).click();
+  const drawer = page.getByRole('dialog', { name: title });
+  await expect(drawer.getByText('No price for invented-chat-8b in the price table. Add its price', { exact: false })).toBeVisible();
+  await expect(drawer.getByRole('link', { name: 'Open the price table' })).toHaveAttribute('href', '/settings/translation#price-table');
+  await capture(page, 'activity-queue', 'price-unknown-drawer');
+});
+
 test('drawer: a job paused because its model is gone names the model and links the translation settings', async ({ page }) => {
   const api = await mockApi(page, [activity, base]);
   await page.goto('/activity/queue');

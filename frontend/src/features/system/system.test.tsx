@@ -28,6 +28,7 @@ const STATUS: SystemStatus = {
   tesseract: { available: true, version: '5.5.0', languages: ['eng', 'fra'] },
   localWhisperAvailable: false,
   transcriptionLeavesLocalNetwork: null,
+  translationServerLocal: false,
   setupWizardCompleted: true,
 };
 

@@ -262,6 +262,35 @@ async def test_unknown_price_is_skipped_while_such_jobs_pause(library: Library) 
     assert (len(enqueued.job_ids), enqueued.skipped) == (1, [])
 
 
+async def test_lesson10_a_local_server_model_is_not_skipped(
+    library: Library, fake_dns: Callable[[dict[str, list[str]]], None]
+) -> None:
+    """Issue #10: a model on an OpenAI-compatible server in the local network (here a compose
+    service name) costs nothing, so neither the unknown-price pause nor a per-item limit skips
+    its files; the same model behind a public host still has an unknown price."""
+    # localhost: the PostgreSQL test database is reached by that name.
+    fake_dns(
+        {"ollama": ["172.18.0.3"], "llm.invented.example": ["8.8.8.8"], "localhost": ["127.0.0.1"]}
+    )
+    await library.movie("Invented Film")
+    local = {"provider": "openai_compatible", "model": "invented-local"}
+    await put_settings(
+        "translation",
+        openaiCompatible={"baseUrl": "https://llm.invented.example/v1"},
+        models={"translation": local},
+    )
+    rule = await make_rule(max_cost_usd_per_item=0.5)
+    skipped = await run(AutoGeneratePayload(trigger="manual", rule_id=rule.id))
+    assert skipped.job_ids == [] and "unknown price" in skipped.skipped[0].reason
+    await put_settings(
+        "translation",
+        openaiCompatible={"baseUrl": "http://ollama:11434/v1"},
+        models={"translation": local},
+    )
+    enqueued = await run(AutoGeneratePayload(trigger="manual", rule_id=rule.id))
+    assert (len(enqueued.job_ids), enqueued.skipped) == (1, [])
+
+
 async def test_global_caps_guard_the_run(library: Library) -> None:
     await library.movie("Invented One")
     await library.movie("Invented Two")

@@ -260,6 +260,8 @@ describe('small components', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sync library' }));
     expect(onClick).toHaveBeenCalled();
     expect(screen.getByRole('toolbar', { name: 'Page actions' })).toBeInTheDocument();
+    // A label on a bare span is prohibited ARIA (axe aria-prohibited-attr): the loader needs a role.
+    expect(screen.getByRole('status', { name: 'Refreshing' })).toBeInTheDocument();
   });
 
   it('PageToolbar collapses extra actions into More below sm', async () => {

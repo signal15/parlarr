@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import pytest
 
@@ -15,6 +16,8 @@ from parlarr.translate.cost import (
     estimate_tokens,
     estimate_translation,
     find_price,
+    is_local_server,
+    refresh_local_server,
 )
 
 SONNET_PATTERN = ModelPrice(
@@ -116,7 +119,7 @@ def test_find_price_prefers_exact_then_longest_pattern() -> None:
     ]
 
     def rate(model: str, provider: str = "anthropic") -> float | None:
-        found = find_price(table, ModelRef(provider=provider, model=model))
+        found = find_price(settings_with(*table), ModelRef(provider=provider, model=model))
         return found.input_per_mtok_usd if found else None
 
     assert rate("claude-sonnet-5-5") == 6
@@ -210,3 +213,106 @@ def test_estimate_remaining_microusd_for_budget_checks() -> None:
         )
         is None
     )
+
+
+# --- issue #10: models on a server in the local network cost nothing by default ---
+
+LOCAL_MODEL = ModelRef(provider="openai_compatible", model="invented-local:8b")
+MILLION = TokenUsage(input_tokens=1_000_000, output_tokens=1_000_000)
+
+
+def on_server(base_url: str, *prices: ModelPrice) -> TranslationSettings:
+    return settings_with(
+        *prices, openai_compatible={"base_url": base_url}, models={"translation": LOCAL_MODEL}
+    )
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "http://127.0.0.1:11434/v1",  # loopback
+        "http://localhost:11434/v1",
+        "http://[::1]:11434/v1",
+        "http://192.168.1.20:1234/v1",  # private IPv4
+        "http://10.0.0.5:8000/v1",
+        "http://100.101.102.103:11434/v1",  # carrier-grade NAT (a tailnet)
+        "http://[fd12:3456::7]:11434/v1",  # IPv6 unique local
+        "http://[::ffff:192.168.1.20]:11434/v1",  # IPv4-mapped
+    ],
+)
+def test_lesson10_a_local_server_costs_nothing(base_url: str) -> None:
+    found = find_price(on_server(base_url), LOCAL_MODEL)
+    assert found is not None and cost_microusd(MILLION, found) == 0
+
+
+def test_a_host_name_resolving_to_the_local_network_costs_nothing(
+    fake_dns: Callable[[dict[str, list[str]]], None],
+) -> None:
+    """A compose service name (``ollama``) resolves to a private address: free."""
+    fake_dns({"ollama": ["172.18.0.3"], "llm.lan": ["192.168.1.9", "fd00::9"]})
+    for url in ("http://ollama:11434/v1", "https://llm.lan/v1"):
+        found = find_price(on_server(url), LOCAL_MODEL)
+        assert found is not None and cost_microusd(MILLION, found) == 0, url
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "",  # no server set
+        "https://llm.invented.example/v1",  # a public address
+        "https://mixed.invented.example/v1",  # one public address is enough
+        "http://unresolvable:11434/v1",
+        "http://169.254.169.254/v1",  # link-local and cloud metadata are not the LAN
+        "http://[2002:808:808::1]/v1",  # 6to4 wraps a public IPv4 address
+        "http://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/v1",  # so does Teredo
+        "https://tunnel.invented.example/v1",  # a name whose only address is 6to4
+    ],
+)
+def test_other_servers_keep_an_unknown_price(
+    base_url: str, fake_dns: Callable[[dict[str, list[str]]], None]
+) -> None:
+    fake_dns(
+        {
+            "llm.invented.example": ["8.8.8.8"],
+            "mixed.invented.example": ["192.168.1.9", "8.8.8.8"],
+            "tunnel.invented.example": ["2002:808:808::1"],
+        }
+    )
+    assert find_price(on_server(base_url), LOCAL_MODEL) is None
+
+
+def test_a_price_row_wins_over_the_local_default() -> None:
+    url = "http://127.0.0.1:11434/v1"
+    row = price("invented-local:*", provider="openai_compatible", input_per_mtok_usd=0.5)
+    assert find_price(on_server(url, row), LOCAL_MODEL) == row
+    # Only OpenAI-compatible models are local: an Anthropic model keeps an unknown price.
+    claude = ModelRef(provider="anthropic", model="invented-claude")
+    assert find_price(on_server(url), claude) is None
+
+
+def test_lesson10_local_estimates_show_zero() -> None:
+    settings = on_server("http://192.168.1.20:11434/v1")
+    estimate = estimate_translation(
+        cue_count=1400, avg_chars=40, settings=settings, translit=False, hybrid=True
+    )
+    assert estimate.price_known and (estimate.cost_usd, estimate.high_usd) == (0, 0)
+    remaining = estimate_remaining_microusd(
+        remaining_cues=10, avg_chars=40, settings=settings, ref=LOCAL_MODEL, translit=False
+    )
+    assert remaining == 0
+
+
+@pytest.mark.anyio
+async def test_the_local_check_is_cached_until_refreshed(
+    fake_dns: Callable[[dict[str, list[str]]], None],
+) -> None:
+    """The price lookups answer from the cache; the async refresh (job start, estimates, status)
+    resolves again in a worker thread, so a server whose container was still starting counts
+    once its name resolves."""
+    url = "http://ollama:11434/v1"
+    assert not is_local_server(url)
+    fake_dns({"ollama": ["172.18.0.3"]})
+    assert not is_local_server(url)  # cached
+    assert await refresh_local_server(url)
+    assert is_local_server(url)
+    assert await refresh_local_server("http://192.168.1.20/v1")  # IP literals need no lookup

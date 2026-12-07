@@ -86,6 +86,19 @@ describe('job drawer', () => {
     expect(translate.getByText('batch 6/8, 1 failed')).toBeInTheDocument();
   });
 
+  it('an unknown-price pause names the model and links to the price table (issue #10)', async () => {
+    const paused = detail({ id: 15, status: 'paused', pauseReason: 'price_unknown', title: 'The Quiet Orchard (2020)', progressMessage: 'No price for invented-chat-8b in the price table' });
+    mockApi({ 'GET /api/v1/jobs/15': json(paused), 'GET /api/v1/costs/ledger': json(page([])) });
+    renderActivity(<></>, '/activity/queue?job=15');
+    const drawer = within(await screen.findByRole('dialog', { name: 'The Quiet Orchard (2020)' }));
+    expect(
+      drawer.getByText(
+        'No price for invented-chat-8b in the price table. Add its price under Settings → Translation → Costs (0 for a free server) and resume, or resume and override the budget to run it at an unknown cost.',
+      ),
+    ).toBeInTheDocument();
+    expect(drawer.getByRole('link', { name: 'Open the price table' })).toHaveAttribute('href', '/settings/translation#price-table');
+  });
+
   it('acceptance 3: a budget-paused job explains why and offers Resume and Resume and override budget', async () => {
     const paused = detail({ id: 13, status: 'paused', pauseReason: 'price_unknown', title: 'The Quiet Orchard (2020)' });
     const { calls } = mockApi({

@@ -705,8 +705,16 @@ The LLM uses the object form of `LitPair` (strict-mode providers do not support 
 ### 4.6 Cost estimation (`translate/cost.py`)
 
 ```python
-def find_price(table: Sequence[ModelPrice], ref: ModelRef) -> ModelPrice | None:
-    """Exact (provider, model) first, then the longest matching fnmatch pattern for that provider."""
+def find_price(settings: TranslationSettings, ref: ModelRef) -> ModelPrice | None:
+    """Exact (provider, model) row of settings.price_table first, then the longest matching fnmatch pattern for that provider. Without a row, an openai_compatible model costs $0 when is_local_server(settings.openai_compatible.base_url)."""
+
+
+def is_local_server(base_url: str) -> bool:
+    """The host resolves only to loopback or private-network addresses (core.http's classification); unresolvable = False. Host names are answered from a cache."""
+
+
+async def refresh_local_server(base_url: str) -> bool:
+    """Resolve the host again in a worker thread and cache it; job start, estimates, system status and the transliteration preview call it before pricing."""
 
 
 def cost_microusd(usage: TokenUsage, price: ModelPrice) -> int:
@@ -963,7 +971,9 @@ class StageContext:
         total: int | None = None,
     ) -> None: ...
     async def checkpoint(self) -> None: ...
-    async def ensure_budget(self, estimate_microusd: int | None) -> None: ...
+    async def ensure_budget(
+        self, estimate_microusd: int | None, model: str | None = None
+    ) -> None: ...
     async def record_usage(
         self,
         task: Literal["translation", "fusion", "review", "transcription"],
@@ -1593,7 +1603,9 @@ class ShutdownRequested(Exception): ...
 
 
 class BudgetPaused(Exception):
-    def __init__(self, reason: PauseReason, decision: BudgetDecision | None = None) -> None: ...
+    def __init__(
+        self, reason: PauseReason, decision: BudgetDecision | None = None, model: str | None = None
+    ) -> None: ...
 
 
 class StageState(CamelModel):
@@ -1639,7 +1651,9 @@ class JobContext(Protocol):
     # raises JobCancelled / JobPauseRequested / ShutdownRequested
     async def checkpoint(self) -> None: ...
     def resource(self, name: Resource) -> AbstractAsyncContextManager[None]: ...
-    async def ensure_budget(self, estimate_microusd: int | None) -> None: ...  # raises BudgetPaused
+    async def ensure_budget(
+        self, estimate_microusd: int | None, model: str | None = None
+    ) -> None: ...  # raises BudgetPaused; model names it in a price_unknown pause
     async def record_usage(self, entry: UsageEntry) -> int | None: ...  # returns cost_microusd
     def warn(self, code: str, message: str, *, stage: str | None = None) -> None: ...
     async def stages(self) -> list[StageState]: ...
@@ -1780,6 +1794,7 @@ class BudgetCapReached(CamelModel):
     estimate_usd: float | None
     job_id: int | None
     job_title: str | None
+    model: str | None = None  # price_unknown: the model without a price
 
 
 class TaskEvent(CamelModel):
@@ -2501,6 +2516,7 @@ class SystemStatus: app_name: str; version: str; python_version: str; platform: 
     tesseract: dict[str, Any]              # {"available": bool, "version": str|None, "languages": [str]}
     local_whisper_available: bool          # importlib.util.find_spec("faster_whisper") is not None
     transcription_leaves_local_network: bool | None   # None until PR-10 wires transcribe.leaves_local_network
+    translation_server_local: bool                     # saved OpenAI-compatible server is local (translate.cost.is_local_server)
     setup_wizard_completed: bool
 class HealthCheck: source: str; type: Literal["ok", "warning", "error"]; message: str   # api/models.py (PR-03)
     # GET /system/health only reads a cache and never makes an outbound call. A background refresher (PR-15)

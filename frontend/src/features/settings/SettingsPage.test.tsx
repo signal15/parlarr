@@ -367,6 +367,29 @@ describe('privacy notice (D14)', () => {
   });
 });
 
+describe('local translation server note (issue #10)', () => {
+  it('says models on the saved local server are free, under the API URL, until the URL is edited', async () => {
+    settingsServer({ 'GET /api/v1/system/status': json({ translationServerLocal: true, port: 9797 }) });
+    renderSettings('translation');
+    const url = await screen.findByDisplayValue('http://ollama.lan:11434/v1'); // the OpenAI-compatible API URL
+    const note = await screen.findByTestId('local-server-note');
+    expect(note).toHaveTextContent('Models on this server are treated as free because it is on your network.');
+    // Right under the API URL: after its input, before the next field (the API key).
+    const [key] = screen.getAllByLabelText('API key').slice(-1);
+    expect(url.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(note.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.type(url, '/other');
+    expect(screen.queryByTestId('local-server-note')).not.toBeInTheDocument();
+  });
+
+  it('is absent for a server outside the local network', async () => {
+    settingsServer();
+    renderSettings('translation');
+    await screen.findByDisplayValue('http://ollama.lan:11434/v1');
+    expect(screen.queryByTestId('local-server-note')).not.toBeInTheDocument();
+  });
+});
+
 describe('unsaved-change guard', () => {
   it('leaving the tab with edits asks first; Cancel stays, Discard leaves', async () => {
     settingsServer();

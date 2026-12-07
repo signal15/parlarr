@@ -77,7 +77,7 @@ class FakeJob:
     def resource(self, name: object) -> contextlib.AbstractAsyncContextManager[None]:
         return contextlib.nullcontext()
 
-    async def ensure_budget(self, estimate_microusd: int | None) -> None:
+    async def ensure_budget(self, estimate_microusd: int | None, model: str | None = None) -> None:
         self.budget.append(estimate_microusd)
         if self.pause_on_budget_call == len(self.budget):
             raise BudgetPaused(PauseReason.BUDGET_JOB)

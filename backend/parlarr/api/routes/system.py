@@ -16,8 +16,10 @@ from parlarr.core.models import CamelModel
 from parlarr.db import migrate
 from parlarr.db.session import get_engine
 from parlarr.settings.sections.transcription import TranscriptionSettings
+from parlarr.settings.sections.translation import TranslationSettings
 from parlarr.settings.service import get_service
 from parlarr.transcribe import leaves_local_network
+from parlarr.translate.cost import refresh_local_server
 
 IS_DOCKER = Path("/.dockerenv").exists()
 router = APIRouter(prefix="/system", tags=["system"], responses=ERROR_RESPONSES)
@@ -41,6 +43,9 @@ class SystemStatus(CamelModel):
     tesseract: dict[str, Any]  # {"available", "version", "languages"}
     local_whisper_available: bool
     transcription_leaves_local_network: bool | None  # None when transcription is off
+    # The saved OpenAI-compatible server is on the local network: its models cost nothing
+    # without a price row (translate.cost.find_price).
+    translation_server_local: bool
     setup_wizard_completed: bool
 
 
@@ -118,5 +123,8 @@ async def get_system_status(request: Request) -> SystemStatus:
         tesseract=app_state.tesseract,
         local_whisper_available=importlib.util.find_spec("faster_whisper") is not None,
         transcription_leaves_local_network=await transcription_leaves_local_network(),
+        translation_server_local=await refresh_local_server(
+            get_service().get_cached(TranslationSettings).openai_compatible.base_url
+        ),
         setup_wizard_completed=auth_state(request).wizard_completed,
     )

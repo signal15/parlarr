@@ -32,6 +32,7 @@ export const SYSTEM_STATUS: SystemStatus = {
   tesseract: {},
   localWhisperAvailable: false,
   transcriptionLeavesLocalNetwork: false,
+  translationServerLocal: false,
   setupWizardCompleted: true,
 };
 

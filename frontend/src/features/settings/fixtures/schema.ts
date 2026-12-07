@@ -185,7 +185,7 @@ export const SECTIONS: SectionSchema[] = [
       allowLinkLocal: bool('Allow link-local addresses.', { default: false, 'x-advanced': true }),
     }),
     OpenAICompatibleProviderConfig: object('OpenAICompatibleProviderConfig', {
-      baseUrl: ref('BaseUrl', { default: '', description: 'e.g. http://ollama:11434/v1; /chat/completions is appended.' }),
+      baseUrl: ref('BaseUrl', { default: '', description: 'e.g. http://ollama:11434/v1; /chat/completions is appended.', 'x-widget': 'openai-base-url' }),
       apiKey: secret('API key, if the server needs one.'),
       structuredOutput: choice(['auto', 'json_schema', 'tools', 'prompt'], 'How structured answers are requested.', { default: 'auto' }),
     }),

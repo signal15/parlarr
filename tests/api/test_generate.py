@@ -2,7 +2,7 @@
 transcription and translation settings testers and ``transcriptionLeavesLocalNetwork``."""
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 
 import httpx2
@@ -244,3 +244,22 @@ async def test_system_status_reports_where_audio_goes(
     await put_settings("transcription", backend="local")
     status = await client.get("/api/v1/system/status")
     assert status.json()["transcriptionLeavesLocalNetwork"] is False
+
+
+async def test_system_status_reports_a_local_translation_server(
+    client: httpx2.AsyncClient, fake_dns: Callable[[dict[str, list[str]]], None]
+) -> None:
+    """Issue #10: Settings notes that models on a server in the local network cost nothing."""
+    # localhost: the PostgreSQL test database is reached by that name.
+    fake_dns(
+        {"ollama": ["172.18.0.3"], "llm.invented.example": ["8.8.8.8"], "localhost": ["127.0.0.1"]}
+    )
+
+    async def local(base_url: str) -> bool:
+        await put_settings("translation", openaiCompatible={"baseUrl": base_url})
+        return bool((await client.get("/api/v1/system/status")).json()["translationServerLocal"])
+
+    assert not await local("")
+    assert await local("http://ollama:11434/v1")
+    assert await local("http://[fd00::5]:1234/v1")
+    assert not await local("https://llm.invented.example/v1")

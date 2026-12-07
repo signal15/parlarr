@@ -41,10 +41,16 @@ class ShutdownRequested(Exception): ...
 
 
 class BudgetPaused(Exception):
-    def __init__(self, reason: PauseReason, decision: BudgetDecision | None = None) -> None:
+    def __init__(
+        self,
+        reason: PauseReason,
+        decision: BudgetDecision | None = None,
+        model: str | None = None,  # the model the estimate was for (names it in price_unknown)
+    ) -> None:
         super().__init__(reason.value)
         self.reason = reason
         self.decision = decision
+        self.model = model
 
 
 class StageState(CamelModel):
@@ -90,7 +96,9 @@ class JobContext(Protocol):
     # raises JobCancelled / JobPauseRequested / ShutdownRequested
     async def checkpoint(self) -> None: ...
     def resource(self, name: Resource) -> AbstractAsyncContextManager[None]: ...
-    async def ensure_budget(self, estimate_microusd: int | None) -> None: ...  # raises BudgetPaused
+    async def ensure_budget(  # raises BudgetPaused
+        self, estimate_microusd: int | None, model: str | None = None
+    ) -> None: ...
     async def record_usage(self, entry: UsageEntry) -> int | None: ...  # returns cost_microusd
     def warn(self, code: str, message: str, *, stage: str | None = None) -> None: ...
     async def stages(self) -> list[StageState]: ...
@@ -387,12 +395,12 @@ class WorkerContext:
     def resource(self, name: Resource) -> AbstractAsyncContextManager[None]:
         return resources.limiter(name)
 
-    async def ensure_budget(self, estimate_microusd: int | None) -> None:
+    async def ensure_budget(self, estimate_microusd: int | None, model: str | None = None) -> None:
         decision = await costs.service.check(
             job_id=self.job_id, estimate_microusd=estimate_microusd, reserve=True
         )
         if not decision.allowed:
-            raise BudgetPaused(_PAUSE_REASONS[decision.scope], decision)
+            raise BudgetPaused(_PAUSE_REASONS[decision.scope], decision, model)
 
     async def record_usage(self, entry: UsageEntry) -> int | None:
         cost = await costs.service.record(entry.model_copy(update={"job_id": self.job_id}))

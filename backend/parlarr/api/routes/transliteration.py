@@ -28,7 +28,7 @@ from parlarr.translate.batch import (
     TranslatedCue,
     TranslitSpec,
 )
-from parlarr.translate.cost import cost_microusd, find_price
+from parlarr.translate.cost import cost_microusd, find_price, refresh_local_server
 from parlarr.transliterate import registry
 from parlarr.transliterate.base import LLM_HINT, LLM_SCHEME
 
@@ -108,7 +108,8 @@ async def model_reading(language: Language, text: str, spec: TranslitSpec) -> Tr
     service = get_service()
     settings = service.get_cached(TranslationSettings)
     ref = settings.models.translation
-    price = find_price(settings.price_table, ref)
+    await refresh_local_server(settings.openai_compatible.base_url)  # resolve off the loop
+    price = find_price(settings, ref)
     # A preview is not a job: job id 0 has no job cap and spends next to nothing.
     decision = await costs.service.check(job_id=0, estimate_microusd=None if price is None else 0)
     if not decision.allowed:
@@ -140,7 +141,7 @@ async def model_reading(language: Language, text: str, spec: TranslitSpec) -> Tr
     # One row per model, as in a job (issue #171): the in-batch review-model fallback is billed
     # under ``review`` at the review model's own price.
     for model, usage in result.usage_by_model or [(ref, result.usage)]:
-        model_price = find_price(settings.price_table, model)
+        model_price = find_price(settings, model)
         await costs.service.record(
             costs.UsageEntry(
                 job_id=None,

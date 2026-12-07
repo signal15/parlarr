@@ -130,4 +130,19 @@ describe('activity event handlers', () => {
     emit('budget.cap_reached', { scope: 'price_unknown', limitUsd: null, spentUsd: 0, estimateUsd: null, jobId: 2, jobTitle: null }, queryClient);
     expect(bannerStore.get().find((b) => b.id === BUDGET_BANNER_ID)?.message).toBe('A job uses a model with no price in the price table.');
   });
+
+  it('an unknown price names the model and links to the price table (issue #10)', () => {
+    const { queryClient } = setup();
+    emit('budget.cap_reached', { scope: 'price_unknown', limitUsd: null, spentUsd: 0, estimateUsd: null, jobId: 2, jobTitle: 'Le Voyage de Mireille (2021)', model: 'invented-chat-8b' }, queryClient);
+    const banner = bannerStore.get().find((b) => b.id === BUDGET_BANNER_ID);
+    expect(banner?.message).toBe('A job uses invented-chat-8b, which has no price in the price table. “Le Voyage de Mireille (2021)” is paused.');
+    const router = createMemoryRouter([{ path: '*', element: <>{banner?.actions}</> }]);
+    render(
+      <MantineProvider env="test">
+        <RouterProvider router={router} />
+      </MantineProvider>,
+    );
+    expect(screen.getByRole('link', { name: 'Price table' })).toHaveAttribute('href', '/settings/translation#price-table');
+    expect(screen.queryByRole('link', { name: 'Budget settings' })).not.toBeInTheDocument();
+  });
 });

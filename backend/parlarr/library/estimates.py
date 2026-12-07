@@ -69,7 +69,7 @@ from parlarr.settings.service import get_service
 from parlarr.sources import ocr
 from parlarr.sources.models import ProbeResult, TrackRef
 from parlarr.sources.sidecars import discover_sidecars
-from parlarr.translate.cost import estimate_cue_count, estimate_translation
+from parlarr.translate.cost import estimate_cue_count, estimate_translation, refresh_local_server
 
 # Without history: a remote whisper-server on a small GPU transcribes about 4x faster than real
 # time, and translation takes about half a second per cue with the default concurrency.
@@ -240,6 +240,7 @@ async def estimate_items(
     adds the transcription time, and Hybrid adds the fusion pass to the cost. ``force_kind``
     and ``force_track`` force the plan as a generate job's payload does."""
     snapshot = live_snapshot()
+    await refresh_local_server(snapshot.translation.openai_compatible.base_url)  # off the loop
     speeds = await history_speeds(session)
     configs = list(
         await session.scalars(

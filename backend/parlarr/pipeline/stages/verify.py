@@ -68,7 +68,8 @@ class VerifyStage:
                     ref=review,
                     translit=plan_b is not None,
                     source_language=language.code,
-                )
+                ),
+                model=review.model,
             )
             translator = await ctx.translator()
             request = batch_request(ctx, subset, [], reference_cues(ctx))

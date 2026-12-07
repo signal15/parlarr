@@ -42,7 +42,7 @@ export function Splash() {
     <Center h="100dvh" data-loading>
       <Stack align="center" gap="lg">
         <Image src={mark} w={72} h={72} alt="" />
-        <Loader size="sm" aria-label={t('common:states.loading')} />
+        <Loader size="sm" role="status" aria-label={t('common:states.loading')} />
       </Stack>
     </Center>
   );

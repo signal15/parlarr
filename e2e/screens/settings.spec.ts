@@ -4,6 +4,7 @@ import { connectionsState, MOCK_ROOTS_WARNING } from '../mocks/fixtures/connecti
 import { lockedUsageSchema, settingsState } from '../mocks/fixtures/settings';
 import { connections } from '../mocks/handlers/connections';
 import { settings } from '../mocks/handlers/settings';
+import { system, systemState } from '../mocks/handlers/system';
 
 /** Settings tabs (03-ui.md §2): route slug and sidebar label. */
 const TABS: [slug: string, label: string][] = [
@@ -57,6 +58,16 @@ test.describe('schema-driven forms', () => {
     await page.goto('/settings/translation');
     await expect(page.getByRole('heading', { level: 2, name: 'Budgets' })).toBeVisible();
     await expect(page.locator('#price-table')).toBeVisible();
+  });
+
+  test('a translation server in the local network is noted as free under its URL (issue #10)', async ({ page }) => {
+    const api = await mockApi(page, [[settings, 'default'], [connections, 'default'], system, base]);
+    systemState(api).status.translationServerLocal = true;
+    await page.goto('/settings/translation');
+    const note = page.getByTestId('local-server-note');
+    await expect(note).toHaveText('Models on this server are treated as free because it is on your network.');
+    await note.scrollIntoViewIfNeeded();
+    await capture(page, 'settings-translation', 'local-server');
   });
 
   test('advanced fields appear with "Show advanced"', async ({ page }) => {

@@ -36,6 +36,7 @@ export function systemStatus(overrides: Partial<SystemStatus> = {}): SystemStatu
     tesseract: { available: true, version: '5.5.0', languages: ['eng', 'fra', 'jpn', 'osd', 'spa'] },
     localWhisperAvailable: true,
     transcriptionLeavesLocalNetwork: false,
+    translationServerLocal: false,
     setupWizardCompleted: true,
     ...overrides,
   };
