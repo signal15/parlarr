@@ -111,6 +111,34 @@ async def test_rejected_key_is_an_upstream_error_without_the_key(
     assert "HTTP 401" in response.json()["message"] and "sk-wrong-key" not in response.text
 
 
+async def test_an_upstream_error_that_echoes_the_typed_key_is_redacted(
+    client: httpx2.AsyncClient, anthropic_mock: LlmMockServer, anthropic_url: str
+) -> None:
+    key = "sk-typed-secret-0123456789"
+    error = {"type": "authentication_error", "message": f"invalid x-api-key {key}"}
+    anthropic_mock.fail("GET /v1/models", status=401, body={"type": "error", "error": error})
+    response = await client.post(
+        URL, params={"provider": "anthropic"}, json=anthropic_body(anthropic_url, key)
+    )
+    assert response.status_code == 502
+    assert key not in response.text and "***" in response.json()["message"]
+
+
+async def test_a_changed_base_url_never_takes_the_stored_key(
+    client: httpx2.AsyncClient, anthropic_mock: LlmMockServer, anthropic_url: str
+) -> None:
+    await put_settings(
+        "translation", anthropic={"api_key": ANTHROPIC_KEY, "base_url": anthropic_url}
+    )
+    body = anthropic_body("https://models.example.invalid", key=None)
+    response = await client.post(URL, params={"provider": "anthropic"}, json=body)
+    assert response.status_code == 422
+    assert response.json()["code"] == "validation_error"
+    [detail] = response.json()["details"]
+    assert (detail["type"], detail["loc"]) == ("secret_required", ["body", "anthropic", "apiKey"])
+    assert anthropic_mock.calls == []
+
+
 async def test_unreachable_provider_is_a_clear_error(client: httpx2.AsyncClient) -> None:
     with socket.socket() as probe:  # a port nothing listens on
         probe.bind(("127.0.0.1", 0))

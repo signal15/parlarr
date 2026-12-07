@@ -87,7 +87,7 @@ describe('model-select', () => {
     expect(priced(section, 'openai_compatible', 'claude-haiku-example')).toBe(false);
   });
 
-  it('a local OpenAI-compatible server needs no price; the provider is the sibling field', async () => {
+  it('a local OpenAI-compatible server gets no price hint; the provider is the sibling field', async () => {
     const { calls } = listServer();
     render({ path: 'models.review.model', initial: 'unpriced-local-model' });
     await waitFor(() => expect(calls).toHaveLength(1));

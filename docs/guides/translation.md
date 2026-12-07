@@ -15,9 +15,10 @@ field asks the provider again. Anthropic models that are deprecated show their r
 retired models are not listed.
 
 A model without an entry in the price table (Settings → Translation → Costs) gets a short hint
-under the field, unless it runs on an OpenAI-compatible server on your own network: while
-**Pause on unknown price** is on (Budgets), jobs that use such a model pause before translating.
-Add a price for it, or resume those jobs and override the budget.
+under the field: while **Pause on unknown price** is on (Budgets), jobs that use such a model pause
+before translating. Add a price for it, or resume those jobs and override the budget. A model on an
+OpenAI-compatible server on your own network gets no hint, but its jobs pause the same way: give it
+a price table entry of 0 to let them run.
 
 ## Retired models
 

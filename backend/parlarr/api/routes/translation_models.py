@@ -36,7 +36,9 @@ EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 class ModelList(CamelModel):
     provider: ProviderName
     models: list[ModelInfo]
-    # An OpenAI-compatible server on the local network: its models need no price.
+    # An OpenAI-compatible server on the local network: the picker shows no missing-price hint.
+    # Its jobs still pause while Pause on unknown price is on, unless the price table has an
+    # entry for the model (0 is fine).
     local: bool
 
 

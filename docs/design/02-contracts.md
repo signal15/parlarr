@@ -2474,7 +2474,7 @@ class CredentialsUpdate: current_password: str; username: str; new_password: str
 class ApiKeyResponse: api_key: str
 class SectionSchema: name: str; title: str; tab: str; order: int; json_schema: dict[str, Any]   # serialised as "schema"
 class SettingsSchema: tabs: list[str]; sections: list[SectionSchema]
-class ModelList: provider: ProviderName; models: list[ModelInfo]; local: bool   # api/routes/translation_models.py (#11); local = an OpenAI-compatible server on the local network (its models need no price)
+class ModelList: provider: ProviderName; models: list[ModelInfo]; local: bool   # api/routes/translation_models.py (#11); local = an OpenAI-compatible server on the local network (the picker shows no missing-price hint; its jobs still pause on an unknown price unless the price table has an entry, 0 is fine)
 class LanguageResource: code: str; name: str; native_name: str; iso639_2b: str | None; iso639_3: str | None; script: str; rtl: bool; needs_transliteration: bool
 class SystemStatus: app_name: str; version: str; python_version: str; platform: str; is_docker: bool
     start_time: datetime; uptime_seconds: int; url_base: str; port: int; config_dir: str
