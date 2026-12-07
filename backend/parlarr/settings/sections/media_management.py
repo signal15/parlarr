@@ -2,12 +2,16 @@
 overwrite policy and work-directory clean-up (docs/design/01-architecture.md sections 5, 6.2
 and 8)."""
 
+import asyncio
 import os
 import string
+import threading
+from collections.abc import Callable, Iterable
 from typing import Literal
 
 from pydantic import Field, field_validator
 
+from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
 from parlarr.core.paths import PathMapping
 
@@ -31,6 +35,93 @@ def check_pattern(pattern: str) -> str:
                 f"unknown placeholder {{{field}}}; use {', '.join(sorted(PATTERN_FIELDS))}"
             )
     return pattern
+
+
+type FolderProblem = Literal["missing", "unreadable", "not_writable"]
+
+# Docker drops to PUID:PGID with setpriv, so real and effective ids match there; elsewhere the
+# effective ids are the ones that open files.
+EFFECTIVE_IDS = os.access in os.supports_effective_ids
+
+
+def folder_problem(path: str | os.PathLike[str]) -> FolderProblem | None:
+    """What stops this process from using ``path`` as a media folder: it is not a folder it can
+    see, it cannot list it, or it cannot create files in it. ``os.access`` with the effective ids;
+    never creates a file. Blocking (a hung network share stalls it): call it in a thread."""
+    if not os.path.isdir(path):
+        return "missing"
+    if not os.access(path, os.R_OK | os.X_OK, effective_ids=EFFECTIVE_IDS):
+        return "unreadable"
+    if not os.access(path, os.W_OK | os.X_OK, effective_ids=EFFECTIVE_IDS):
+        return "not_writable"
+    return None
+
+
+ROOT_PROBLEMS: dict[FolderProblem, str] = {
+    "missing": "{} does not exist inside Parlarr's container",
+    "unreadable": "Parlarr cannot read {}",
+    "not_writable": "Parlarr cannot write to {}",
+}
+ROOT_HINT = (
+    "Library roots are paths as Parlarr sees them: mount the media at that path in Parlarr's "
+    "container and give the user Parlarr runs as (PUID and PGID) read and write access."
+)
+
+
+PROBE_TIMEOUT_S = 8.0  # inside the health refresher's 10 s budget
+ROOTS_HUNG = "The library roots did not answer (a network share may be hung)"
+_probe_running = threading.Lock()  # held by the probe thread until its file system calls return
+
+
+async def probe_folders[T](fn: Callable[[], T]) -> T:
+    """Run the blocking folder probe ``fn`` in a worker thread, at most one at a time, and wait
+    at most PROBE_TIMEOUT_S in all. A thread blocked on a hung network share cannot be cancelled,
+    so while an earlier probe still runs no new thread starts: the caller waits for it to finish
+    (polling the lock, which starts no thread) and raises TimeoutError only when the deadline
+    passes first. This keeps a hung share from filling the default executor one probe at a time,
+    while overlapping probes of healthy storage both get the real answer."""
+    try:
+        async with asyncio.timeout(PROBE_TIMEOUT_S):
+            # The worker thread releases the lock, possibly after this loop has closed, so poll it.
+            while not _probe_running.acquire(blocking=False):  # noqa: ASYNC110
+                await asyncio.sleep(0.05)
+
+            def run() -> T:
+                try:
+                    return fn()
+                finally:
+                    _probe_running.release()
+
+            try:
+                future = asyncio.get_running_loop().run_in_executor(None, run)
+            except BaseException:
+                _probe_running.release()
+                raise
+            return await asyncio.shield(future)  # a timeout leaves the thread to finish alone
+    except TimeoutError:
+        raise TimeoutError(ROOTS_HUNG) from None
+
+
+def root_problems(roots: Iterable[str]) -> list[str]:
+    """One message per library root Parlarr cannot read or write (blocking: run in a thread)."""
+    return [ROOT_PROBLEMS[p].format(root) for root in roots if (p := folder_problem(root))]
+
+
+async def check_roots(section: CamelModel) -> CheckResult:
+    """Tester of the section (``POST /settings/media_management/test``, the save warning and the
+    health check): every library root must exist, be readable and be writable by Parlarr."""
+    roots = MediaManagementSettings.model_validate(section).library_roots
+    if not roots:
+        message = "No library roots are configured, so every path from Sonarr, Radarr, Bazarr "
+        return CheckResult(ok=False, message=message + "and the web UI is rejected")
+    try:
+        problems = await probe_folders(lambda: root_problems(roots))
+    except TimeoutError:
+        return CheckResult(ok=False, message=ROOTS_HUNG)
+    if problems:
+        return CheckResult(ok=False, message=f"{'; '.join(problems)}. {ROOT_HINT}")
+    count = f"{len(roots)} library roots are" if len(roots) > 1 else "The library root is"
+    return CheckResult(ok=True, message=f"{count} readable and writable")
 
 
 class MediaManagementSettings(CamelModel):

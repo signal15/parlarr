@@ -5,6 +5,7 @@ import {
   type CSSVariablesResolver,
   type MantineColorsTuple,
 } from '@mantine/core';
+import i18n from '../i18n';
 import {
   accent,
   accentScale,
@@ -57,6 +58,14 @@ export const theme = createTheme({
   focusRing: 'auto',
   respectReducedMotion: true,
   cursorType: 'pointer',
+  components: {
+    // notifications.show(): a named close button, and a description that keeps text contrast
+    // under a title (Mantine dims it below 4.5:1 in the light scheme).
+    Notification: {
+      defaultProps: { closeButtonProps: { 'aria-label': i18n.t('common:actions.close') } },
+      styles: { description: { color: 'var(--parlarr-text-secondary)' } },
+    },
+  },
 });
 
 function schemeVariables(scheme: Scheme, colorImpaired: boolean): Record<string, string> {

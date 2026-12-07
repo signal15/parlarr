@@ -2,8 +2,11 @@
 PR-15 acceptance 8)."""
 
 import asyncio
+import os
+import threading
 import time
 from collections.abc import AsyncIterator
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -18,6 +21,7 @@ from parlarr.core import events, ffmpeg
 from parlarr.core.config import load_bootstrap
 from parlarr.core.health import CheckResult
 from parlarr.core.models import CamelModel
+from parlarr.settings.sections import media_management
 from tests.plugins.app import SetupDone, make_client, running_app
 from tests.plugins.jobs import put_settings, wait_until
 
@@ -267,3 +271,99 @@ async def test_disk_check_warns_under_1_gb_and_reports_work_folder_size(
     assert entry.message == f"512.0 MiB free on {config.config_dir}; job work folders use 3.0 MiB"
     Usage.free = 50 * 1024**3
     assert (await health.disk_check(fake_app(config=config)))[0].type == "ok"
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root may read and write any folder")
+async def test_health_reports_each_library_root_parlarr_cannot_use(
+    app: FastAPI, client: httpx2.AsyncClient, tmp_path: Path
+) -> None:
+    """Issue #7: a library root that is not mounted, cannot be read or cannot be written is
+    saved (the UI warns with the section test's result) and reported by the health check, each
+    by name."""
+    good, unreadable, read_only = tmp_path / "good", tmp_path / "unreadable", tmp_path / "ro"
+    missing = tmp_path / "not-mounted"
+    for folder in (good, unreadable, read_only):
+        folder.mkdir()
+    unreadable.chmod(0o300)
+    read_only.chmod(0o555)
+    try:
+        section = (await client.get("/api/v1/settings/media_management")).json()
+        section["libraryRoots"] = [str(p) for p in (good, unreadable, read_only, missing)]
+        test = await client.post("/api/v1/settings/media_management/test", json=section)
+        assert (await client.put("/api/v1/settings/media_management", json=section)).is_success
+        result = {entry.source: entry for entry in await health.refresh(app)}
+    finally:
+        unreadable.chmod(0o755)
+        read_only.chmod(0o755)
+    assert test.json()["ok"] is False
+    entry = result["media_management"]
+    assert entry.type == "error" and entry.message == test.json()["message"]
+    assert f"Parlarr cannot read {unreadable};" in entry.message
+    assert f"Parlarr cannot write to {read_only};" in entry.message
+    assert f"{missing} does not exist inside Parlarr's container." in entry.message
+    assert str(good) not in entry.message
+    assert "PUID and PGID" in entry.message
+
+    missing.mkdir()
+    result = {entry.source: entry for entry in await health.refresh(app)}
+    assert result["media_management"] == HealthCheck(
+        source="media_management", type="ok", message="4 library roots are readable and writable"
+    )
+
+
+async def test_section_test_checks_the_unsaved_library_roots(
+    client: httpx2.AsyncClient, tmp_path: Path
+) -> None:
+    section = (await client.get("/api/v1/settings/media_management")).json()
+    url = "/api/v1/settings/media_management/test"
+    none = (await client.post(url, json={**section, "libraryRoots": []})).json()
+    assert none["ok"] is False
+    assert none["message"].startswith("No library roots are configured")
+    one = (await client.post(url, json={**section, "libraryRoots": [str(tmp_path)]})).json()
+    assert (one["ok"], one["message"]) == (True, "The library root is readable and writable")
+
+
+async def test_a_hung_library_root_blocks_at_most_one_worker_thread(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A thread stuck in ``os.path.isdir`` on a hung network share cannot be cancelled. Checks
+    that time out while it still runs report the hung share without starting another thread."""
+    release, calls = threading.Event(), []
+
+    def hung_isdir(path: object) -> bool:
+        calls.append(path)
+        release.wait(10)
+        return True
+
+    monkeypatch.setattr(media_management.os.path, "isdir", hung_isdir)
+    monkeypatch.setattr(media_management, "PROBE_TIMEOUT_S", 0.1)
+    section = media_management.MediaManagementSettings(library_roots=[str(tmp_path)])
+    try:
+        results = [await media_management.check_roots(section) for _ in range(2)]
+    finally:
+        release.set()
+    assert results == [CheckResult(ok=False, message=media_management.ROOTS_HUNG)] * 2
+    assert len(calls) == 1
+
+    async def idle() -> bool:
+        return not media_management._probe_running.locked()
+
+    await wait_until(idle)  # the released thread frees the probe for the next check
+
+
+async def test_overlapping_checks_of_slow_storage_both_get_the_real_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A second check that starts while the first probe of slow but healthy storage still runs
+    waits for it and then probes, instead of reporting a hung share."""
+    real_isdir = os.path.isdir
+
+    def slow_isdir(path: str) -> bool:
+        time.sleep(0.3)
+        return real_isdir(path)
+
+    monkeypatch.setattr(media_management.os.path, "isdir", slow_isdir)
+    section = media_management.MediaManagementSettings(library_roots=[str(tmp_path)])
+    results = await asyncio.gather(*(media_management.check_roots(section) for _ in range(2)))
+    ok = CheckResult(ok=True, message="The library root is readable and writable")
+    assert results == [ok, ok]

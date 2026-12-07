@@ -8,7 +8,8 @@ recomputes the list at start-up, every 5 minutes and 10 s after ``settings.updat
 1. fixed checks: ffmpeg with libass, tesseract when OCR is enabled, free space on ``/config`` (with
    the size of the job work folders), and one warning per translation model the daily model
    check found missing or deprecated (issue #11; a finished check refreshes the list too);
-2. each ``SECTION_TESTERS`` entry whose section has been saved;
+2. each ``SECTION_TESTERS`` entry whose section has been saved (``media_management`` names every
+   library root that is missing, unreadable or not writable inside Parlarr's container);
 3. each ``HEALTH_SOURCES`` entry (untrusted proxy peers, connections once PR-12 registers them).
 """
 

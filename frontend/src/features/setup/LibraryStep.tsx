@@ -11,6 +11,7 @@ import { toneStyle } from '../../theme/tone';
 import { hostOf } from '../settings/privacy';
 import { FieldRow, SchemaForm } from '../settings/SchemaForm';
 import { initialValue, toPayload, validate, type JsonSchema, type Values } from '../settings/schema';
+import { RootFolderBadges, warnAboutRoots } from '../settings/rootFolders';
 import settingsClasses from '../settings/settings.module.css';
 import { TestResult } from '../settings/TestResult';
 import type { CheckResult, ConnectionCreate, ConnectionKindSchema, ConnectionResource, ConnectionTestRequest, RootFolderResource } from '../settings/types';
@@ -39,7 +40,18 @@ export function useLibraryConnections() {
  */
 export function LibraryStep(props: StepProps) {
   const { t } = useTranslation();
-  const sections = useSections(SPECS);
+  const queryClient = useQueryClient();
+  const loaded = useSections(SPECS);
+  // Saving still works when Parlarr cannot use a root; the warning stays on screen (issue #7).
+  const sections = {
+    ...loaded,
+    save: async () => {
+      const result = await loaded.save();
+      const saved = queryClient.getQueryData<Values>(keys.settings('media_management'));
+      if (result.ok && saved) void warnAboutRoots(saved, t);
+      return result;
+    },
+  };
   const kinds = useQuery({
     queryKey: keys.connectionsSchema(),
     queryFn: ({ signal }) => api.get<ConnectionKindSchema[]>('/connections/schema', undefined, signal),
@@ -143,6 +155,11 @@ function ConnectionCard({ connection, roots, onUseAsRoot }: { connection: Connec
       {folders.data?.map((folder) => {
         const path = folder.localPath ?? folder.path;
         const inRoots = folder.inLibraryRoots || roots.includes(path);
+        // The app reports folder.path; a path mapping may turn it into a different local path.
+        const app = t(`connections:kinds.${connection.kind}.title`, { defaultValue: connection.kind });
+        const hint = !folder.readable
+          ? t(path === folder.path ? 'setup:library.notAccessibleHint' : 'setup:library.notAccessibleMappedHint', { path, remote: folder.path, app })
+          : !folder.writable && t('setup:library.notWritableHint');
         return (
           <div key={folder.path} className={classes.folder} data-testid="setup-root-folder">
             <Box flex="1 1 200px" miw={0}>
@@ -154,24 +171,20 @@ function ConnectionCard({ connection, roots, onUseAsRoot }: { connection: Connec
                   {t('connections:rootFolders.local', { path: folder.localPath })}
                 </Text>
               )}
-              {/* A folder Parlarr cannot read would be rejected as a library root: say what to do instead. */}
-              {!folder.accessible && !inRoots && (
+              {/* Parlarr's own check of the local path: say what to do when it cannot read or write it. */}
+              {hint && (
                 <Text size="xs" c="var(--parlarr-text-secondary)" mt={2}>
-                  {t('setup:library.notAccessibleHint')}
+                  {hint}
                 </Text>
               )}
             </Box>
             <Group gap={6}>
-              {!folder.accessible && (
-                <Badge variant="light" radius="sm" style={toneStyle('danger')}>
-                  {t('connections:rootFolders.notAccessible')}
-                </Badge>
-              )}
+              <RootFolderBadges folder={folder} connection={connection} />
               {inRoots ? (
                 <Badge variant="light" radius="sm" style={toneStyle('success')}>
                   {t('setup:library.inRoots')}
                 </Badge>
-              ) : folder.accessible ? (
+              ) : folder.readable ? (
                 <Button size="compact-xs" className={classes.rootButton} variant="default" leftSection={<IconFolderPlus size={14} />} onClick={() => onUseAsRoot(path)}>
                   {t('setup:library.useAsRoot')}
                 </Button>

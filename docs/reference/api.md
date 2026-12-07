@@ -305,8 +305,8 @@ Responses: `200` [`CheckResult`](#schema-checkresult), `401` [`ErrorResponse`](#
 
 ### `GET /api/v1/connections/{id}/rootfolders`
 
-The app's root folders with their local paths (after path mapping) and whether they lie
-inside Parlarr's library roots.
+The app's root folders with their local paths (after path mapping), whether Parlarr can
+read and write those paths itself, and whether they lie inside Parlarr's library roots.
 
 Authentication: API key.
 
@@ -2209,7 +2209,9 @@ One of: `anthropic`, `openai_compatible`
 |---|---|---|---|
 | `path` | `string` | yes |  |
 | `localPath` | `string` or `null` | yes |  |
-| `accessible` | `boolean` | yes |  |
+| `accessible` | `boolean` | yes | The Sonarr or Radarr app's own flag for the folder. |
+| `readable` | `boolean` | yes | Parlarr itself finds the local path inside its container and can read it. |
+| `writable` | `boolean` | yes | Parlarr itself can create files in the local path. |
 | `inLibraryRoots` | `boolean` | yes |  |
 
 ### `RuleCreate` {#schema-rulecreate}

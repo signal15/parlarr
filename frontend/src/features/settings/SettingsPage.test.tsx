@@ -171,6 +171,21 @@ describe('saving', () => {
     await waitFor(() => expect(queryClient.getQueryData<Values>(keys.settings('ui'))?.theme).toBe('light'));
   });
 
+  it('saving media management warns when Parlarr cannot use a library root; the save still counts (issue #7)', async () => {
+    const show = vi.spyOn(notifications, 'show');
+    const message = "/media/tv does not exist inside Parlarr's container. Library roots are paths as Parlarr sees them.";
+    const server = settingsServer({ 'POST /api/v1/settings/media_management/test': () => json({ ok: false, message, details: {} }) });
+    renderSettings('media-management');
+    await userEvent.click(await screen.findByLabelText('Also write SRT'));
+    await save();
+    await waitFor(() => expect(server.puts).toHaveLength(1));
+    await waitFor(() =>
+      expect(show).toHaveBeenCalledWith(expect.objectContaining({ color: 'yellow', title: 'Parlarr cannot use every library root', message, autoClose: false })),
+    );
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ color: 'teal', message: 'Settings saved' }));
+    show.mockRestore();
+  });
+
   it('Ctrl/Cmd+S saves while typing in a field', async () => {
     const server = settingsServer();
     renderSettings('ui');

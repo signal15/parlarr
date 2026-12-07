@@ -1,9 +1,9 @@
 import type { BazarrCommandInfo, CheckResult, ConnectionKindSchema, ConnectionResource } from '../../../frontend/src/features/settings/types';
-import { MOCK_KINDS, MOCK_ROOT_FOLDERS, mockBazarrCommand, mockConnections, mockWebhook } from '../../../frontend/src/features/settings/fixtures/connections';
+import { MOCK_KINDS, MOCK_ROOT_FOLDERS, MOCK_ROOTS_WARNING, mockBazarrCommand, mockConnections, mockWebhook } from '../../../frontend/src/features/settings/fixtures/connections';
 import type { MockContext, MockHandle } from '../api';
 import { API_KEY } from '../base';
 
-export { MOCK_KINDS, MOCK_ROOT_FOLDERS, mockConnections, mockWebhook };
+export { MOCK_KINDS, MOCK_ROOT_FOLDERS, MOCK_ROOTS_WARNING, mockConnections, mockWebhook };
 
 /** What the connection mocks serve and record. */
 export interface ConnectionsState {

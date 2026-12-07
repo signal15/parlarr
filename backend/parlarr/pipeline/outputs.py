@@ -32,7 +32,11 @@ from parlarr.db.session import dialect_insert
 from parlarr.jobs import payloads
 from parlarr.jobs.context import write_json_atomic
 from parlarr.jobs.payloads import ACTIVE
-from parlarr.settings.sections.media_management import MediaManagementSettings, check_pattern
+from parlarr.settings.sections.media_management import (
+    EFFECTIVE_IDS,
+    MediaManagementSettings,
+    check_pattern,
+)
 from parlarr.settings.sections.output_style import OutputStyleSettings
 from parlarr.settings.service import get_service
 
@@ -197,6 +201,18 @@ def _refusal(
     return ParlarrError(
         f"{path.name} exists; regenerate or allow replacing own files", code="output_exists"
     )
+
+
+def check_writable(folder: Path) -> None:
+    """``output_not_writable`` unless this process may create files in ``folder``: the outputs
+    go there through a temporary file and a rename (blocking; the job's pre-flight runs it in a
+    thread). ``os.access`` with the effective ids; never creates a file."""
+    if not os.access(folder, os.W_OK | os.X_OK, effective_ids=EFFECTIVE_IDS):
+        raise ParlarrError(
+            f"Parlarr cannot create files in the folder of this video ({folder.name}): give the "
+            "user and group Parlarr runs as (PUID and PGID) write access to it, then retry",
+            code="output_not_writable",
+        )
 
 
 async def check_targets(

@@ -544,8 +544,8 @@ export interface paths {
         };
         /**
          * Get Root Folders
-         * @description The app's root folders with their local paths (after path mapping) and whether they lie
-         *     inside Parlarr's library roots.
+         * @description The app's root folders with their local paths (after path mapping), whether Parlarr can
+         *     read and write those paths itself, and whether they lie inside Parlarr's library roots.
          */
         get: operations["get_root_folders"];
         put?: never;
@@ -3276,8 +3276,21 @@ export interface components {
             path: string;
             /** Localpath */
             localPath: string | null;
-            /** Accessible */
+            /**
+             * Accessible
+             * @description The Sonarr or Radarr app's own flag for the folder.
+             */
             accessible: boolean;
+            /**
+             * Readable
+             * @description Parlarr itself finds the local path inside its container and can read it.
+             */
+            readable: boolean;
+            /**
+             * Writable
+             * @description Parlarr itself can create files in the local path.
+             */
+            writable: boolean;
             /** Inlibraryroots */
             inLibraryRoots: boolean;
         };
