@@ -20,7 +20,7 @@ from parlarr.pipeline.models import PreparedCue
 from parlarr.pipeline.stages import StageId
 from parlarr.pipeline.stages.translate import avg_chars, batch_request, reference_cues, unspaced
 from parlarr.pipeline.stages.transliterate import apply_line_b, line_b, vocalized_by_cue
-from parlarr.pipeline.verify import BLOCKING, fill_in, verify
+from parlarr.pipeline.verify import BLOCKING, fill_in, left_out, verify
 from parlarr.translate.cost import estimate_remaining_microusd
 
 _REVIEW = BLOCKING | {"low_similarity", "duplicate_run"}
@@ -92,6 +92,7 @@ class VerifyStage:
             and len(unresolved) <= max(5, len(prepared) * 2 // 100)
             else []
         )
+        gone = {c.index: left_out(c) for c in cues if c.index in filled}
         if filled:
             cues = [fill_in(c) if c.index in filled else c for c in cues]
             report = verify(prepared, cues, config)
@@ -114,10 +115,15 @@ class VerifyStage:
             for c in cues
         ]
         if filled:
+            missing = "; ".join(
+                f"without a {line}: cues {', '.join(str(i) for i in filled if line in gone[i])}"
+                for line in ("gloss", "transliteration")
+                if any(line in gone[i] for i in filled)
+            )
             ctx.warn(
                 "needs_gloss",
-                f"Lines without a gloss, flagged for review: cues {', '.join(map(str, filled))}."
-                " Add the glosses in Review, then re-render.",
+                f"Lines flagged for review, {missing}. Add the missing lines in Review,"
+                " then re-render.",
             )
         ctx.work.write_json("verified.json", cues)
         ctx.work.write_json("verify_report.json", report)

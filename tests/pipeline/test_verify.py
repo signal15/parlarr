@@ -5,7 +5,7 @@ import pytest
 from pydantic import Field
 
 from parlarr.core.models import Cue, CueFlag, LitPair, SourceCue
-from parlarr.pipeline.verify import VerifyIssue, fill_in, source_similarity, verify
+from parlarr.pipeline.verify import VerifyIssue, fill_in, left_out, source_similarity, verify
 from parlarr.settings.sections.processing import VerifyConfig
 
 CUES = Path(__file__).parents[1] / "fixtures" / "cues"
@@ -125,6 +125,9 @@ def test_fill_in_leaves_out_the_gloss_and_transliteration_lines() -> None:
     glossless = cues[0].model_copy(update={"lit": [], "translit": ["boqer"]})
     blank = cues[1].model_copy(update={"translit": ["", "tov"]})  # two tokens, one left blank
     untranslated = cues[2].model_copy(update={"lit": [], "natural": " "})
+    assert [left_out(c) for c in (glossless, blank, untranslated)] == [
+        ["gloss", "transliteration"], ["transliteration"], ["gloss"]
+    ]  # fmt: skip
     filled = [fill_in(c) for c in (glossless, blank, untranslated)]
     assert [(c.lit == [], c.translit is None) for c in filled] == [
         (True, True), (False, True), (True, False)

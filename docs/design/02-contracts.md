@@ -1108,12 +1108,16 @@ def verify(
 ) -> VerifyReport: ...
 
 
+def left_out(cue: Cue) -> list[str]:
+    """The lines fill_in leaves out: "gloss" (empty or missing gloss line), "transliteration" (blank or misaligned)."""
+
+
 def fill_in(cue: Cue) -> Cue:
-    """The cue with an empty gloss line (lit []) and a blank or misaligned transliteration (translit None) left
-    out and the flag needs_gloss. Empty tokens or an empty translation stay (verification still fails)."""
+    """The cue with the lines left_out names removed (gloss line: lit []; transliteration: translit None) and the
+    flag needs_gloss. Empty tokens or an empty translation stay (verification still fails)."""
 ```
 
-Verify stage behaviour (PR-10): blocking issues and `low_similarity`/`duplicate_run` cues are re-translated with the review model in one batch; the cues that still have a blocking issue are asked again, up to two more passes, stopping early when none is left. Each pass runs `checkpoint()` and `ensure_budget()` for its cues only, records its usage (`review`), applies line B and verifies again. Afterwards, when every remaining blocking issue is `empty_field` or `translit_length` and at most max(5, 2 % of the cues) cues have one, those cues go through `fill_in` (gloss line or transliteration line left out, flag `needs_gloss`, listed under "Flagged for review"), the stage adds a `needs_gloss` job warning naming them and `GenerateResult.needs_gloss_count` reports them; cues whose tokens or translation are empty still fail. Any `missing` or `bad_index` issue, or more such cues, fails the job (`validation_failed`). `low_similarity` cues get `contamination_suspect`, `duplicate_run` cues get `low_confidence`. Then the cue set is persisted (`pipeline/cuestore.py`).
+Verify stage behaviour (PR-10): blocking issues and `low_similarity`/`duplicate_run` cues are re-translated with the review model in one batch; the cues that still have a blocking issue are asked again, up to two more passes, stopping early when none is left. Each pass runs `checkpoint()` and `ensure_budget()` for its cues only, records its usage (`review`), applies line B and verifies again. Afterwards, when every remaining blocking issue is `empty_field` or `translit_length` and at most max(5, 2 % of the cues) cues have one, those cues go through `fill_in` (gloss line or transliteration line left out, flag `needs_gloss`, listed under "Flagged for review"), the stage adds a `needs_gloss` job warning naming them and, for each, the missing line (gloss or transliteration) and `GenerateResult.needs_gloss_count` reports them; cues whose tokens or translation are empty still fail. Any `missing` or `bad_index` issue, or more such cues, fails the job (`validation_failed`). `low_similarity` cues get `contamination_suspect`, `duplicate_run` cues get `low_confidence`. Then the cue set is persisted (`pipeline/cuestore.py`).
 
 ### 6.6 Hybrid (PR-18)
 

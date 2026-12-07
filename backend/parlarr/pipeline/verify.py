@@ -79,16 +79,31 @@ def _structure(cue: Cue) -> list[tuple[IssueCode, str]]:
     return found
 
 
-def fill_in(cue: Cue) -> Cue:
-    """``cue`` with an empty gloss line (``lit`` []) and a blank or misaligned transliteration
-    (``translit`` None) left out and the flag ``needs_gloss``, so the renderers show the source
-    and the translation and the cue editor asks for the gloss. Empty tokens or an empty
-    translation stay: verification still fails on them."""
+def left_out(cue: Cue) -> list[str]:
+    """The lines ``fill_in`` leaves out of ``cue``: "gloss" for an empty or missing gloss line,
+    "transliteration" for a blank or misaligned transliteration."""
     empty = _empty(cue)
+    misaligned = cue.translit is not None and len(cue.translit) != len(cue.tokens)
+    return [
+        line
+        for line, gone in (
+            ("gloss", "lit" in empty),
+            ("transliteration", "translit" in empty or misaligned),
+        )
+        if gone
+    ]
+
+
+def fill_in(cue: Cue) -> Cue:
+    """``cue`` with the lines ``left_out`` names removed (gloss line: ``lit`` [];
+    transliteration: ``translit`` None) and the flag ``needs_gloss``, so the renderers show the
+    source and the translation and the cue editor asks for the missing line. Empty tokens or an
+    empty translation stay: verification still fails on them."""
+    gone = left_out(cue)
     update: dict[str, Any] = {"flags": [*cue.flags, CueFlag.NEEDS_GLOSS.value]}
-    if "lit" in empty:
+    if "gloss" in gone:
         update["lit"] = []
-    if "translit" in empty or (cue.translit is not None and len(cue.translit) != len(cue.tokens)):
+    if "transliteration" in gone:
         update["translit"] = None
     return cue.model_copy(update=update)
 

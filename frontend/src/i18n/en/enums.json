@@ -116,7 +116,7 @@
     "contamination_suspect": "Possible mix-up",
     "music": "Music",
     "sdh_stripped": "SDH removed",
-    "needs_gloss": "Add the missing gloss"
+    "needs_gloss": "Gloss or transliteration missing"
   },
   "layout": {
     "inline": "Inline",

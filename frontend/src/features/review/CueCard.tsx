@@ -15,6 +15,8 @@ export interface CueCardProps {
   cue: CueResource;
   unspaced: boolean;
   rtl: boolean;
+  /** The set's language has a transliteration line (line B). */
+  transliterated: boolean;
   /** Output style for the colours; the preview waits for it. */
   style: Pick<OutputStyle, 'palette' | 'naturalColor' | 'glossItalic' | 'sourceBold' | 'spaceUnspacedScripts'> | undefined;
   onDirtyChange: (index: number, dirty: boolean) => void;
@@ -115,20 +117,21 @@ function Preview({ tokens, draft, unspaced, rtl, style }: { tokens: string[]; dr
  * (`Ctrl/Cmd+Enter`, `Esc`). Client checks mirror the server's (lesson 6); 422 details land on
  * the same fields.
  */
-export function CueCard({ cue, unspaced, rtl, style, onDirtyChange, onSaved }: CueCardProps) {
+export function CueCard({ cue, unspaced, rtl, transliterated, style, onDirtyChange, onSaved }: CueCardProps) {
+  const draftFrom = (c: CueResource) => draftOf(c, unspaced, transliterated);
   const palette = style?.palette ?? [];
   const { t } = useTranslation();
   const headingId = useId();
   const save = useSaveCue(cue.cueSetId);
   const [baseline, setBaseline] = useState(cue);
-  const [draft, setDraftState] = useState(() => draftOf(cue, unspaced));
+  const [draft, setDraftState] = useState(() => draftFrom(cue));
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
-  const dirtyOf = (d: Draft) => JSON.stringify(d) !== JSON.stringify(draftOf(baseline, unspaced));
+  const dirtyOf = (d: Draft) => JSON.stringify(d) !== JSON.stringify(draftFrom(baseline));
   const dirty = dirtyOf(draft);
   // A refetch (cueset.updated) replaces the card's cue unless the user is editing it.
   if (cue !== baseline && !dirty) {
     setBaseline(cue);
-    setDraftState(draftOf(cue, unspaced));
+    setDraftState(draftFrom(cue));
   }
   // Every edit tells the page from its change handler, not from an effect, so the page's Back
   // guard is armed before the handler returns and a click right after a keystroke is caught (#149).
@@ -167,7 +170,7 @@ export function CueCard({ cue, unspaced, rtl, style, onDirtyChange, onSaved }: C
   };
   const finalSource = unspaced ? tokens.join('') : draft.text;
 
-  const revert = () => changeDraft(draftOf(baseline, unspaced));
+  const revert = () => changeDraft(draftFrom(baseline));
   const submit = () => {
     if (!dirty || Object.keys(clientErrors).length > 0 || save.isPending) return;
     save.mutate(
@@ -175,7 +178,7 @@ export function CueCard({ cue, unspaced, rtl, style, onDirtyChange, onSaved }: C
       {
         onSuccess: (saved) => {
           setBaseline(saved);
-          setDraftState(draftOf(saved, unspaced));
+          setDraftState(draftFrom(saved));
           onDirtyChange(cue.index, false);
           onSaved(saved);
           notifications.show({ message: t('review:toast.saved', { index: saved.index }) });

@@ -188,6 +188,7 @@ class FakeTranslator:
         self.review_natural: dict[int, str] = {}
         self.review_no_gloss: dict[int, int] = {}  # cue -> how many review answers have no gloss
         self.review_missing: set[int] = set()  # cues the review answers leave out
+        self.review_blank_translit: set[int] = set()  # cues answered with a blank translit
 
     async def translate_batch(self, request: BatchRequest, *, checkpoint: Any) -> BatchResult:
         self.requests.append([c.i for c in request.cues])
@@ -201,6 +202,12 @@ class FakeTranslator:
     async def review_batch(self, request: BatchRequest, *, checkpoint: Any) -> BatchResult:
         self.reviews.append([c.i for c in request.cues])
         cues = [answer(c, self.review_natural.get(c.i)) for c in request.cues]
+        cues = [
+            c.model_copy(update={"translit": ["", *c.tokens[1:]]})
+            if c.i in self.review_blank_translit
+            else c
+            for c in cues
+        ]
         asked = {c.i: sum(c.i in r for r in self.reviews) for c in request.cues}
         return BatchResult(
             cues=[
@@ -386,13 +393,44 @@ async def test_verify_stage_flags_a_few_cues_still_without_a_gloss(
     assert job.warnings == [
         (
             "needs_gloss",
-            "Lines without a gloss, flagged for review: cues 1, 3, 4, 6, 8."
-            " Add the glosses in Review, then re-render.",
+            "Lines flagged for review, without a gloss: cues 1, 3, 4, 6, 8."
+            " Add the missing lines in Review, then re-render.",
         )
     ]
     async with session_scope() as session:
         stored = await load_cues(data["cueSetId"], session)
     assert [c.index for c in stored if CueFlag.NEEDS_GLOSS in c.flags] == sorted(glossless)
+
+
+async def test_verify_stage_names_the_missing_line_in_its_warning(
+    job_db: None, tmp_path: Path
+) -> None:
+    """A cue that keeps a blank transliteration loses its transliteration line, not its
+    glosses, and the warning says which line each flagged cue is missing."""
+    row = await make_job("running", type="generate", lane="media")
+    ctx, job = context(tmp_path, job_id=row.id)
+    cues = prepared(4)
+    ctx.work.write_json("prepared.json", cues)
+    translated = translated_cues(cues, no_gloss={1})
+    translated[2] = translated[2].model_copy(update={"translit": ["", *translated[2].tokens[1:]]})
+    ctx.work.write_json("translated.json", translated)
+    translator = FakeTranslator()
+    translator.review_no_gloss = {1: 99}
+    translator.review_blank_translit = {2}
+    ctx._translator = translator
+    data = await VerifyStage().run(ctx)
+    verified = {c.index: c for c in ctx.work.read_list("verified.json", Cue)}
+    assert (verified[1].lit, verified[1].translit) == ([], None)
+    assert verified[2].lit and verified[2].translit is None
+    assert all(CueFlag.NEEDS_GLOSS in verified[i].flags for i in (1, 2))
+    assert data is not None and data["needsGloss"] == 2
+    assert job.warnings == [
+        (
+            "needs_gloss",
+            "Lines flagged for review, without a gloss: cues 1; without a transliteration:"
+            " cues 2. Add the missing lines in Review, then re-render.",
+        )
+    ]
 
 
 async def test_verify_stage_fails_when_too_many_cues_lack_a_gloss(
