@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from parlarr.core.errors import NotFound, ParlarrError
 from parlarr.core.languages import get_language
 from parlarr.core.logging import log_context
-from parlarr.core.models import Cue
+from parlarr.core.models import Cue, CueFlag
 from parlarr.core.paths import PathNotAllowedError, resolve_within
 from parlarr.db.models.jobs import Job
 from parlarr.db.models.pipeline import CueSet
@@ -292,6 +292,7 @@ async def _result(ctx: StageContext) -> GenerateResult:
         cue_set_id=cue_set_id,
         cue_count=len(cues),
         flagged_count=sum(1 for c in cues if REVIEW_FLAGS.intersection(c.flags)),
+        needs_gloss_count=sum(1 for c in cues if CueFlag.NEEDS_GLOSS in c.flags),
         outputs=outputs,
         cost_usd=to_usd(cost or 0),
     )

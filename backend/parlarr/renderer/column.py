@@ -2,7 +2,8 @@
 transliteration) sits directly beneath it, as in the prototype mockup.
 
 Each token is a column: line A the token, line B its transliteration (when the cue has one),
-line C its glosses (the ``lit`` entries pointing at it, in ``lit`` order). A column is as wide as
+line C its glosses (the ``lit`` entries pointing at it, in ``lit`` order; a cue without any
+glosses has no line C). A column is as wide as
 its widest line, measured with fontTools in the exact font the player will use, plus
 ``column_gap_px``. Columns fill rows greedily up to the maximum width; rows are centred and
 stacked upwards from line D (the natural translation) at ``margin_v``. Right-to-left languages
@@ -129,10 +130,11 @@ def _cue_events(
     if cue.translit:
         lines.append(_Line(style.translit_size, False, False))
         sources.append(cue.translit)
-    lines.append(_Line(style.gloss_size, False, style.gloss_italic))
-    sources.append(
-        [" ".join(p.gloss for p in cue.lit if p.token == i) for i in range(len(cue.tokens))]
-    )
+    if cue.lit:  # a cue without glosses (needs_gloss) has no gloss line or its height
+        lines.append(_Line(style.gloss_size, False, style.gloss_italic))
+        sources.append(
+            [" ".join(p.gloss for p in cue.lit if p.token == i) for i in range(len(cue.tokens))]
+        )
     columns = [
         [
             layout.text(source[i], line) if source[i] else None

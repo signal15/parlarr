@@ -111,6 +111,7 @@ class LlmMockServer(MockServer):
         self.missing: set[int] = set()  # first answer omits the cue
         self.always_invalid: set[int] = set()  # every answer has an out-of-range lit.token
         self.swap_natural: set[int] = set()  # answer carries the next cue's natural line
+        self.no_gloss: dict[int, int] = {}  # cue -> how many of its answers have "lit": []
         self.truncate_after: int | None = None  # answers stop after this many cues
         self.models: list[str] = []  # model id of every answered request
         self.truncated = False  # whether the last answer was cut off
@@ -187,6 +188,8 @@ class LlmMockServer(MockServer):
             }
             if (i in self.bad_lit and first) or i in self.always_invalid:
                 item["lit"].append({"gloss": "extra", "token": len(item["tokens"]) + 1})
+            if self.attempts[i] <= self.no_gloss.get(i, 0):
+                item["lit"] = []
             if i in self.swap_natural:
                 other = cues[(n + 1) % len(cues)]["text"]
                 item["natural"] = translate(other, translit=False, vocalized=False)["natural"]

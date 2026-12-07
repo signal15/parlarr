@@ -51,7 +51,7 @@ def chunk(tmp_path: Path, start_ms: int = 0, end_ms: int = 10_000) -> AudioInput
 
 
 def config(**changes: Any) -> RemoteTranscriptionConfig:
-    return RemoteTranscriptionConfig(base_url=URL, **changes)
+    return RemoteTranscriptionConfig(**{"base_url": URL} | changes)
 
 
 async def run(
@@ -117,6 +117,39 @@ async def test_prompt_extra_fields_and_temperature_are_sent(
         ["true"],
     )
     assert "authorization" not in whisper_client.calls[0].headers
+    assert "max_context" not in form  # max_context=0 would silence the prompt
+
+
+async def test_lesson5_requests_carry_max_context_0_against_whisper_cpp_loops(
+    whisper_client: WhisperMock, tmp_path: Path
+) -> None:
+    """Issue #15: no decoded text is carried from one 30-second window into the next, so a
+    hallucinated line cannot repeat to the end of the upload."""
+    await run(RemoteTranscriber(config()), chunk(tmp_path))
+    assert whisper_client.forms[0]["max_context"] == ["0"]
+
+
+async def test_an_extra_field_replaces_the_default_max_context(
+    whisper_client: WhisperMock, tmp_path: Path
+) -> None:
+    await run(RemoteTranscriber(config(extra_fields={"max_context": "64"})), chunk(tmp_path))
+    assert whisper_client.forms[0]["max_context"] == ["64"]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"prompt": "Margaux, Yanis"},
+        {"extra_fields": {"prompt": "Margaux, Yanis"}},
+        {"base_url": "https://api.openai.com"},
+        {"base_url": "https://API.OpenAI.com:443/"},
+    ],
+)
+async def test_max_context_is_not_sent_with_a_prompt_or_to_openai(
+    whisper_client: WhisperMock, tmp_path: Path, changes: dict[str, Any]
+) -> None:
+    await run(RemoteTranscriber(config(**changes)), chunk(tmp_path))
+    assert "max_context" not in whisper_client.forms[0]
 
 
 @pytest.mark.parametrize(

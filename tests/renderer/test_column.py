@@ -209,6 +209,21 @@ def test_lines_stack_with_their_sizes() -> None:
         assert natural.fields["bgr"] == "FFFFFF"
 
 
+def test_cue_without_glosses_has_no_gloss_line() -> None:
+    """Issue #12: a cue flagged needs_gloss (empty lit) shows its source and transliteration
+    right above the translation: no gloss events and no empty gloss row."""
+    style = OutputStyleSettings(source_size=60, translit_size=30, gloss_size=36, natural_size=44)
+    (first,) = load("he.json")[:1]
+    glossless = first.model_copy(update={"lit": [], "flags": ["needs_gloss"]})
+    by_size = lines(render([glossless], style, "he"), style)
+    assert 36 not in by_size
+    (natural,) = by_size[44]
+    assert {e.y for e in by_size[30]} == {natural.y - 44}  # line B sits right above line D
+    assert len(by_size[60]) == len(first.tokens)
+    bare = lines(render([glossless.model_copy(update={"translit": None})], style, "he"), style)
+    assert sorted(bare) == [44, 60] and {e.y for e in bare[60]} == {natural.y - 44}
+
+
 def test_column_width_is_the_widest_line_plus_the_gap() -> None:
     tokens = ["a", "b"]
     lit = [["a very long gloss", 0], ["b", 1]]
