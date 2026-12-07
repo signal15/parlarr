@@ -2,7 +2,7 @@ import { ActionIcon, Autocomplete, defaultOptionsFilter, Group, Loader, Stack, T
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { request } from '../../../api/client';
 import { keys } from '../../../api/keys';
@@ -35,6 +35,19 @@ export function priced(section: Values | undefined, provider: string, model: str
   });
 }
 
+/**
+ * Whether the provider's connection holds a key typed in this form while its base URL differs from
+ * the one first shown (the saved one): the server sends a typed key wherever the URL points, so a
+ * half-typed address must not receive it. The stored key is bound to its URL on the server.
+ */
+function movesTypedKey(connection: string, initial: string | undefined, provider: Provider): boolean {
+  const name = provider === 'anthropic' ? 'anthropic' : 'openaiCompatible';
+  const now: unknown = JSON.parse(connection);
+  const key = getAt(now, `${name}.apiKey`);
+  const before = initial === undefined ? undefined : getAt(JSON.parse(initial), `${name}.baseUrl`);
+  return typeof key === 'string' && key !== '' && getAt(now, `${name}.baseUrl`) !== before;
+}
+
 interface ModelPickerProps {
   id: string;
   provider: Provider;
@@ -57,7 +70,14 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
   // Only the connection matters; typing a key or URL asks again once the typing pauses. A string,
   // so an equal connection from the next render is no change.
   const current = JSON.stringify({ anthropic: getAt(section, 'anthropic'), openaiCompatible: getAt(section, 'openaiCompatible') });
-  const [connection] = useDebouncedValue(current, 600);
+  const [debounced] = useDebouncedValue(current, 600);
+  const [initial, setInitial] = useState(section === undefined ? undefined : current);
+  if (initial === undefined && section !== undefined) setInitial(current);
+  // The connection the user last asked for (refresh, opening the list): asked at once, never held.
+  const [asked, setAsked] = useState<string | null>(null);
+  const explicit = asked === current;
+  const connection = explicit ? current : debounced;
+  const held = !explicit && movesTypedKey(connection, initial, provider);
   const pending = connection !== current; // an answer for the previous connection is stale
   const list = useQuery({
     queryKey: keys.translationModels(provider, connection),
@@ -68,7 +88,7 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
     },
     staleTime: 5 * 60_000,
     retry: false,
-    enabled: section !== undefined,
+    enabled: section !== undefined && !held,
   });
   const offered = (list.data?.models ?? []).filter((model) => model.lifecycle !== 'retired');
   const byId = new Map(offered.map((model) => [model.id, model]));
@@ -76,7 +96,11 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
   const model = value.trim();
   const reload = () => {
     refresh.current = true;
-    void list.refetch();
+    if (held || pending) setAsked(current);
+    else void list.refetch();
+  };
+  const ask = () => {
+    if (held || pending) setAsked(current);
   };
   const reason = list.error instanceof Error ? list.error.message : ''; // ApiError: the server's message
 
@@ -97,6 +121,7 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
           limit={200}
           maxDropdownHeight={300}
           rightSection={pending || list.isFetching ? <Loader size={14} aria-label={t('models:loading')} data-loading /> : null}
+          onDropdownOpen={ask}
           comboboxProps={{ withinPortal: true }}
           renderOption={({ option }) => {
             const info = byId.get(option.value);
@@ -124,6 +149,11 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
           </ActionIcon>
         </Tooltip>
       </Group>
+      {held && !list.data && (
+        <Text size="xs" c="var(--parlarr-text-secondary)" data-testid="model-list-held">
+          {t('models:held')}
+        </Text>
+      )}
       {list.isError && !pending && (
         <Text size="xs" c="var(--parlarr-text-secondary)" data-testid="model-list-error">
           {t('models:unavailable', { reason })}

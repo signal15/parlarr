@@ -146,5 +146,40 @@ describe('model-select', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Model' }));
     expect(await screen.findByRole('option', { name: /claude-haiku-example/ })).toBeInTheDocument();
   });
+  it('a typed key never goes to a half-typed address: the list waits for an explicit ask', async () => {
+    const sent: Values[] = [];
+    mockApi({
+      [URL_PATH]: async (request) => {
+        sent.push(((await request.json()) as { openaiCompatible: Values }).openaiCompatible);
+        return json(modelList('openai_compatible'));
+      },
+    });
+    function UrlHarness() {
+      const [section, setSection] = useState<Values>(mockSectionValues().translation);
+      const set = (field: string, value: string) =>
+        setSection((prev) => ({ ...prev, openaiCompatible: { ...(prev.openaiCompatible as Values), [field]: value } }));
+      return (
+        <>
+          <label htmlFor="k">Key</label>
+          <input id="k" onChange={(event) => set('apiKey', event.target.value)} />
+          <label htmlFor="u">URL</label>
+          <input id="u" onChange={(event) => set('baseUrl', event.target.value)} />
+          <label htmlFor="m">Model</label>
+          <ModelSelectWidget schema={{}} rootSchema={{}} root={section} path="models.review.model" id="m" labelId="m-label" label="Model" value="local-reviewer-8b" onChange={() => undefined} />
+        </>
+      );
+    }
+    renderUi(<UrlHarness />);
+    await waitFor(() => expect(sent).toHaveLength(1)); // the saved connection, with the stored key
+    await userEvent.type(screen.getByLabelText('Key'), 'sk-typed');
+    await waitFor(() => expect(sent).toHaveLength(2)); // same address: asked once the typing pauses
+    await userEvent.type(screen.getByLabelText('URL'), 'http://10.0.0.1');
+    await new Promise((resolve) => setTimeout(resolve, 900)); // past the debounce
+    expect(sent).toHaveLength(2);
+    expect(screen.getByTestId('model-list-held')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('URL'), '0:8000/v1');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Model' }));
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[2]).toMatchObject({ apiKey: 'sk-typed', baseUrl: 'http://10.0.0.10:8000/v1' });
+  });
 });
-
