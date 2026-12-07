@@ -184,6 +184,24 @@ describe('CopyButtonIcon without the Clipboard API', () => {
     expect(document.querySelector('textarea')).toBeNull();
   });
 
+  it('reports a failure when execCommand throws', async () => {
+    // Some browsers throw instead of returning false, e.g. a SecurityError outside a user gesture.
+    document.execCommand = vi.fn(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    renderUi(
+      <>
+        <Notifications />
+        <CopyButtonIcon value="v" />
+      </>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
+    expect(await screen.findByText('Copy failed: select the text and copy it')).toBeInTheDocument();
+    expect(document.execCommand).toHaveBeenCalledWith('copy');
+    expect(screen.getByRole('button', { name: 'Copy' })).toHaveFocus();
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
   it('prefers the Clipboard API and falls back when writeText is refused', async () => {
     const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new DOMException('denied', 'NotAllowedError'));
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
