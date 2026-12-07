@@ -42,10 +42,15 @@ export function parseCueTime(text: string): number | null {
   return Number(h) * 3_600_000 + Number(m) * 60_000 + Number(s) * 1000 + Number(frac.padEnd(3, '0'));
 }
 
-export function draftOf(cue: CueResource, unspaced: boolean): Draft {
+/**
+ * `transliterated`: the set's language has a transliteration line. A cue flagged `needs_gloss`
+ * whose transliteration the verify stage left out then starts with one empty input per token,
+ * so the editor can add it back.
+ */
+export function draftOf(cue: CueResource, unspaced: boolean, transliterated = false): Draft {
   return {
     text: unspaced ? cue.tokens.join(' ') : cue.source,
-    translit: cue.translit ?? null,
+    translit: cue.translit ?? (transliterated && cue.flags?.includes('needs_gloss') ? cue.tokens.map(() => '') : null),
     lit: cue.lit.map(([gloss, token]) => ({ gloss, token })),
     natural: cue.natural,
     start: formatCueTime(cue.startMs),
@@ -109,7 +114,8 @@ export function toUpdate(draft: Draft, cue: CueResource, unspaced: boolean): Cue
     source: !changed ? cue.source : unspaced ? tokens.join('') : draft.text.trim(),
     tokens,
     // One transliteration per token: withText keeps them with their tokens through a re-split.
-    translit: draft.translit && tokens.map((_, i) => draft.translit?.[i] ?? ''),
+    // All left blank (an offered line not filled in, or every entry cleared): no transliteration.
+    translit: draft.translit?.some((t) => t.trim()) ? tokens.map((_, i) => draft.translit?.[i] ?? '') : null,
     lit: draft.lit.map(({ gloss, token }) => ({ gloss, token: token ?? 0 })),
     natural: draft.natural,
     startMs: parseCueTime(draft.start) ?? cue.startMs,

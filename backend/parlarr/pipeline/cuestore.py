@@ -16,8 +16,11 @@ from parlarr.jobs import payloads
 from parlarr.pipeline.models import MAX_WORD_CHARS, CueUpdate, SourcePlan
 from parlarr.pipeline.outputs import publish_after_commit
 
-# A reviewed cue is no longer low-confidence or suspect; source_fixed and the rest stay.
-_CLEARED_BY_EDIT = frozenset({CueFlag.LOW_CONFIDENCE, CueFlag.CONTAMINATION_SUSPECT})
+# A reviewed cue is no longer low-confidence, suspect or waiting for a gloss; source_fixed and the
+# rest stay.
+_CLEARED_BY_EDIT = frozenset(
+    {CueFlag.LOW_CONFIDENCE, CueFlag.CONTAMINATION_SUSPECT, CueFlag.NEEDS_GLOSS}
+)
 _REQUIRED = ("source", "tokens", "lit", "natural", "start_ms", "end_ms")
 
 
@@ -109,8 +112,9 @@ def _alignment_errors(data: dict[str, Any]) -> list[dict[str, Any]]:
 
 async def update_cue(cue_set_id: int, index: int, update: CueUpdate, session: AsyncSession) -> Cue:
     """Merge the editor's changes into the stored cue, re-validate it, mark it edited and clear
-    ``low_confidence`` and ``contamination_suspect``. ``cue_sets.edited_at`` moves forward, so the
-    set's outputs are out of date until the next render; ``cueset.updated`` follows the commit.
+    ``low_confidence``, ``contamination_suspect`` and ``needs_gloss``. ``cue_sets.edited_at``
+    moves forward, so the set's outputs are out of date until the next render;
+    ``cueset.updated`` follows the commit.
     Raises ``NotFound`` for an unknown set or index and ``ValidationFailed`` (field-level details)
     when the merged cue breaks the alignment rules."""
     cue_set = await session.get(CueSet, cue_set_id)

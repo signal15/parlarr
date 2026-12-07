@@ -98,6 +98,7 @@ export const statusStyles = {
     contamination_suspect: { tone: 'danger', icon: IconAlertOctagon },
     music: { tone: 'neutral', icon: IconMusic },
     sdh_stripped: { tone: 'neutral', icon: IconEarOff },
+    needs_gloss: { tone: 'warning', icon: IconEdit },
   },
 } satisfies Record<string, Record<string, StatusStyle>>;
 

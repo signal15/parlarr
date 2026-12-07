@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping, Sequence
 from string import Template
 from typing import TYPE_CHECKING
@@ -43,7 +44,17 @@ REFERENCE_HEADER = (
 )
 
 
+# A line that holds only ``$title``, optionally after a label such as the default "Title:".
+_TITLE_LINE = re.compile(r"[ \t]*(?:[^$:\n]*:[ \t]*)?\$(?:title|\{title\})[ \t]*\r?\n?")
+
+
 def render(template: str, values: Mapping[str, str]) -> str:
+    """Fill ``template``. Without a title, a line that holds only ``$title`` and an optional
+    label (the default "Title: $title") is left out, so the prompt has no label without a value.
+    Every other line keeps its text, with ``$title`` empty."""
+    if not values.get("title"):
+        lines = template.splitlines(keepends=True)
+        template = "".join(t for t in lines if not _TITLE_LINE.fullmatch(t))
     return Template(template).substitute(values)
 
 
@@ -79,7 +90,7 @@ def template_values(
         "source_language_name": language_name(request.source_language),
         "target_language": request.target_language,
         "target_language_name": language_name(request.target_language),
-        "title": request.title or "an unknown title",
+        "title": request.title or "",  # the library title or nothing, never the file name
         "cue_count": str(len(cues)),
         "cues_json": cues_json(cues),
         "context_json": json.dumps(context, ensure_ascii=False),

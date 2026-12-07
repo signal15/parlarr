@@ -7,6 +7,7 @@
     "continue": "Continue",
     "copied": "Copied",
     "copy": "Copy",
+    "copyFailed": "Copy failed: select the text and copy it",
     "delete": "Delete",
     "dismiss": "Dismiss",
     "hide": "Hide",

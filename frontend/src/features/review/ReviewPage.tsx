@@ -192,6 +192,7 @@ export function ReviewPage() {
             cue={cue}
             unspaced={isUnspaced(language?.script)}
             rtl={language?.rtl ?? false}
+            transliterated={language?.needsTransliteration ?? false}
             style={style.data}
             onDirtyChange={onDirtyChange}
             onSaved={onSaved}

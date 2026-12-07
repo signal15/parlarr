@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from parlarr.core.errors import NotFound, ParlarrError
 from parlarr.core.languages import get_language
 from parlarr.core.logging import log_context
-from parlarr.core.models import Cue
+from parlarr.core.models import Cue, CueFlag
 from parlarr.core.paths import PathNotAllowedError, resolve_within
 from parlarr.db.models.jobs import Job
 from parlarr.db.models.pipeline import CueSet
@@ -33,6 +33,7 @@ from parlarr.jobs.payloads import GeneratePayload, RequestedBy, StageStatus
 from parlarr.pipeline.context import StageContext, WorkDir, load_snapshot
 from parlarr.pipeline.cuestore import load_cues
 from parlarr.pipeline.models import REVIEW_FLAGS, GenerateResult
+from parlarr.pipeline.select import library_title
 from parlarr.pipeline.stages import (
     GENERATE_STAGES,
     RERENDER_STAGES,
@@ -257,6 +258,7 @@ async def run_generate(ctx: JobContext) -> GenerateResult:
         update={"video_path": _canonical(payload, snapshot.media_management.library_roots, trusted)}
     )
     stage_ctx = StageContext(job, payload, snapshot, WorkDir(job.work_dir), trusted=trusted)
+    stage_ctx.title = await library_title(payload.video_path)
     if await queue.is_blocklisted(payload.video_path, payload.language):
         stage_ctx.warn(
             "blocklisted", "This file is on the blocklist; it runs because it was requested"
@@ -292,6 +294,7 @@ async def _result(ctx: StageContext) -> GenerateResult:
         cue_set_id=cue_set_id,
         cue_count=len(cues),
         flagged_count=sum(1 for c in cues if REVIEW_FLAGS.intersection(c.flags)),
+        needs_gloss_count=sum(1 for c in cues if CueFlag.NEEDS_GLOSS in c.flags),
         outputs=outputs,
         cost_usd=to_usd(cost or 0),
     )

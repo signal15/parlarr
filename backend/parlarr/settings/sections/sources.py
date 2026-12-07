@@ -94,7 +94,7 @@ FUSION_TEMPLATE_VARIABLES = (
 # (section modules may not import ``translate``).
 DEFAULT_FUSION_SYSTEM_TEMPLATE = """\
 You prepare $source_language_name subtitle lines for language learners. Every cue arrives from \
-two sources that cover the same moment of $title:
+two sources that cover the same moment:
 
 - "whisper": what speech recognition heard. It has the words that were actually spoken, in the \
 order they were spoken, but it mishears names, slang and rare words and never marks a change of \
@@ -120,7 +120,6 @@ and no fewer. Output only the JSON object.
 
 DEFAULT_FUSION_USER_TEMPLATE = """\
 Title: $title
-
 Combine these $cue_count cues:
 $cues_json
 """

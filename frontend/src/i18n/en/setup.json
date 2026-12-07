@@ -64,7 +64,7 @@
       "anthropic": "Anthropic",
       "openai_compatible": "OpenAI-compatible"
     },
-    "privacy": "Subtitle text is sent to the provider you choose; audio and video never are.",
+    "privacy": "The provider you choose receives the subtitle text and the title of the film or episode from your library, never file names, paths, audio or video.",
     "budgets": "Budgets",
     "budgetsHelp": "Jobs pause when they would spend more than these limits. Leave a field empty for no limit.",
     "model": "Translation model",

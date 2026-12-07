@@ -115,7 +115,8 @@
     "translit_mismatch": "Transliteration mismatch",
     "contamination_suspect": "Possible mix-up",
     "music": "Music",
-    "sdh_stripped": "SDH removed"
+    "sdh_stripped": "SDH removed",
+    "needs_gloss": "Gloss or transliteration missing"
   },
   "layout": {
     "inline": "Inline",

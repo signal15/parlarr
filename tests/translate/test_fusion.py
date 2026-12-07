@@ -129,13 +129,25 @@ def test_prompt_carries_both_texts_per_cue_and_the_rules() -> None:
     values = fusion.template_values(req, req.cues)
     system = fusion.render(req.system_template, values)
     user = fusion.render(req.user_template, values)
-    assert "French" in system and "Invented Film (2021)" in system
+    assert "French" in system
     for rule in ("Whisper's wording", "names", "slang", "speaker", "dashes"):
         assert rule in system, rule
     parsed = fusion_cues(user)
     assert parsed == [{"i": c.i, "subtitle": c.subtitle, "whisper": c.whisper} for c in CUES]
-    assert "Combine these 3 cues" in user
+    assert user.startswith("Title: Invented Film (2021)\nCombine these 3 cues:\n")
     assert json.loads(values["schema_json"]) == FUSION_SCHEMA
+
+
+def test_default_templates_render_cleanly_without_a_title() -> None:
+    """Issue #9: a file outside the library sends no title, and no "Title:" line is left."""
+    req = request().model_copy(update={"title": None})
+    values = fusion.template_values(req, req.cues)
+    system = fusion.render(req.system_template, values)
+    user = fusion.render(req.user_template, values)
+    assert "cover the same moment:" in system
+    assert user.startswith("Combine these 3 cues:\n")
+    for text in (system, user):
+        assert "Title" not in text and "unknown title" not in text
 
 
 def test_default_templates_use_only_fusion_variables() -> None:

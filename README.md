@@ -365,6 +365,15 @@ In Parlarr, set Settings → Transcription → Backend **Remote**, Base URL `htt
 and press **Test**. (A container cannot resolve `.local` Bonjour names; use the address, or map
 the name with `extra_hosts` as the compose overlay does.)
 
+whisper.cpp prompts each 30-second window with the text it decoded before. After a stretch
+without dialogue, that can make it repeat one hallucinated line to the end of the upload; the
+filter removes the line and leaves that part without subtitles. So Parlarr sends `max_context=0`,
+which turns this off, with every request, except when a **Prompt** is set (the field would silence the prompt) or
+the Base URL is the OpenAI API. An entry `max_context` under **Extra form fields** replaces the
+value. If other clients use the same server, start it with `-mc 0` as well, so their requests get
+the same limit (it silences their prompts too). When a part still comes back without text, the
+job shows a warning with its time range.
+
 **4. Start it at login with launchd.** Save this as
 `~/Library/LaunchAgents/local.whisper-server.plist`, with your user name and address:
 
@@ -439,8 +448,9 @@ running whisper-server or speaches.
 
 A language model writes the word-for-word gloss, the alignment and the natural translation of every
 cue. Configure it in Settings → Translation; the model per task (translation, Hybrid fusion,
-review of cues that still fail checks) is chosen there too. Subtitle text goes to the provider you
-choose; audio and video never do.
+review of cues that still fail checks) is chosen there too. The provider you choose receives the
+subtitle text and the title of the film or episode from your library; it never receives file
+names, paths, audio or video.
 
 | Provider | Settings |
 |---|---|
@@ -578,8 +588,10 @@ prints the source plan and the estimate; without `--dry-run` it generates.
 **Can it run without any cloud service?** Yes: transcribe with whisper-server or the local
 backend, and translate with Ollama. Expect lower quality from small local models.
 
-**Does my audio leave my network?** Only if you choose a cloud transcription service. Subtitle
-text goes to the translation provider you configure (none with Ollama).
+**Does my audio leave my network?** Only if you choose a cloud transcription service. The
+translation provider you configure receives the subtitle text and the title of the film or episode
+from your library (nothing leaves your network with Ollama); it never receives file names, paths,
+audio or video.
 
 **Does Parlarr send anything to its developer?** One anonymous ping a day, on by default, so the
 developer can see how many people use Parlarr and which versions to support. It contains a

@@ -1,27 +1,62 @@
-import { ActionIcon, CopyButton, Group, TextInput, Tooltip } from '@mantine/core';
+import { ActionIcon, Group, TextInput, Tooltip } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { IconCheck, IconCopy, IconEye, IconEyeOff } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** Icon button that copies `value` and confirms with a tooltip. */
+/**
+ * Copies `value` and returns whether it worked. Browsers provide `navigator.clipboard` only in
+ * secure contexts (HTTPS, loopback), so it is missing when the app is opened over plain HTTP from
+ * another computer. Then, or when `writeText` rejects, copy the selection of a temporary textarea
+ * with `execCommand('copy')`, which needs no secure context, and give the focus back to `button`.
+ */
+async function copyText(value: string, button: HTMLElement): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    // No clipboard API (TypeError) or writeText was refused: fall back below.
+  }
+  const area = document.createElement('textarea');
+  area.value = value;
+  area.readOnly = true; // no on-screen keyboard on touch screens
+  // Fixed so focusing it does not scroll the page; 12pt so iOS does not zoom in.
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:12pt';
+  document.body.append(area);
+  area.focus();
+  area.select();
+  area.setSelectionRange(0, value.length); // iOS ignores select() on read-only fields
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    // Treated like a false return: the caller reports the failure.
+  }
+  area.remove();
+  button.focus();
+  return copied;
+}
+
+/** Icon button that copies `value` and confirms with a tooltip; a failure shows a notification. */
 export function CopyButtonIcon({ value }: { value: string }) {
   const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = async (event: MouseEvent<HTMLButtonElement>) => {
+    const ok = await copyText(value, event.currentTarget);
+    window.clearTimeout(timer.current);
+    setCopied(ok);
+    if (ok) timer.current = window.setTimeout(() => setCopied(false), 2000);
+    else notifications.show({ color: 'red', message: t('common:actions.copyFailed') });
+  };
+  const label = t(copied ? 'common:actions.copied' : 'common:actions.copy');
   return (
-    <CopyButton value={value} timeout={2000}>
-      {({ copied, copy }) => (
-        <Tooltip label={t(copied ? 'common:actions.copied' : 'common:actions.copy')} withArrow>
-          <ActionIcon
-            variant="subtle"
-            color={copied ? 'teal' : 'gray'}
-            size="sm"
-            onClick={copy}
-            aria-label={t(copied ? 'common:actions.copied' : 'common:actions.copy')}
-          >
-            {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-          </ActionIcon>
-        </Tooltip>
-      )}
-    </CopyButton>
+    <Tooltip label={label} withArrow>
+      <ActionIcon variant="subtle" color={copied ? 'teal' : 'gray'} size="sm" onClick={copy} aria-label={label}>
+        {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+      </ActionIcon>
+    </Tooltip>
   );
 }
 

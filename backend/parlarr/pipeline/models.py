@@ -15,6 +15,7 @@ REVIEW_FLAGS = frozenset(
         CueFlag.CONTAMINATION_SUSPECT,
         CueFlag.TRANSLIT_MISMATCH,
         CueFlag.SOURCE_FIXED,
+        CueFlag.NEEDS_GLOSS,
     }
 )
 
@@ -55,6 +56,7 @@ class GenerateResult(CamelModel):  # jobs.result of a generate job
     cue_set_id: int
     cue_count: int
     flagged_count: int
+    needs_gloss_count: int  # cues flagged needs_gloss (a gloss or transliteration line left out)
     outputs: list[str]  # written paths
     cost_usd: float
 
