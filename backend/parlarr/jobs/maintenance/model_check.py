@@ -7,8 +7,9 @@ are set; empty, they are the translation model) is looked up in its provider's m
 deprecated, is a problem: the health refresher shows each as a warning on System → Status, and
 a problem found for the first time sends one ``model_retirement`` notification. While a model is
 missing, the select stage pauses the jobs that would use it (``model_unavailable``), so they do
-not fail one by one; a run that finds no missing model requeues them with the live translation
-settings (``queue.refresh_translation``). A list that cannot be fetched (no key, no server, an
+not fail one by one; a run that finds the translation and review models offered requeues them
+with the live translation settings (``queue.refresh_translation``), and a job whose Hybrid fusion
+model is still missing pauses again. A list that cannot be fetched (no key, no server, an
 HTTP error) never counts as a missing model: that model keeps what the last run found.
 
 Parlarr never switches models itself: a warning names the newest active model of the same line
@@ -220,13 +221,18 @@ async def requeue_paused() -> int:
 
 
 async def run(ctx: JobContext) -> ModelCheckResult:
-    settings = get_service().get_cached(TranslationSettings)
-    refs = configured(settings)
+    while True:
+        settings = get_service().get_cached(TranslationSettings)
+        refs = configured(settings)
+        lists: dict[str, list[ModelInfo] | None] = {}
+        for provider in dict.fromkeys(ref.provider for _, ref in refs):
+            await ctx.checkpoint()
+            lists[provider] = await _models_of(provider, settings)
+        # A save during the list requests found this run already going (run_task_now dedupes),
+        # so it would run no check of its own: check the saved settings now.
+        if get_service().get_cached(TranslationSettings) == settings:
+            break
     previous = await load_state()
-    lists: dict[str, list[ModelInfo] | None] = {}
-    for provider in dict.fromkeys(ref.provider for _, ref in refs):
-        await ctx.checkpoint()
-        lists[provider] = await _models_of(provider, settings)
     problems: list[ModelProblem] = []
     for task, ref in refs:
         models = lists[ref.provider]
@@ -240,10 +246,12 @@ async def run(ctx: JobContext) -> ModelCheckResult:
     for problem in problems:
         if problem.key not in known:
             await _notify(problem)
-    missing = any(p.status == "missing" for p in problems)
-    return ModelCheckResult(
-        problems=len(problems), resumed=0 if missing else await requeue_paused()
-    )
+    try:  # a model every job uses is missing: each paused job would pause again
+        await ensure_available(settings, hybrid=False)
+    except ModelUnavailable:
+        return ModelCheckResult(problems=len(problems), resumed=0)
+    # A missing Hybrid fusion model pauses only the Hybrid jobs again, at their select stage.
+    return ModelCheckResult(problems=len(problems), resumed=await requeue_paused())
 
 
 async def ensure_available(settings: TranslationSettings, *, hybrid: bool) -> None:

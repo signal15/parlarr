@@ -14,7 +14,14 @@ from pydantic import SecretStr
 
 from parlarr.core import http
 from parlarr.settings.sections.translation import TranslationSettings
-from parlarr.translate.base import LlmProvider, LlmRequest, ModelUnavailable, TranslationError
+from parlarr.translate.base import (
+    LlmProvider,
+    LlmRequest,
+    ModelUnavailable,
+    TransientError,
+    TranslationError,
+)
+from parlarr.translate.providers import anthropic as anthropic_provider
 from parlarr.translate.providers import build_provider
 from parlarr.translate.schema import SCHEMA_NAME, TRANSLATION_SCHEMA
 from tests.corpus import lines
@@ -559,6 +566,40 @@ async def test_anthropic_list_models_keeps_lifecycle_and_asks_for_retired_models
         "active", "deprecated", "retired",
     ]  # fmt: skip
     assert not retired.ok and retired.message == "model claude-gone-0 is not offered"
+
+
+@pytest.mark.integration
+async def test_anthropic_list_models_stops_on_a_server_that_pages_without_end(
+    translation_settings: TranslationSettings, anthropic_mock: LlmMockServer
+) -> None:
+    body = anthropic_models({"id": "m1", "lifecycle": "active"}) | {
+        "has_more": True,
+        "last_id": "m1",
+    }
+    anthropic_mock.fail("GET /v1/models", status=200, body=body, times=None)
+    provider = build_provider("anthropic", translation_settings)
+    try:
+        models = await provider.list_models()
+    finally:
+        await provider.aclose()
+    assert [m.id for m in models] == ["m1"]
+    assert len(anthropic_mock.calls_to("GET", "/v1/models")) == 2  # the repeated page ends it
+
+
+@pytest.mark.integration
+async def test_anthropic_list_models_has_one_deadline_for_every_page(
+    translation_settings: TranslationSettings,
+    anthropic_mock: LlmMockServer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(anthropic_provider, "MODEL_LIST_TIMEOUT_S", 0.3)
+    anthropic_mock.fail("GET /v1/models", kind="timeout", delay_s=2.0, times=None)
+    provider = build_provider("anthropic", translation_settings)
+    try:
+        with pytest.raises(TransientError):
+            await provider.list_models()
+    finally:
+        await provider.aclose()
 
 
 @pytest.mark.integration

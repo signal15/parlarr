@@ -22,9 +22,9 @@ from parlarr.jobs import maintenance, queue, registry
 from parlarr.jobs.context import JobContext
 from parlarr.jobs.maintenance import model_check
 from parlarr.jobs.payloads import JobStatus, JobType, PauseReason, ProbePayload, RequestedBy
-from parlarr.settings.sections.translation import TranslationSettings
+from parlarr.settings.sections.translation import ProviderName, TranslationSettings
 from parlarr.settings.service import get_service
-from parlarr.translate.base import ModelUnavailable
+from parlarr.translate.base import ModelInfo, ModelUnavailable
 from tests.mocks.llm_responder import LlmMockServer
 from tests.plugins.app import SetupDone, make_client
 from tests.plugins.jobs import JobRunner, StubContext, job_row, make_job, wait_status
@@ -207,6 +207,57 @@ async def test_lesson7_choosing_another_model_clears_the_warning_and_requeues_pa
         batches = list(await session.scalars(sa.select(JobBatch).where(JobBatch.job_id == job.id)))
     assert [(b.batch_index, b.status) for b in batches] == [(0, "completed")]
     assert (await job_row(by_user.id)).status == "paused"  # other pauses stay
+
+
+async def test_a_save_during_the_list_request_is_checked_by_the_same_run(
+    configured: TranslationSettings,
+    anthropic_mock: LlmMockServer,
+    sent: list[Notification],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A save while the run waits on its list request finds the run going (``run_task_now``
+    dedupes): the run checks the saved models before it records anything."""
+    paused = await make_job("paused", pause_reason=PauseReason.MODEL_UNAVAILABLE, snapshot={})
+    anthropic_mock.fail("GET /v1/models", status=200, body=RETIRED, times=None)
+    real = model_check._models_of
+    checked: list[str] = []
+
+    async def models_of(
+        provider: ProviderName, settings: TranslationSettings
+    ) -> list[ModelInfo] | None:
+        checked.append(settings.models.translation.model)
+        if len(checked) == 1:  # the user chooses another model while the request is out
+            new = {"translation": {"provider": "anthropic", "model": "claude-next-2"}}
+            await save(configured, models=new)
+        return await real(provider, settings)
+
+    monkeypatch.setattr(model_check, "_models_of", models_of)
+    result = await check()
+    assert checked == [MODEL, "claude-next-2"]
+    assert (result.problems, result.resumed) == (0, 1)
+    assert await health.models_check() == [] and sent == []
+    assert (await job_row(paused.id)).status == "queued"
+
+
+async def test_fixing_one_of_two_missing_models_requeues_the_jobs_that_can_run(
+    configured: TranslationSettings, anthropic_mock: LlmMockServer, sent: list[Notification]
+) -> None:
+    """The translation and fusion models are both gone; the user replaces only the translation
+    model. The jobs are requeued: a non-Hybrid job runs, a Hybrid one pauses again at select."""
+    fusion = {"provider": "anthropic", "model": "claude-gone-fusion"}
+    anthropic_mock.fail("GET /v1/models", status=200, body=RETIRED, times=None)
+    await save(configured, models={"translation": {"provider": "anthropic", "model": MODEL},
+                                   "fusion": fusion})  # fmt: skip
+    assert (await check()).resumed == 0  # the translation model is missing: nothing can run
+    paused = await make_job("paused", pause_reason=PauseReason.MODEL_UNAVAILABLE, snapshot={})
+    await save(
+        configured,
+        models={"translation": {"provider": "anthropic", "model": "claude-next-2"},
+                "fusion": fusion},
+    )  # fmt: skip
+    result = await check()
+    assert (result.problems, result.resumed) == (1, 1)
+    assert (await job_row(paused.id)).status == "queued"
 
 
 async def test_resume_takes_the_live_translation_settings_only_after_a_model_pause(

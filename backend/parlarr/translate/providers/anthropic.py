@@ -21,6 +21,7 @@ a request makes the provider fetch the list: a model it no longer offers raises
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable
 from typing import Literal
 
@@ -51,6 +52,7 @@ from parlarr.translate.base import (
 
 EFFORT: Literal["low"] = "low"
 LIFECYCLES: list[Literal["active", "deprecated", "retired"]] = ["active", "deprecated", "retired"]
+MAX_LISTED_MODELS = 5000  # stop paging past this many models
 _no_effort: set[tuple[str, str]] = set()  # (base URL, model) pairs that reject output_config.effort
 
 
@@ -147,16 +149,24 @@ class AnthropicProvider:
             )
 
     async def list_models(self) -> list[ModelInfo]:
-        return await _guard(self._list_models())
+        # One deadline for every page: a server that keeps answering has_more must not hold the
+        # caller (the models endpoint, the daily check, a job that asks whether its model is gone).
+        try:
+            async with asyncio.timeout(MODEL_LIST_TIMEOUT_S):
+                return await _guard(self._list_models())
+        except TimeoutError as exc:
+            raise TransientError("the model list timed out") from exc
 
     async def _list_models(self) -> list[ModelInfo]:
-        # from_attributes: a proxy behind a custom base URL may leave out the lifecycle fields.
-        return [
-            ModelInfo.model_validate(m, from_attributes=True)
-            async for m in self._client.models.list(
-                lifecycle=LIFECYCLES, limit=1000, timeout=MODEL_LIST_TIMEOUT_S
-            )
-        ]
+        models: dict[str, ModelInfo] = {}
+        async for m in self._client.models.list(
+            lifecycle=LIFECYCLES, limit=1000, timeout=MODEL_LIST_TIMEOUT_S
+        ):
+            if m.id in models or len(models) >= MAX_LISTED_MODELS:
+                break  # a page seen before, or more models than any provider offers
+            # from_attributes: a proxy behind a custom base URL may leave out the lifecycle fields.
+            models[m.id] = ModelInfo.model_validate(m, from_attributes=True)
+        return list(models.values())
 
     async def check(self, model: str) -> CheckResult:
         return await check_model(self, model)
