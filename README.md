@@ -459,10 +459,17 @@ range in brackets is what Parlarr shows before a job (0.7 to 1.5 times the estim
 
 The table is generated from Parlarr's own estimator (`scripts/gen_docs_reference.py`). Hybrid
 mode adds a fusion pass and a transliteration line adds output, so both cost more; retries of
-failing cues add a little. Whisper on your own hardware and Ollama cost nothing; for OpenAI or
-OpenRouter models, add their prices to the price table to get estimates and budgets. Budgets
-(Settings → Translation → Budgets) pause jobs before they spend more than a per-job, daily or
-monthly limit.
+failing cues add a little.
+
+Local servers cost nothing out of the box: Whisper on your own hardware, and every model on an
+OpenAI-compatible server in your network (Ollama, LM Studio, vLLM). A server counts as local when
+its Base URL's host resolves only to loopback or private-network addresses (`localhost`, a LAN
+address or a compose service name such as `ollama`); Settings → Translation then says so under the
+Base URL. OpenAI and OpenRouter models need a row in the price table (Settings → Translation →
+Costs) for estimates and budgets; without one, their jobs pause before the first translation
+request and name the model. A row you add always wins, also for a local server (for example a
+gateway on your network that forwards to a paid API). Budgets (Settings → Translation → Budgets)
+pause jobs before they spend more than a per-job, daily or monthly limit.
 <!-- --8<-- [end:translation] -->
 
 ## Output files
@@ -621,7 +628,7 @@ Start with System → Status (health checks) and System → Logs. The log files 
 | A job fails with `output_modified` | Someone edited Parlarr's file; it is kept. Delete or rename it to let Parlarr write a new one. |
 | Transcription comes back in English or the wrong language | Keep Language hint on (whisper-server otherwise uses its `-l` default, English). |
 | The remote Whisper server is unreachable | Test from the Parlarr host: `curl http://<mac-ip>:8080/`. Check the macOS firewall, the `--host` address and that the Mac is awake. Containers cannot resolve `.local` names. |
-| Jobs are paused | A budget was reached (Activity shows which). Raise the budget or resume the job. |
+| Jobs are paused | A budget was reached, or the model has no price (Activity shows which). Raise the budget, add the model's price in Settings → Translation → Costs (0 for a free server), or resume the job. |
 | No colours in the player | The player simplifies ASS; see Player compatibility. |
 | Column layout overlaps or looks misaligned | The player lacks the font: turn on Embed fonts. |
 <!-- --8<-- [end:troubleshooting] -->

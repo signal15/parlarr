@@ -2473,6 +2473,7 @@ One of: `hybrid`, `embedded`, `sidecar`, `bazarr`, `whisper`, `ocr`
 | `tesseract` | `object` | yes |  |
 | `localWhisperAvailable` | `boolean` | yes |  |
 | `transcriptionLeavesLocalNetwork` | `boolean` or `null` | yes |  |
+| `translationServerLocal` | `boolean` | yes |  |
 | `setupWizardCompleted` | `boolean` | yes |  |
 
 ### `TaskResource` {#schema-taskresource}
