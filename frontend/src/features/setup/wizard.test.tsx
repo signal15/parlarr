@@ -160,13 +160,71 @@ describe('LibraryStep', () => {
     expect(within(folders[2]).getByText('Not accessible from Parlarr')).toBeInTheDocument();
     // A folder Parlarr cannot read cannot become a library root; the row says how to fix it.
     expect(within(folders[2]).queryByRole('button', { name: 'Use as library root' })).not.toBeInTheDocument();
-    expect(within(folders[2]).getByText(/Mount it into the Parlarr container, or add a path mapping below/)).toBeInTheDocument();
+    expect(within(folders[2]).getByText(/Parlarr cannot find or read \/archive\/tv inside its container/)).toBeInTheDocument();
     await userEvent.click(within(folders[1]).getByRole('button', { name: 'Use as library root' }));
     expect(within(folders[1]).getByText('Library root')).toBeInTheDocument();
     await next();
     await waitFor(() => expect(router.state.location.pathname).toBe('/setup/transcription'));
     expect(puts.at(-1)).toMatchObject({ section: 'media_management', body: { libraryRoots: ['/media/tv-kids'] } });
-    expect(writes(calls)).toEqual(['POST /connections/test', 'POST /connections', 'PUT /settings/media_management']);
+    await waitFor(() =>
+      expect(writes(calls)).toEqual(['POST /connections/test', 'POST /connections', 'PUT /settings/media_management', 'POST /settings/media_management/test']),
+    );
+  });
+
+  it("root folders show Parlarr's own check, and the app's flag only as the app's view (issue #7)", async () => {
+    const folders = [
+      // Sonarr reaches it, but Parlarr's container mounts the media elsewhere.
+      { path: '/Video/TV', localPath: '/Video/TV', accessible: true, readable: false, writable: false, inLibraryRoots: false },
+      { path: '/tv', localPath: '/data/media/tv', accessible: true, readable: true, writable: false, inLibraryRoots: false },
+      { path: '/films', localPath: '/data/media/films', accessible: false, readable: true, writable: true, inLibraryRoots: false },
+    ];
+    wizardServer({ overrides: { 'GET /api/v1/connections/1/rootfolders': () => json(folders) } });
+    progress({ languages: 'done' });
+    renderSetup('/setup/library');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Sonarr' }));
+    const form = screen.getByTestId('setup-new-connection');
+    await userEvent.type(within(form).getByRole('textbox', { name: /^URL/ }), 'http://sonarr.lan:8989');
+    await userEvent.click(within(form).getByRole('button', { name: 'Save' }));
+    const [unmounted, readOnly, appView] = await screen.findAllByTestId('setup-root-folder');
+    expect(within(unmounted).getByText('Not accessible from Parlarr')).toBeInTheDocument();
+    expect(within(unmounted).getByText(/Parlarr cannot find or read \/Video\/TV inside its container.*the path Sonarr uses/)).toBeInTheDocument();
+    expect(within(unmounted).queryByRole('button', { name: 'Use as library root' })).not.toBeInTheDocument();
+    expect(within(unmounted).queryByText('Not accessible from Sonarr')).not.toBeInTheDocument();
+    expect(within(readOnly).getByText('Parlarr cannot write here')).toBeInTheDocument();
+    expect(within(readOnly).getByText(/cannot write subtitles into it/)).toBeInTheDocument();
+    expect(within(readOnly).getByRole('button', { name: 'Use as library root' })).toBeInTheDocument();
+    expect(within(appView).getByText('Not accessible from Sonarr')).toBeInTheDocument();
+    expect(within(appView).queryByText('Not accessible from Parlarr')).not.toBeInTheDocument();
+    expect(within(appView).getByRole('button', { name: 'Use as library root' })).toBeInTheDocument();
+  });
+
+  it('saving a library root Parlarr cannot read warns and still moves on (issue #7)', async () => {
+    const show = vi.spyOn(notifications, 'show');
+    const message = '/media/tv-kids does not exist inside Parlarr\'s container. Library roots are paths as Parlarr sees them.';
+    let checked: unknown = null;
+    wizardServer({
+      overrides: {
+        'POST /api/v1/settings/media_management/test': async (request) => {
+          checked = await request.json();
+          return json({ ok: false, message, details: {} });
+        },
+      },
+    });
+    progress({ languages: 'done' });
+    const { router } = renderSetup('/setup/library');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Sonarr' }));
+    const form = screen.getByTestId('setup-new-connection');
+    await userEvent.type(within(form).getByRole('textbox', { name: /^URL/ }), 'http://sonarr.lan:8989');
+    await userEvent.click(within(form).getByRole('button', { name: 'Save' }));
+    const folders = await screen.findAllByTestId('setup-root-folder');
+    await userEvent.click(within(folders[1]).getByRole('button', { name: 'Use as library root' }));
+    await next();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/setup/transcription'));
+    await waitFor(() =>
+      expect(show).toHaveBeenCalledWith(expect.objectContaining({ color: 'yellow', title: 'Parlarr cannot use every library root', message, autoClose: false })),
+    );
+    expect(checked).toMatchObject({ libraryRoots: ['/media/tv-kids'] }); // the saved section
+    show.mockRestore();
   });
 
   it('Enter in the connection form saves the connection, not the step', async () => {

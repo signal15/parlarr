@@ -50,10 +50,11 @@
     "add": "Add {{kind}}",
     "rootFolders": "Root folders",
     "useAsRoot": "Use as library root",
-    "notAccessibleHint": "Parlarr cannot read this folder. Mount it into the Parlarr container, or add a path mapping below that points to where Parlarr sees it.",
+    "notAccessibleHint": "Parlarr cannot find or read {{path}} inside its container. Mount the media at that path in Parlarr's container (the path {{app}} uses), or add a path mapping below that points to where Parlarr sees it.",
+    "notWritableHint": "Parlarr can read this folder but cannot write subtitles into it. Give the user and group Parlarr runs as (PUID and PGID) write access.",
     "inRoots": "Library root",
     "roots": "Library roots and path mappings",
-    "rootsHelp": "Parlarr only reads and writes inside these folders. If Sonarr or Radarr see your media under other paths (for example in another container), add a path mapping.",
+    "rootsHelp": "Library roots are paths as Parlarr sees them inside its own container; Parlarr only reads and writes inside them. If Sonarr or Radarr see your media under other paths (for example /tv while Parlarr mounts it at /data/media/tv), add a path mapping: the remote path is theirs, the local path is Parlarr's.",
     "rootsRequired": "Add at least one library root, or skip this step for now."
   },
   "translation": {

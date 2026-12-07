@@ -124,6 +124,7 @@ test('setup: a fresh instance goes through every step and calls the endpoints in
     'POST /connections/test',
     'POST /connections',
     'PUT /settings/media_management',
+    'POST /settings/media_management/test', // the library roots check behind the save warning
     'POST /settings/transcription/test',
     'PUT /settings/transcription',
     'POST /settings/translation/test',

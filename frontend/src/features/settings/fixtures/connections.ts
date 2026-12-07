@@ -190,9 +190,9 @@ export function mockWebhook(id: number, apiKey: string): WebhookInfo {
 }
 
 export const MOCK_ROOT_FOLDERS: RootFolderResource[] = [
-  { path: '/tv', localPath: '/media/tv', accessible: true, inLibraryRoots: true },
-  { path: '/tv-kids', localPath: '/media/tv-kids', accessible: true, inLibraryRoots: false },
-  { path: '/archive/tv', localPath: null, accessible: false, inLibraryRoots: false },
+  { path: '/tv', localPath: '/media/tv', accessible: true, readable: true, writable: true, inLibraryRoots: true },
+  { path: '/tv-kids', localPath: '/media/tv-kids', accessible: true, readable: true, writable: true, inLibraryRoots: false },
+  { path: '/archive/tv', localPath: null, accessible: false, readable: false, writable: false, inLibraryRoots: false },
 ];
 
 export function mockBazarrCommand(apiKey: string): BazarrCommandInfo {

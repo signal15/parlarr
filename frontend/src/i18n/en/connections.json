@@ -79,6 +79,9 @@
     "empty": "This server reports no root folders.",
     "local": "Parlarr sees it as {{path}}",
     "notAccessible": "Not accessible from Parlarr",
+    "notWritable": "Parlarr cannot write here",
+    "appNotAccessible": "Not accessible from {{app}}",
+    "rootsWarning": "Parlarr cannot use every library root",
     "notInRoots": "Not in library roots",
     "add": "Add to library roots",
     "added": "{{path}} added to the library roots"

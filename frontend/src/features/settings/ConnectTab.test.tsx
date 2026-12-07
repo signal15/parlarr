@@ -1,6 +1,7 @@
+import { notifications } from '@mantine/notifications';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { apiError, json, mockApi, renderRoutes } from '../../test/utils';
 import { MOCK_KINDS, MOCK_ROOT_FOLDERS, mockBazarrCommand, mockConnections, mockWebhook } from './fixtures/connections';
 import { mockSectionValues, mockSettingsSchema } from './fixtures/schema';
@@ -192,16 +193,31 @@ describe('Connect tab', () => {
   });
 
   it('root folders warn and add a folder to the library roots', async () => {
-    const server = connectServer();
+    const show = vi.spyOn(notifications, 'show');
+    const warning = 'Parlarr cannot write to /media/movies. Library roots are paths as Parlarr sees them.';
+    const checked: Values[] = [];
+    const server = connectServer({
+      'POST /api/v1/settings/media_management/test': async (request) => {
+        checked.push((await request.json()) as Values);
+        return json({ ok: false, message: warning, details: {} });
+      },
+    });
     renderConnect();
     await screen.findByRole('button', { name: 'Edit Sonarr' });
     await userEvent.click(screen.getAllByRole('button', { name: 'Root folders' })[0]);
     const dialog = await screen.findByRole('dialog', { name: 'Root folders of Sonarr' });
     expect(await within(dialog).findAllByText('Not in library roots')).toHaveLength(2);
+    // Parlarr's own check decides; the app's flag is labelled as the app's view (issue #7).
     expect(within(dialog).getByText('Not accessible from Parlarr')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getAllByRole('button', { name: 'Add to library roots' })[0]);
-    await waitFor(() => expect(server.writes.map((w) => w.key)).toEqual(['media']));
+    expect(within(dialog).getByText('Not accessible from Sonarr')).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('button', { name: 'Add to library roots' })).toHaveLength(1); // not the unreadable one
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to library roots' }));
+    await waitFor(() => expect(checked).toHaveLength(1));
+    expect(server.writes.map((w) => w.key)).toEqual(['media']);
     expect(server.writes[0].body.libraryRoots).toEqual(['/media/movies', '/media/tv', '/media/tv-kids']);
+    expect(checked[0].libraryRoots).toEqual(['/media/movies', '/media/tv', '/media/tv-kids']);
+    await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ color: 'yellow', title: 'Parlarr cannot use every library root', message: warning, autoClose: false })));
+    show.mockRestore();
   });
 
   it('the Bazarr card shows the copyable command and its variables', async () => {
