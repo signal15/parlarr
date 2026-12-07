@@ -89,7 +89,7 @@ def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     # translate.cost caches whether a host is on the local network; every test starts empty.
     from parlarr.translate import cost
 
-    monkeypatch.setattr(cost, "_local_servers", {})
+    monkeypatch.setattr(cost, "_local_hosts", {})
 
 
 @pytest.fixture

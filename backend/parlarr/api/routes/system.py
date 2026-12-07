@@ -1,6 +1,5 @@
 """System status: versions, database, ffmpeg (incl. libass), tesseract (System → Status)."""
 
-import asyncio
 import importlib.util
 import platform
 from datetime import UTC, datetime
@@ -20,7 +19,7 @@ from parlarr.settings.sections.transcription import TranscriptionSettings
 from parlarr.settings.sections.translation import TranslationSettings
 from parlarr.settings.service import get_service
 from parlarr.transcribe import leaves_local_network
-from parlarr.translate.cost import is_local_server
+from parlarr.translate.cost import refresh_local_server
 
 IS_DOCKER = Path("/.dockerenv").exists()
 router = APIRouter(prefix="/system", tags=["system"], responses=ERROR_RESPONSES)
@@ -124,9 +123,8 @@ async def get_system_status(request: Request) -> SystemStatus:
         tesseract=app_state.tesseract,
         local_whisper_available=importlib.util.find_spec("faster_whisper") is not None,
         transcription_leaves_local_network=await transcription_leaves_local_network(),
-        translation_server_local=await asyncio.to_thread(
-            is_local_server,
-            get_service().get_cached(TranslationSettings).openai_compatible.base_url,
+        translation_server_local=await refresh_local_server(
+            get_service().get_cached(TranslationSettings).openai_compatible.base_url
         ),
         setup_wizard_completed=auth_state(request).wizard_completed,
     )

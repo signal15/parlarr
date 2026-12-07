@@ -21,10 +21,10 @@ estimate is not an upper bound. The shown range is 0.7x to 1.5x.
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import math
 import socket
-import time
 from decimal import ROUND_HALF_UP, Decimal
 from fnmatch import fnmatchcase
 from urllib.parse import urlsplit
@@ -57,9 +57,8 @@ LOW_FACTOR = 0.7
 HIGH_FACTOR = 1.5
 
 
-LOCAL_SERVER_TTL_S = 60.0
 _PUBLIC_ONLY = OutboundPolicy(allow_loopback=False, allow_private=False)
-_local_servers: dict[str, tuple[float, bool]] = {}  # host -> (monotonic time checked, local)
+_local_hosts: dict[str, bool] = {}  # host name -> resolves only to local addresses
 
 
 def _on_lan(ip: IPAddress) -> bool:
@@ -72,32 +71,54 @@ def _on_lan(ip: IPAddress) -> bool:
     )
 
 
-def is_local_server(base_url: str) -> bool:
-    """True when the host of ``base_url`` resolves only to loopback or private-network addresses:
-    a server on the user's own network, such as a compose service named ``ollama``. A host that
-    does not resolve is not local. The answer is cached per host for ``LOCAL_SERVER_TTL_S``."""
+def _host(base_url: str) -> tuple[str | None, bool | None]:
+    """(host name to resolve, None) or (None, the answer for an IP literal or no host)."""
     try:
         host = urlsplit(base_url.strip()).hostname
     except ValueError:  # an unbalanced [ in the host
-        return False
+        return None, False
     if not host:
-        return False
+        return None, False
     try:
-        return _on_lan(ipaddress.ip_address(host))
+        return None, _on_lan(ipaddress.ip_address(host))
     except ValueError:
-        pass  # a host name
-    now = time.monotonic()
-    if (hit := _local_servers.get(host)) is not None and now - hit[0] < LOCAL_SERVER_TTL_S:
-        return hit[1]
-    # ponytail: a blocking lookup, at most once per host and minute, also from the event loop;
-    # resolve ahead in a worker thread if a slow resolver ever stalls it.
+        return host, None
+
+
+def _resolve(host: str) -> bool:
     try:
         infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
         local = bool(infos) and all(_on_lan(ipaddress.ip_address(i[4][0])) for i in infos)
     except OSError, UnicodeError, ValueError:  # unresolvable, or not a valid name
         local = False
-    _local_servers[host] = (now, local)
+    _local_hosts[host] = local
     return local
+
+
+def is_local_server(base_url: str) -> bool:
+    """True when the host of ``base_url`` resolves only to loopback or private-network addresses:
+    a server on the user's own network, such as a compose service named ``ollama``. A host that
+    does not resolve is not local. Host names are answered from the cache that
+    ``refresh_local_server`` keeps; one that was never resolved is resolved here, once."""
+    host, answer = _host(base_url)
+    if host is None:
+        return bool(answer)
+    if (cached := _local_hosts.get(host)) is not None:
+        return cached
+    # ponytail: a blocking lookup on a cache miss; the async entry points (job start, estimates,
+    # system status, transliteration preview) refresh the cache in a worker thread first, so
+    # only the CLI and code paths without one get here.
+    return _resolve(host)
+
+
+async def refresh_local_server(base_url: str) -> bool:
+    """Resolve the host of ``base_url`` again, in a worker thread, and cache the answer for
+    ``is_local_server``: the price lookups that follow (budget checks, the ledger, estimates)
+    never wait for DNS on the event loop, and a server that came up since is seen."""
+    host, answer = _host(base_url)
+    if host is None:
+        return bool(answer)
+    return await asyncio.to_thread(_resolve, host)
 
 
 def find_price(settings: TranslationSettings, ref: ModelRef) -> ModelPrice | None:

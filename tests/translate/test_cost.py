@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import time
 from collections.abc import Callable
 
 import pytest
@@ -11,7 +10,6 @@ import pytest
 from parlarr.settings.sections.translation import ModelPrice, ModelRef, TranslationSettings
 from parlarr.translate.base import TokenUsage
 from parlarr.translate.cost import (
-    LOCAL_SERVER_TTL_S,
     cost_microusd,
     estimate_cue_count,
     estimate_remaining_microusd,
@@ -19,6 +17,7 @@ from parlarr.translate.cost import (
     estimate_translation,
     find_price,
     is_local_server,
+    refresh_local_server,
 )
 
 SONNET_PATTERN = ModelPrice(
@@ -296,14 +295,17 @@ def test_lesson10_local_estimates_show_zero() -> None:
     assert remaining == 0
 
 
-def test_the_local_check_is_cached_per_host(
-    fake_dns: Callable[[dict[str, list[str]]], None], monkeypatch: pytest.MonkeyPatch
+@pytest.mark.anyio
+async def test_the_local_check_is_cached_until_refreshed(
+    fake_dns: Callable[[dict[str, list[str]]], None],
 ) -> None:
-    """A server that does not resolve yet (its container is starting) counts once its name
-    resolves and the cached answer has expired."""
-    assert not is_local_server("http://ollama:11434/v1")
+    """The price lookups answer from the cache; the async refresh (job start, estimates, status)
+    resolves again in a worker thread, so a server whose container was still starting counts
+    once its name resolves."""
+    url = "http://ollama:11434/v1"
+    assert not is_local_server(url)
     fake_dns({"ollama": ["172.18.0.3"]})
-    assert not is_local_server("http://ollama:11434/v1")  # cached
-    later = time.monotonic() + LOCAL_SERVER_TTL_S
-    monkeypatch.setattr(time, "monotonic", lambda: later)
-    assert is_local_server("http://ollama:11434/v1")
+    assert not is_local_server(url)  # cached
+    assert await refresh_local_server(url)
+    assert is_local_server(url)
+    assert await refresh_local_server("http://192.168.1.20/v1")  # IP literals need no lookup

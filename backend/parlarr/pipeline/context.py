@@ -35,7 +35,7 @@ from parlarr.sources.models import ProbeResult
 from parlarr.transcribe import Transcriber, build_transcriber
 from parlarr.translate.base import TokenUsage
 from parlarr.translate.batch import LlmTranslator
-from parlarr.translate.cost import cost_microusd, find_price
+from parlarr.translate.cost import cost_microusd, find_price, refresh_local_server
 
 
 class PipelineSnapshot(CamelModel):  # stored (secrets stripped) in jobs.snapshot
@@ -88,6 +88,8 @@ async def load_snapshot(job: JobContext) -> PipelineSnapshot:
         }
     )
     snapshot.translation.price_table = service.get_cached(TranslationSettings).price_table
+    # Resolve the server once per run, off the loop: the budget checks and the ledger use it.
+    await refresh_local_server(snapshot.translation.openai_compatible.base_url)
     return snapshot
 
 
