@@ -7,7 +7,8 @@ import json
 import logging
 import random
 import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
+from datetime import datetime
 from typing import Any, Literal, Protocol
 
 import anyio
@@ -41,6 +42,18 @@ class TranslationError(Exception):
         super().__init__(redact(message))
         self.code = code
         self.retryable = retryable
+
+
+class ModelUnavailable(TranslationError):
+    """The provider no longer offers ``model``: the job pauses with ``model_unavailable`` instead
+    of failing (issue #11)."""
+
+    def __init__(self, model: str) -> None:
+        super().__init__(
+            f"model {model} is no longer offered; choose another in Settings → Translation",
+            code="model_unavailable",
+        )
+        self.model = model
 
 
 class TransientError(Exception):
@@ -91,14 +104,59 @@ class LlmResponse(CamelModel):
     stop_reason: str | None
 
 
+class ModelInfo(CamelModel):
+    """One entry of a provider's model list. Only Anthropic sends the name, release date,
+    lifecycle, retirement date and line; an OpenAI-style list has the ID alone."""
+
+    id: str
+    display_name: str | None = None
+    created_at: datetime | None = None
+    lifecycle: Literal["active", "deprecated", "retired"] | None = None
+    retires_at: datetime | None = None
+    line: str | None = None  # haiku, sonnet, opus, ...; never inferred from the ID
+
+
 class LlmProvider(Protocol):
     name: Literal["anthropic", "openai_compatible"]
 
     async def complete_json(self, request: LlmRequest) -> LlmResponse: ...
 
+    async def list_models(self) -> list[ModelInfo]: ...  # TranslationError or TransientError
+
     async def check(self, model: str) -> CheckResult: ...
 
     async def aclose(self) -> None: ...
+
+
+def offered(models: Sequence[ModelInfo], model: str) -> bool:
+    """Listed and not retired (Anthropic lists retired models only when asked to)."""
+    return any(m.id == model and m.lifecycle != "retired" for m in models)
+
+
+async def check_model(provider: LlmProvider, model: str) -> CheckResult:
+    """``check()`` of both providers: the model list answers and offers ``model``."""
+    try:
+        models = await provider.list_models()
+    except (TranslationError, TransientError) as exc:
+        return CheckResult(ok=False, message=str(exc))
+    if not offered(models, model):
+        return CheckResult(
+            ok=False, message=f"model {model} is not offered", details={"models": len(models)}
+        )
+    return CheckResult(ok=True, message=f"connected; {model} is available")
+
+
+async def model_gone(provider: LlmProvider, model: str, error: TranslationError) -> bool:
+    """After a 4xx answer to a model request (other than 401, a bad key, and 413, a request too
+    large): True when the model list no longer offers the model. A list that cannot be fetched
+    never counts as a missing model."""
+    text = str(error)
+    if not text.startswith("HTTP 4") or text.startswith(("HTTP 401", "HTTP 413")):
+        return False
+    try:
+        return not offered(await provider.list_models(), model)
+    except TranslationError, TransientError:
+        return False
 
 
 def token_count(value: object) -> int:

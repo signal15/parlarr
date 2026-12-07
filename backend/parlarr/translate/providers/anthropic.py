@@ -12,6 +12,11 @@ tokens are billed as output and count against ``max_tokens``. Requests therefore
 reasoning, and low effort keeps thinking short. A model that rejects the effort parameter
 (older models such as Claude Haiku 4.5) answers 400 naming it; the request is then repeated
 without it, and that model is remembered for the life of the process.
+
+The model list asks for every lifecycle stage, so a retired model is still listed with its line
+(the daily model check names the newest model of that line, issue #11). Any other 4xx answer to
+a request makes the provider fetch the list: a model it no longer offers raises
+``ModelUnavailable``, which pauses the job instead of failing it.
 """
 
 from __future__ import annotations
@@ -30,9 +35,13 @@ from parlarr.settings.sections.translation import AnthropicProviderConfig
 from parlarr.translate.base import (
     LlmRequest,
     LlmResponse,
+    ModelInfo,
+    ModelUnavailable,
     TokenUsage,
     TransientError,
     TranslationError,
+    check_model,
+    model_gone,
     parse_json_object,
     token_count,
     upstream_text,
@@ -40,6 +49,7 @@ from parlarr.translate.base import (
 )
 
 EFFORT: Literal["low"] = "low"
+LIFECYCLES: list[Literal["active", "deprecated", "retired"]] = ["active", "deprecated", "retired"]
 _no_effort: set[tuple[str, str]] = set()  # (base URL, model) pairs that reject output_config.effort
 
 
@@ -76,6 +86,29 @@ class AnthropicProvider:
         )
 
     async def complete_json(self, request: LlmRequest) -> LlmResponse:
+        try:
+            message = await self._create(request)
+        except TranslationError as exc:
+            if await model_gone(self, request.model, exc):
+                raise ModelUnavailable(request.model) from exc
+            raise
+        text = "".join(block.text for block in message.content if block.type == "text")
+        usage = message.usage
+        cached = token_count(usage.cache_read_input_tokens)
+        return LlmResponse(
+            data=parse_json_object(text),
+            text=text,
+            usage=TokenUsage(
+                input_tokens=token_count(usage.input_tokens) + cached,
+                output_tokens=token_count(usage.output_tokens),
+                cached_input_tokens=cached,
+                cache_write_tokens=token_count(usage.cache_creation_input_tokens),
+            ),
+            model=message.model,
+            stop_reason=message.stop_reason,
+        )
+
+    async def _create(self, request: LlmRequest) -> anthropic.types.Message:
         key = (self._base_url, request.model)
         # Decide the fallback from what the failed attempt sent, not from the shared set: with
         # batches in parallel another task may add the key while this one waits for its 400.
@@ -101,45 +134,29 @@ class AnthropicProvider:
             )
 
         try:
-            message = await with_retries(
+            return await with_retries(
                 lambda: _guard(call()), retries=self._retries, what="Anthropic"
             )
         except TranslationError as exc:
             if not sent_effort or not _rejects_effort(exc):
                 raise
             _no_effort.add(key)
-            message = await with_retries(
+            return await with_retries(
                 lambda: _guard(call()), retries=self._retries, what="Anthropic"
             )
-        text = "".join(block.text for block in message.content if block.type == "text")
-        usage = message.usage
-        cached = token_count(usage.cache_read_input_tokens)
-        return LlmResponse(
-            data=parse_json_object(text),
-            text=text,
-            usage=TokenUsage(
-                input_tokens=token_count(usage.input_tokens) + cached,
-                output_tokens=token_count(usage.output_tokens),
-                cached_input_tokens=cached,
-                cache_write_tokens=token_count(usage.cache_creation_input_tokens),
-            ),
-            model=message.model,
-            stop_reason=message.stop_reason,
-        )
+
+    async def list_models(self) -> list[ModelInfo]:
+        return await _guard(self._list_models())
+
+    async def _list_models(self) -> list[ModelInfo]:
+        # from_attributes: a proxy behind a custom base URL may leave out the lifecycle fields.
+        return [
+            ModelInfo.model_validate(m, from_attributes=True)
+            async for m in self._client.models.list(lifecycle=LIFECYCLES, limit=1000)
+        ]
 
     async def check(self, model: str) -> CheckResult:
-        try:
-            ids = await _guard(self._model_ids())
-        except (TranslationError, TransientError) as exc:
-            return CheckResult(ok=False, message=str(exc))
-        if model not in ids:
-            return CheckResult(
-                ok=False, message=f"model {model} is not offered", details={"models": len(ids)}
-            )
-        return CheckResult(ok=True, message=f"connected; {model} is available")
-
-    async def _model_ids(self) -> list[str]:
-        return [m.id async for m in self._client.models.list()]
+        return await check_model(self, model)
 
     async def aclose(self) -> None:
         await self._client.close()
