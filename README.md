@@ -429,8 +429,9 @@ running whisper-server or speaches.
 
 A language model writes the word-for-word gloss, the alignment and the natural translation of every
 cue. Configure it in Settings → Translation; the model per task (translation, Hybrid fusion,
-review of cues that still fail checks) is chosen there too. Subtitle text goes to the provider you
-choose; audio and video never do.
+review of cues that still fail checks) is chosen there too. The provider you choose receives the
+subtitle text and the title of the film or episode from your library; it never receives file
+names, paths, audio or video.
 
 | Provider | Settings |
 |---|---|
@@ -568,8 +569,10 @@ prints the source plan and the estimate; without `--dry-run` it generates.
 **Can it run without any cloud service?** Yes: transcribe with whisper-server or the local
 backend, and translate with Ollama. Expect lower quality from small local models.
 
-**Does my audio leave my network?** Only if you choose a cloud transcription service. Subtitle
-text goes to the translation provider you configure (none with Ollama).
+**Does my audio leave my network?** Only if you choose a cloud transcription service. The
+translation provider you configure receives the subtitle text and the title of the film or episode
+from your library (nothing leaves your network with Ollama); it never receives file names, paths,
+audio or video.
 
 **Does Parlarr send anything to its developer?** One anonymous ping a day, on by default, so the
 developer can see how many people use Parlarr and which versions to support. It contains a
