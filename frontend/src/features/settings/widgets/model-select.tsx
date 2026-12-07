@@ -4,7 +4,7 @@ import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ApiError, request } from '../../../api/client';
+import { request } from '../../../api/client';
 import { keys } from '../../../api/keys';
 import type { components } from '../../../api/schema';
 import type { WidgetProps } from '../extension';
@@ -78,7 +78,7 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
     refresh.current = true;
     void list.refetch();
   };
-  const reason = list.error instanceof ApiError || list.error instanceof Error ? list.error.message : '';
+  const reason = list.error instanceof Error ? list.error.message : ''; // ApiError: the server's message
 
   return (
     <Stack gap={4} className={classes.long}>
