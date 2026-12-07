@@ -21,7 +21,14 @@ from parlarr.integrations.notifications import Notification, NotificationEvent
 from parlarr.jobs import maintenance, queue, registry
 from parlarr.jobs.context import JobContext
 from parlarr.jobs.maintenance import model_check
-from parlarr.jobs.payloads import JobStatus, JobType, PauseReason, ProbePayload, RequestedBy
+from parlarr.jobs.payloads import (
+    TERMINAL,
+    JobStatus,
+    JobType,
+    PauseReason,
+    ProbePayload,
+    RequestedBy,
+)
 from parlarr.settings.sections.translation import ProviderName, TranslationSettings
 from parlarr.settings.service import get_service
 from parlarr.translate.base import ModelInfo, ModelUnavailable
@@ -343,10 +350,17 @@ async def test_model_not_found_pauses_the_job_and_runs_the_check(
         f"model {MODEL} is no longer offered; choose another in Settings → Translation"
     )
 
-    async def warned() -> bool:
-        return bool(await health.models_check())
+    async def check_finished() -> bool:
+        # The check stores its warning, then notifies, and the worker finishes the job last:
+        # wait for the job, not for the warning (issue #31).
+        async with session_scope() as session:
+            statuses = list(
+                await session.scalars(sa.select(Job.status).where(Job.type == "model_check"))
+            )
+        return bool(statuses) and all(status in TERMINAL for status in statuses)
 
-    await wait_for(warned)
+    await wait_for(check_finished)
+    assert await health.models_check()
     assert len(sent) == 1
     async with session_scope() as session:
         checks = list(await session.scalars(sa.select(Job).where(Job.type == "model_check")))
