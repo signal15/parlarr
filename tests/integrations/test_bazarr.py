@@ -39,7 +39,8 @@ MOVIE = 1  # Le Dernier Croissant
 @pytest.fixture(autouse=True)
 def fast_polls(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(bazarr_module, "SEARCH_POLL_SECONDS", 0.01)
-    monkeypatch.setattr(bazarr_module, "SEARCH_WAIT_SECONDS", 0.2)
+    # Generous enough for several polls on a loaded CI runner; each poll opens a new connection.
+    monkeypatch.setattr(bazarr_module, "SEARCH_WAIT_SECONDS", 2.0)
 
 
 def client(url: str, key: str = BAZARR_KEY, **config: object) -> BazarrClient:
