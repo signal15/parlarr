@@ -359,6 +359,21 @@ test.describe('dialogs and transient states', () => {
     await capture(page, 'settings-translation', 'prompt-unknown-variable');
   });
 
+  test("model picker: the provider's list, free typing and the price hint", async ({ page }) => {
+    await open(page, 'translation');
+    const model = page.getByRole('combobox', { name: 'Model' }).first();
+    await model.fill('claude-unpriced-preview');
+    await expect(page.getByText("claude-unpriced-preview is not in the provider's model list.")).toBeVisible();
+    await expect(page.getByTestId('model-no-price')).toBeVisible();
+    await model.fill('claude-sonnet');
+    await expect(page.getByRole('option', { name: /claude-sonnet-older/ })).toContainText('retires 2027-03-01');
+    await expect(page.getByRole('option', { name: /claude-sonnet-oldest/ })).toHaveCount(0); // retired
+    await capture(page, 'settings-translation', 'model-list');
+    await page.getByRole('option', { name: /claude-sonnet-example/ }).click();
+    await expect(model).toHaveValue('claude-sonnet-example');
+    await expect(page.getByTestId('model-no-price')).toHaveCount(0); // priced
+  });
+
   test('connection kind picker', async ({ page }) => {
     await open(page, 'connect');
     await page.getByRole('button', { name: 'Add to Library' }).click();

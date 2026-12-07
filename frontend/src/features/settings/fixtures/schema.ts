@@ -43,7 +43,7 @@ export function section(name: string, title: string, tab: string, order: number,
 }
 
 const PATH_MAPPING = object('PathMapping', { remote: { type: 'string' }, local: { type: 'string' } }, ['remote', 'local']);
-const MODEL_REF = object('ModelRef', { provider: ref('ProviderName'), model: { type: 'string', minLength: 1 } }, ['provider', 'model']);
+const MODEL_REF = object('ModelRef', { provider: ref('ProviderName'), model: { type: 'string', minLength: 1, 'x-widget': 'model-select' } }, ['provider', 'model']);
 
 const DEFAULT_SYSTEM = 'You translate $source_language_name subtitles into $target_language_name for language learners.\nReturn one object per cue with the same "i".';
 const DEFAULT_USER = 'Cues to translate ($cue_count):\n$cues\n\nEarlier cues for context:\n$context';

@@ -1561,6 +1561,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/translation/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List Translation Models
+         * @description The provider's models, newest first where the provider sends release dates, else by ID.
+         */
+        post: operations["list_translation_models"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transliteration/schemes": {
         parameters: {
             query?: never;
@@ -2492,7 +2512,7 @@ export interface components {
          * JobType
          * @enum {string}
          */
-        JobType: "generate" | "probe" | "library_sync" | "auto_generate" | "recommendations_refresh" | "backup" | "update_check" | "cleanup" | "usage_ping";
+        JobType: "generate" | "probe" | "library_sync" | "auto_generate" | "recommendations_refresh" | "backup" | "update_check" | "cleanup" | "usage_ping" | "model_check";
         /**
          * Lane
          * @enum {string}
@@ -2707,6 +2727,33 @@ export interface components {
             subtitleLanguages: string[];
             /** Runtimems */
             runtimeMs: number | null;
+        };
+        /**
+         * ModelInfo
+         * @description One entry of a provider's model list. Only Anthropic sends the name, release date,
+         *     lifecycle, retirement date and line; an OpenAI-style list has the ID alone.
+         */
+        ModelInfo: {
+            /** Id */
+            id: string;
+            /** Displayname */
+            displayName?: string | null;
+            /** Createdat */
+            createdAt?: string | null;
+            /** Lifecycle */
+            lifecycle?: ("active" | "deprecated" | "retired") | null;
+            /** Retiresat */
+            retiresAt?: string | null;
+            /** Line */
+            line?: string | null;
+        };
+        /** ModelList */
+        ModelList: {
+            provider: components["schemas"]["ProviderName"];
+            /** Models */
+            models: components["schemas"]["ModelInfo"][];
+            /** Local */
+            local: boolean;
         };
         /** MovieDetail */
         MovieDetail: {
@@ -3119,6 +3166,8 @@ export interface components {
             /** Sidecars */
             sidecars: components["schemas"]["SidecarInfo"][];
         };
+        /** @enum {string} */
+        ProviderName: "anthropic" | "openai_compatible";
         /** RadarrWebhookPayload */
         RadarrWebhookPayload: {
             /** Eventtype */
@@ -9350,6 +9399,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SeriesResource"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_translation_models: {
+        parameters: {
+            query: {
+                provider: components["schemas"]["ProviderName"];
+                refresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelList"];
                 };
             };
             /** @description Unauthorized */

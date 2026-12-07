@@ -41,8 +41,8 @@ async function addSonarr(page: Page) {
 /** API requests the page made, as `METHOD /path`, without the boot and widget lookups. */
 function calls(api: { requests: { method: () => string; url: () => string }[] }) {
   return api.requests
-    .filter((r) => r.method() !== 'GET')
-    .map((r) => `${r.method()} ${new URL(r.url()).pathname.replace('/api/v1', '')}`);
+    .map((r) => `${r.method()} ${new URL(r.url()).pathname.replace('/api/v1', '')}`)
+    .filter((call) => !call.startsWith('GET ') && call !== 'POST /settings/translation/models'); // a read
 }
 
 test('setup: a fresh instance goes through every step and calls the endpoints in order', async ({ page }) => {

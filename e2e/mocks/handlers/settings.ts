@@ -4,6 +4,7 @@ import type { UiSettings } from '../../../frontend/src/api/shell-types';
 import { errorReply, type HandlerSet, type MockReply } from '../api';
 import { shellState } from '../base';
 import { MOCK_LANGUAGES, settingsState, storeMasked } from '../fixtures/settings';
+import { modelList } from '../../../frontend/src/features/settings/fixtures/models';
 
 type Values = Record<string, unknown>;
 
@@ -78,6 +79,12 @@ export const settings: HandlerSet = (context) => {
         const result = s().testResult[params.section];
         return result ? { body: result } : errorReply(404, 'not_found', `settings section '${params.section}' has no test`);
       },
+    },
+    {
+      method: 'POST',
+      path: '/api/v1/settings/translation/models',
+      // The model pickers' list (invented IDs): newest first, one deprecated, one retired.
+      reply: ({ url }) => ({ body: modelList(url.searchParams.get('provider') ?? 'anthropic') }),
     },
     { method: 'GET', path: '/api/v1/languages', reply: () => ({ body: MOCK_LANGUAGES }) },
     {
