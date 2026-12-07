@@ -490,8 +490,9 @@ describe('FinishStep', () => {
     const server = wizardServer({ overrides: { 'GET /api/v1/connections': () => new Promise<Response>((resolve) => (release = () => resolve(json([SONARR])))) } });
     progress({ languages: 'done', library: 'done', transcription: 'skipped', translation: 'skipped' });
     renderSetup('/setup/finish');
-    expect(await screen.findByRole('status', { name: 'Loading…' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Finish setup' })).toBeDisabled();
+    // Wait for the step itself: the boot splash is a "Loading…" status too.
+    expect(await screen.findByRole('button', { name: 'Finish setup' })).toBeDisabled();
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
     release();
     expect(await screen.findByLabelText('Start a library sync now')).toBeChecked();
     expect(screen.getByRole('button', { name: 'Finish setup' })).toBeEnabled();
