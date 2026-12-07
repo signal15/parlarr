@@ -1,4 +1,4 @@
-import { capture, expect, mockApi, test, type MockState } from '../mocks/api';
+import { capture, errorReply, expect, mockApi, test, type HandlerSet, type MockState } from '../mocks/api';
 import { API_KEY, base, shellState } from '../mocks/base';
 import { connectionsState } from '../mocks/fixtures/connections';
 import { lockedUsageSchema, settingsState } from '../mocks/fixtures/settings';
@@ -357,6 +357,25 @@ test.describe('dialogs and transient states', () => {
     await expect(warning).toBeVisible();
     await warning.scrollIntoViewIfNeeded();
     await capture(page, 'settings-translation', 'prompt-unknown-variable');
+  });
+
+  test('model picker: a list that cannot be fetched, and the list loading', async ({ page }) => {
+    let fail = true;
+    const models: HandlerSet = () => [
+      {
+        method: 'POST',
+        path: '/api/v1/settings/translation/models',
+        reply: () => (fail ? errorReply(502, 'upstream_error', 'the model list could not be fetched: HTTP 401: invalid x-api-key') : 'never'),
+      },
+    ];
+    await mockApi(page, [models, settings, connections, base]);
+    await page.goto('/settings/translation');
+    await expect(page.getByTestId('model-list-error').first()).toContainText('Model list unavailable (the model list could not be fetched: HTTP 401');
+    await capture(page, 'settings-translation', 'model-list-error');
+    fail = false;
+    await page.getByRole('button', { name: 'Refresh the model list' }).first().click();
+    await expect(page.getByRole('combobox', { name: 'Model' }).first().locator('xpath=..').locator('[data-loading]')).toBeVisible();
+    await capture(page, 'settings-translation', 'model-list-loading');
   });
 
   test("model picker: the provider's list, free typing and the price hint", async ({ page }) => {

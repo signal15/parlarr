@@ -120,7 +120,7 @@ export function ModelPicker({ id, provider, section, value, onChange, error, dis
           filter={filter}
           limit={200}
           maxDropdownHeight={300}
-          rightSection={pending || list.isFetching ? <Loader size={14} aria-label={t('models:loading')} data-loading /> : null}
+          rightSection={pending || list.isFetching ? <Loader size={14} role="status" aria-label={t('models:loading')} data-loading /> : null}
           onDropdownOpen={ask}
           comboboxProps={{ withinPortal: true }}
           renderOption={({ option }) => {

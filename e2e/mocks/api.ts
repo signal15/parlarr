@@ -203,7 +203,7 @@ export interface CaptureOptions {
  */
 export async function capture(page: Page, pageId: string, state: string, options: CaptureOptions = {}): Promise<void> {
   const info = test.info();
-  if (state !== 'loading') {
+  if (state !== 'loading' && !state.endsWith('-loading')) {
     await page.waitForLoadState('networkidle');
     await expect(page.locator('[data-loading]:visible')).toHaveCount(0);
   }
