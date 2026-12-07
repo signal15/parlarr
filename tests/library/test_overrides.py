@@ -126,13 +126,18 @@ async def test_lookup_reads_title_connection_and_original_language(job_db: None)
         assert await overrides.lookup("/media/elsewhere.mkv", session) == TitleOverrides()
         film = await overrides.lookup(FILM, session)
         episode = await overrides.lookup(EPISODE, session)
-    assert film == TitleOverrides(original_language="es", connection_priority=[item("whisper")])
+    assert film == TitleOverrides(
+        original_language="es",
+        connection_priority=[item("whisper")],
+        title="Invented Film (2021)",
+    )
     assert episode == TitleOverrides(
         language_override="fr",
         original_language="de",
         layout_override="column",
         title_priority=[item("sidecar")],
         connection_priority=None,
+        title="Invented Show S01E01",
     )
     # A hand-edited, unreadable priority list counts as no override.
     async with session_scope() as session:
@@ -143,6 +148,48 @@ async def test_lookup_reads_title_connection_and_original_language(job_db: None)
     async with session_scope() as session:
         film = await overrides.lookup(FILM, session)
     assert (film.title_priority, film.layout_override) == (None, None)
+
+
+async def test_lookup_names_the_title_for_prompts_never_the_file(job_db: None) -> None:
+    """Issue #9: a multi-episode file is named after its first episode, a file whose episode is
+    not synced yet after its series; the title never carries the file name."""
+    _, series_id = await seed()
+    double = "/media/tv/Invented Show/show.s01e03-e04.mkv"
+    unsynced = "/media/tv/Invented Show/show.s02e01.mkv"
+    async with session_scope() as session:
+        series = await session.get(Series, series_id)
+        assert series is not None
+        files = [
+            MediaFile(
+                connection_id=series.connection_id,
+                arr_file_id=n,
+                kind="episode",
+                series_id=series_id,
+                path=path,
+                size=1,
+            )
+            for n, path in ((3, double), (4, unsynced))
+        ]
+        session.add_all(files)
+        await session.flush()
+        session.add_all(
+            Episode(
+                series_id=series_id,
+                arr_id=arr_id,
+                season_number=1,
+                episode_number=number,
+                monitored=True,
+                media_file_id=files[0].id,
+            )
+            for arr_id, number in ((14, 4), (13, 3))
+        )
+    async with session_scope() as session:
+        found = await overrides.lookup_many([double, unsynced, FILM], session)
+    assert {path: o.title for path, o in found.items()} == {
+        double: "Invented Show S01E03",
+        unsynced: "Invented Show",
+        FILM: "Invented Film (2021)",
+    }
 
 
 async def test_registered_lookup_drives_resolve_language_and_effective_priority(

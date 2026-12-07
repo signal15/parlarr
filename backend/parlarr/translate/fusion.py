@@ -131,7 +131,7 @@ def template_values(request: FusionRequest, cues: Sequence[FusionCueInput]) -> d
     return {
         "source_language": request.source_language,
         "source_language_name": language_name(request.source_language),
-        "title": request.title or "an unknown title",
+        "title": request.title or "",  # the library title or nothing, never the file name
         "cue_count": str(len(cues)),
         "cues_json": cues_json(cues),
         "schema_json": json.dumps(FUSION_SCHEMA),

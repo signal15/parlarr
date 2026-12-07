@@ -1,5 +1,3 @@
-Title: an unknown title
-
 Previous cues (read-only context):
 [{"i": 9, "text": "سطر سابق مخترع", "natural": "An invented earlier line."}]
 

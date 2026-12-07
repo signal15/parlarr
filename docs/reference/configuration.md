@@ -93,7 +93,7 @@ variables only bootstrap the server; they are listed under
 | `hybrid.maxOffsetMs` | integer | `1500` | How far outside a subtitle cue a Whisper word may lie and still belong to it. |
 | `hybrid.batchSize` | integer | `40` | Cues sent to the model in one fusion request. |
 | `hybrid.systemTemplate` | string | `"You prepare $source_language_name subtitle lines for language learners. Every …` | System prompt of the fusion requests ($name placeholders; write $$ for a dollar sign). |
-| `hybrid.userTemplate` | string | `"Title: $title\n\nCombine these $cue_count cues:\n$cues_json\n"` | User message of each fusion batch; must contain $cues_json. |
+| `hybrid.userTemplate` | string | `"Title: $title\nCombine these $cue_count cues:\n$cues_json\n"` | User message of each fusion batch; must contain $cues_json. |
 
 ## Processing (`processing`, tab `sources`)
 
@@ -184,7 +184,7 @@ variables only bootstrap the server; they are listed under
 | `contextCues` | integer | `3` | Previous cues sent as read-only context. |
 | `referenceMode` | boolean | `false` | Let the model consult existing native-language subtitles for the natural line. Off: they are never sent. |
 | `systemTemplate` | string | `"You translate $source_language_name subtitles into $target_language_name for l…` | System prompt ($name placeholders; write $$ for a dollar sign). |
-| `userTemplate` | string | `"Title: $title\n\nPrevious cues (read-only context):\n$context_json\n$reference…` | User message for each batch; must contain $cues_json. |
+| `userTemplate` | string | `"Title: $title\nPrevious cues (read-only context):\n$context_json\n$reference_b…` | User message for each batch; must contain $cues_json. |
 | `priceTable` | list of object | `[{"provider": "anthropic", "model": "claude-sonnet-5-5", "inputPerMtokUsd": 2.0…` | Prices per million tokens, used for estimates and budgets. |
 | `priceTable[].provider` | "anthropic", "openai_compatible" | `-` |  |
 | `priceTable[].model` | string | `-` | Exact model id or a pattern such as "claude-sonnet-*" ("*" matches all). |

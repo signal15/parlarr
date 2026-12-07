@@ -64,6 +64,9 @@ class TitleOverrides:
     title_priority: list[SourcePriorityItem] | None = None  # title source_priority_override
     # owning connection's source_priority_override
     connection_priority: list[SourcePriorityItem] | None = None
+    # The clean library title the prompts name as $title: "Invented Film (2021)" or
+    # "Invented Show S01E02". None outside the synced library; never the file name (issue #9).
+    title: str | None = None
 
 
 TitleOverrideLookup = Callable[[str, AsyncSession], Awaitable[TitleOverrides]]
@@ -85,6 +88,14 @@ def set_title_override_lookup(lookup: TitleOverrideLookup) -> None:
 
 async def title_overrides(video_path: str, session: AsyncSession) -> TitleOverrides:
     return await _lookup(video_path, session)
+
+
+async def library_title(video_path: str) -> str | None:
+    """The title the translation provider may see for ``video_path``: the library title, or
+    None when the file is not a synced library file (a CLI file, a file the library has not
+    synced yet). The file name and path never stand in for it (issue #9)."""
+    async with session_scope() as session:
+        return (await title_overrides(video_path, session)).title
 
 
 class BazarrLookup(Protocol):

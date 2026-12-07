@@ -670,7 +670,7 @@ The LLM uses the object form of `LitPair` (strict-mode providers do not support 
 |---|---|
 | `$source_language`, `$source_language_name` | code and English name of the learning language |
 | `$target_language`, `$target_language_name` | native language code and name |
-| `$title` | `"Title (Year)"` or `"an unknown title"` |
+| `$title` | the library title, `"Title (Year)"` or `"Series S01E02"`; `""` for a file outside the synced library (never the file name). Without a title, a template line whose only placeholder is `$title` is left out |
 | `$cue_count` | number of cues in this request |
 | `$cues_json` | JSON array, one `{"i": n, "text": "..."}` per line |
 | `$context_json` | JSON array of previous `{"i", "text", "natural"}` (read-only), or `[]` |

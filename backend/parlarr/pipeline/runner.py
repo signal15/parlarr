@@ -33,6 +33,7 @@ from parlarr.jobs.payloads import GeneratePayload, RequestedBy, StageStatus
 from parlarr.pipeline.context import StageContext, WorkDir, load_snapshot
 from parlarr.pipeline.cuestore import load_cues
 from parlarr.pipeline.models import REVIEW_FLAGS, GenerateResult
+from parlarr.pipeline.select import library_title
 from parlarr.pipeline.stages import (
     GENERATE_STAGES,
     RERENDER_STAGES,
@@ -257,6 +258,7 @@ async def run_generate(ctx: JobContext) -> GenerateResult:
         update={"video_path": _canonical(payload, snapshot.media_management.library_roots, trusted)}
     )
     stage_ctx = StageContext(job, payload, snapshot, WorkDir(job.work_dir), trusted=trusted)
+    stage_ctx.title = await library_title(payload.video_path)
     if await queue.is_blocklisted(payload.video_path, payload.language):
         stage_ctx.warn(
             "blocklisted", "This file is on the blocklist; it runs because it was requested"
