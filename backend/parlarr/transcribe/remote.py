@@ -7,6 +7,7 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 import httpx2
 
@@ -111,7 +112,15 @@ class RemoteTranscriber:
             fields.append(("language", found.code))
         if cfg.prompt:
             fields.append(("prompt", cfg.prompt))
-        fields += cfg.extra_fields.items()
+        # whisper.cpp prompts every 30-second window with the text it decoded before, so one
+        # hallucinated line can repeat to the end of the upload and the filter then empties the
+        # chunk. max_context=0 turns that off, but it also silences a prompt, and OpenAI's hosted
+        # API documents a fixed field list. An extra field of the same name replaces it.
+        extra = cfg.extra_fields
+        openai = urlsplit(self._root).hostname == "api.openai.com"
+        if not (cfg.prompt or openai or "prompt" in extra or "max_context" in extra):
+            fields.append(("max_context", "0"))
+        fields += extra.items()
         if audio.path is None:
             if not cfg.shared_path:
                 raise TranscriptionError("no audio to upload and shared-path mode is off")

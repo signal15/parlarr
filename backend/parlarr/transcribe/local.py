@@ -147,6 +147,8 @@ class LocalTranscriber:
             beam_size=self.config.beam_size,
             vad_filter=self.vad,
             word_timestamps=True,
+            # The default (True) lets one hallucinated line repeat through the rest of the film.
+            condition_on_previous_text=False,
         )
         total_s = info.duration or (audio.end_ms - audio.start_ms) / 1000
         raw: list[dict[str, Any]] = []

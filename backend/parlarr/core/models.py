@@ -41,6 +41,7 @@ class CueFlag(StrEnum):
     CONTAMINATION_SUSPECT = "contamination_suspect"
     MUSIC = "music"
     SDH_STRIPPED = "sdh_stripped"
+    NEEDS_GLOSS = "needs_gloss"  # the gloss or transliteration line is left out (verify stage)
 
 
 class Word(CamelModel):

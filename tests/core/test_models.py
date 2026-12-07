@@ -145,6 +145,7 @@ def test_cue_flag_values() -> None:
         "contamination_suspect",
         "music",
         "sdh_stripped",
+        "needs_gloss",
     }
 
 

@@ -1,7 +1,10 @@
 """Stage 10 ``verify``: index ranges, counts, the contamination guard, empty fields and
-duplicate runs (``pipeline.verify``); failing cues are re-translated once with the review
-model, then the cue set is stored (02-contracts.md section 6.5). Cues that still fail block the
-job (D-A10): nothing is dropped or filled in silently."""
+duplicate runs (``pipeline.verify``); failing cues are re-translated with the review model, and
+cues that still have a blocking issue are asked again, up to two more passes; then the cue set
+is stored (02-contracts.md section 6.5). A few cues (at most max(5, 2 %) of them) that still
+lack only a gloss or a transliteration keep the rest: that line is left out and the cue is
+flagged ``needs_gloss`` and reported. Any other cue that still fails blocks the job (D-A10):
+nothing is dropped or filled in silently."""
 
 import asyncio
 from typing import Any, ClassVar
@@ -17,11 +20,13 @@ from parlarr.pipeline.models import PreparedCue
 from parlarr.pipeline.stages import StageId
 from parlarr.pipeline.stages.translate import avg_chars, batch_request, reference_cues, unspaced
 from parlarr.pipeline.stages.transliterate import apply_line_b, line_b, vocalized_by_cue
-from parlarr.pipeline.verify import BLOCKING, verify
+from parlarr.pipeline.verify import BLOCKING, fill_in, left_out, verify
 from parlarr.translate.cost import estimate_remaining_microusd
 
 _REVIEW = BLOCKING | {"low_similarity", "duplicate_run"}
 _FLAGS = {"low_similarity": CueFlag.CONTAMINATION_SUSPECT, "duplicate_run": CueFlag.LOW_CONFIDENCE}
+_PASSES = 3  # the first review pass and up to two more for cues still blocked
+_FILLABLE = frozenset({"empty_field", "translit_length"})
 
 
 class VerifyStage:
@@ -41,12 +46,19 @@ class VerifyStage:
         cues = ctx.work.read_list(source, Cue)
         report = verify(prepared, cues, config)
         redo = {issue.index for issue in report.issues if issue.code in _REVIEW}
-        subset = [p for p in prepared if p.index in redo]
-        if subset:
-            plan_b = line_b(language, ctx.snapshot)
-            settings = ctx.snapshot.translation
-            review = settings.models.review or settings.models.translation
-            ctx.progress(0.2, f"re-translating {len(subset)} cues with the review model")
+        plan_b = line_b(language, ctx.snapshot)
+        settings = ctx.snapshot.translation
+        review = settings.models.review or settings.models.translation
+        reviewed = 0
+        for attempt in range(_PASSES):
+            subset = [p for p in prepared if p.index in redo]
+            if not subset:
+                break
+            reviewed = reviewed or len(subset)
+            ctx.progress(
+                0.2 + 0.2 * attempt,
+                f"re-translating {len(subset)} cues with the review model (pass {attempt + 1})",
+            )
             await ctx.checkpoint()
             await ctx.ensure_budget(
                 estimate_remaining_microusd(
@@ -71,6 +83,19 @@ class VerifyStage:
             merged = {c.index: c for c in cues} | {c.index: c for c in fixed}
             cues = [merged[p.index] for p in prepared if p.index in merged]
             report = verify(prepared, cues, config)
+            redo = {issue.index for issue in report.issues if issue.code in BLOCKING}
+        blocking = [issue for issue in report.issues if issue.code in BLOCKING]
+        unresolved = sorted({issue.index for issue in blocking})
+        filled = (
+            unresolved
+            if all(issue.code in _FILLABLE for issue in blocking)
+            and len(unresolved) <= max(5, len(prepared) * 2 // 100)
+            else []
+        )
+        gone = {c.index: left_out(c) for c in cues if c.index in filled}
+        if filled:
+            cues = [fill_in(c) if c.index in filled else c for c in cues]
+            report = verify(prepared, cues, config)
         if not report.passed:
             blocking = [issue for issue in report.issues if issue.code in BLOCKING]
             detail = "; ".join(f"cue {i.index}: {i.message}" for i in blocking[:5])
@@ -89,6 +114,17 @@ class VerifyStage:
             else c
             for c in cues
         ]
+        if filled:
+            missing = "; ".join(
+                f"without a {line}: cues {', '.join(str(i) for i in filled if line in gone[i])}"
+                for line in ("gloss", "transliteration")
+                if any(line in gone[i] for i in filled)
+            )
+            ctx.warn(
+                "needs_gloss",
+                f"Lines flagged for review, {missing}. Add the missing lines in Review,"
+                " then re-render.",
+            )
         ctx.work.write_json("verified.json", cues)
         ctx.work.write_json("verify_report.json", report)
         async with session_scope() as session:
@@ -99,5 +135,6 @@ class VerifyStage:
             "cueSetId": ctx.cue_set_id,
             "cues": len(cues),
             "issues": len(report.issues),
-            "reviewed": len(subset),
+            "reviewed": reviewed,
+            "needsGloss": len(filled),
         }

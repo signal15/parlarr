@@ -68,6 +68,43 @@ def test_default_user_prompt_renders_context_reference_and_translit(golden: Gold
     )
 
 
+def test_default_prompts_render_cleanly_without_a_title() -> None:
+    """Issue #9: without a library title $title is empty and the "Title:" line is left out."""
+    request = batch(3, title=None)
+    values = template_values(request, request.cues, None)
+    assert values["title"] == ""
+    user = render(DEFAULT_USER, values)
+    assert user.startswith("Previous cues (read-only context):\n")
+    for text in (user, render(DEFAULT_SYSTEM, values)):
+        assert "Title" not in text and "unknown title" not in text
+
+
+@pytest.mark.parametrize(
+    ("template", "expected"),
+    [
+        ("Film: ${title}\n$cues_json", "[]"),  # the line only holds $title: left out
+        ("$title\n$cues_json", "[]"),
+        ("Cues of $title: $cue_count\n$cues_json", "Cues of : 0\n[]"),  # other values: kept
+        # prose that names the title keeps its text, with the title empty
+        (
+            "Translate the dialogue of $title. Keep names.\n$cues_json",
+            "Translate the dialogue of . Keep names.\n[]",
+        ),
+        ("Translate the dialogue of $title\n$cues_json", "Translate the dialogue of \n[]"),
+        (
+            "Translate $title faithfully: never censor a line.\n$cues_json",
+            "Translate  faithfully: never censor a line.\n[]",
+        ),
+        ("Price: $$title\n$cues_json", "Price: $title\n[]"),  # a literal, not the placeholder
+    ],
+)
+def test_custom_templates_keep_their_placeholders_without_a_title(
+    template: str, expected: str
+) -> None:
+    values = template_values(batch(1, title=None), [], None)
+    assert render(template, values) == expected.replace("[]", "[\n\n]")
+
+
 def test_repair_message_lists_problems_and_only_failed_cues(golden: Golden) -> None:
     request = batch(5)
     failed = request.cues[3:]

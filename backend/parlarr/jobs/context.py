@@ -465,8 +465,9 @@ class WorkerContext:
                 self._estimate.pop(stage, None)  # no time left in an ended stage
         if data is not None:
             values["data"] = data
-        if error is not None:
-            values["error"] = redact(error)
+        # A stage row's error describes its latest attempt only (issue #14): every status but
+        # failed clears the error of an earlier attempt.
+        values["error"] = None if error is None else redact(error)
         async with session_scope() as session:
             await session.execute(
                 sa.update(JobStage)

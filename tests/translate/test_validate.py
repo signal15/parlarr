@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from parlarr.translate.batch import TranslitSpec, validate_batch
+from parlarr.translate.batch import EMPTY_LIT, TranslitSpec, validate_batch
 from tests.translate.helpers import batch
 
 
@@ -59,6 +59,7 @@ def test_lesson6_one_to_many_many_to_one_and_unglossed_tokens_are_valid() -> Non
             {"lit": ["it"]}, "lit[0] must be an object with gloss and token", id="lit-item"
         ),
         pytest.param({"lit": None}, "lit must be a list", id="lit-null"),
+        pytest.param({"lit": []}, EMPTY_LIT, id="empty-lit"),
         pytest.param(
             {"tokens": []}, "tokens must be a non-empty list of non-empty strings", id="no-tokens"
         ),
@@ -75,6 +76,15 @@ def test_invalid_items_are_problems(changes: dict[str, Any], message: str) -> No
     valid, problems = validate_batch({"cues": [item(**changes)]}, batch(1))
     assert valid == []
     assert [(p.i, p.message) for p in problems] == [(1, message)]
+
+
+def test_empty_lit_carries_the_parsed_cue_and_is_valid_without_letters() -> None:
+    _, (problem,) = validate_batch({"cues": [item(lit=[])]}, batch(1))
+    assert problem.cue is not None and problem.cue.lit == [] and problem.cue.tokens[0] == "C'est"
+    # Nothing to gloss: music notes, digits and punctuation may keep an empty lit.
+    letterless = item(tokens=["\u266a", "42", "!"], lit=[], natural="(music)")
+    valid, problems = validate_batch({"cues": [letterless]}, batch(1))
+    assert problems == [] and valid[0].lit == []
 
 
 def test_array_form_lit_pairs_are_accepted() -> None:

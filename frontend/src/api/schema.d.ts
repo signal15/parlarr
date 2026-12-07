@@ -628,8 +628,8 @@ export interface paths {
          * Put Cue
          * @description Merge ``body`` into the stored cue and re-validate it (every gloss must point at a token,
          *     ``translit`` must match the tokens, the end must follow the start; 422 details name the
-         *     field). The cue becomes ``edited`` and loses ``low_confidence`` and
-         *     ``contamination_suspect``; the set's outputs are out of date until it is re-rendered.
+         *     field). The cue becomes ``edited`` and loses ``low_confidence``, ``contamination_suspect``
+         *     and ``needs_gloss``; the set's outputs are out of date until it is re-rendered.
          */
         put: operations["put_cue"];
         post?: never;
@@ -683,7 +683,7 @@ export interface paths {
         /**
          * List Cues
          * @description Cues in index order; ``filter=review`` keeps cues flagged for review (low confidence,
-         *     contamination suspect, transliteration mismatch, fixed source).
+         *     contamination suspect, transliteration mismatch, fixed source, missing gloss).
          */
         get: operations["list_cues"];
         put?: never;

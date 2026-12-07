@@ -1,11 +1,12 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { Notifications, notifications } from '@mantine/notifications';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IconMovie, IconRefresh } from '@tabler/icons-react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
 import { renderUi } from '../test/utils';
 import { ConfirmModal } from './ConfirmModal';
-import { CopyField } from './CopyField';
+import { CopyButtonIcon, CopyField } from './CopyField';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { LanguageBadge } from './LanguageBadge';
@@ -116,6 +117,120 @@ describe('CopyField', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show' }));
     expect(input).toHaveValue('0123456789abcdef');
     expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+// Over plain HTTP to a LAN address browsers have no navigator.clipboard; jsdom has none either, nor
+// document.execCommand, which these tests stub. Clicks use userEvent.click: userEvent.setup() would
+// install a stub clipboard.
+describe('CopyButtonIcon without the Clipboard API', () => {
+  let copiedTexts: string[];
+  let execResult: boolean;
+
+  beforeEach(() => {
+    expect(navigator.clipboard).toBeUndefined();
+    copiedTexts = [];
+    execResult = true;
+    // Records what is selected in the focused element when the copy runs, as a browser copies it.
+    document.execCommand = vi.fn(() => {
+      const area = document.activeElement as HTMLTextAreaElement;
+      copiedTexts.push(area.value.slice(area.selectionStart, area.selectionEnd));
+      return execResult;
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'execCommand');
+    notifications.clean();
+  });
+
+  it('copies through a temporary textarea, shows Copied and gives the focus back', async () => {
+    renderUi(<CopyButtonIcon value="invented-key-0123" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
+    expect(await screen.findByRole('button', { name: 'Copied' })).toHaveFocus();
+    expect(document.execCommand).toHaveBeenCalledWith('copy');
+    expect(copiedTexts).toEqual(['invented-key-0123']);
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
+  it('shows Copied for two seconds', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderUi(<CopyButtonIcon value="v" />);
+      await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
+      await screen.findByRole('button', { name: 'Copied' });
+      act(() => vi.advanceTimersByTime(1500));
+      expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows a red notification when the copy fails', async () => {
+    execResult = false;
+    const show = vi.spyOn(notifications, 'show');
+    renderUi(
+      <>
+        <Notifications />
+        <CopyButtonIcon value="v" />
+      </>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
+    expect(await screen.findByText('Copy failed: select the text and copy it')).toBeInTheDocument();
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }));
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
+  it('reports a failure when execCommand throws', async () => {
+    // Some browsers throw instead of returning false, e.g. a SecurityError outside a user gesture.
+    document.execCommand = vi.fn(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    renderUi(
+      <>
+        <Notifications />
+        <CopyButtonIcon value="v" />
+      </>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
+    expect(await screen.findByText('Copy failed: select the text and copy it')).toBeInTheDocument();
+    expect(document.execCommand).toHaveBeenCalledWith('copy');
+    expect(screen.getByRole('button', { name: 'Copy' })).toHaveFocus();
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
+  it('prefers the Clipboard API and falls back when writeText is refused', async () => {
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new DOMException('denied', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      renderUi(<CopyButtonIcon value="v" />);
+      await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
+      expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+      expect(writeText).toHaveBeenCalledWith('v');
+      expect(document.execCommand).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', { name: 'Copied' }));
+      await vi.waitFor(() => expect(copiedTexts).toEqual(['v']));
+      expect(writeText).toHaveBeenCalledTimes(2);
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('works for the existing callers', async () => {
+    renderUi(
+      <>
+        <CopyField label="API key" value="0123456789abcdef" secret />
+        <ErrorState error={new ApiError(503, 'unavailable', 'shutting down', null, 'req-9')} section />
+      </>,
+    );
+    const [field, error] = await screen.findAllByRole('button', { name: 'Copy' });
+    await userEvent.click(field);
+    await userEvent.click(error);
+    expect(copiedTexts).toEqual(['0123456789abcdef', 'req-9']);
+    expect(screen.getAllByRole('button', { name: 'Copied' })).toHaveLength(2);
   });
 });
 

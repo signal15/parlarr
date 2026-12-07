@@ -148,6 +148,31 @@ describe('cue review editor', () => {
     expect(within(article).queryByText('Unsaved')).not.toBeInTheDocument();
   });
 
+  it('a cue whose transliteration the verify stage left out gets empty inputs to add it back', async () => {
+    // Invented Greek line; the verify stage left out its blank transliteration (needs_gloss).
+    const greek = { code: 'el', name: 'Greek', nativeName: 'ελληνικά', iso639_2b: 'gre', iso639_3: 'ell', script: 'Greek', rtl: false, needsTransliteration: true };
+    const kalimera = cue({ source: 'Καλή μέρα', tokens: ['Καλή', 'μέρα'], translit: null, lit: [['good', 0], ['day', 1]], natural: 'Good morning', flags: ['needs_gloss'], originalText: null, whisperText: null });
+    const { calls } = server({
+      'GET /api/v1/cuesets/12': json(cueSet({ language: 'el' })),
+      'GET /api/v1/languages': json([...LANGUAGES, greek]),
+      'GET /api/v1/cuesets/12/cues': json(page([kalimera])),
+    });
+    render();
+    const article = await card();
+    expect(within(article).getByText('Gloss or transliteration missing')).toBeInTheDocument();
+    const first = within(article).getByLabelText('Transliteration of token 1 (Καλή)');
+    expect(first).toHaveValue('');
+    expect(within(article).queryByText('Unsaved')).not.toBeInTheDocument();
+    await userEvent.type(first, 'kalí');
+    await userEvent.type(within(article).getByLabelText('Transliteration of token 2 (μέρα)'), 'méra');
+    await userEvent.click(within(article).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ message: 'Cue #4 saved' })));
+    expect((await lastBody(calls, 'PUT')).translit).toEqual(['kalí', 'méra']);
+    // Without a transliteration line, or with the offered line left blank, none is sent.
+    expect(draftOf(kalimera, false).translit).toBeNull();
+    expect(toUpdate(draftOf(kalimera, false, true), kalimera, false).translit).toBeNull();
+  });
+
   it('lesson6: a re-split that orphans a gloss shows the error on that gloss and blocks Save', async () => {
     server();
     render();

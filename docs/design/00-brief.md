@@ -47,7 +47,7 @@ Pydantic v2 models, JSON field names in camelCase on the API (Pydantic alias gen
 - `SourceCue`: `index`, `start_ms`, `end_ms`, `text` (one source-language cue; line breaks normalised to `\n`).
 - `LitPair`: `gloss: str`, `token: int`. Serialised as a two-item JSON array `[gloss, token]` (the prototype's `lit` format) and accepted in both array and object form.
 - `Cue` (one learning cue): `index`, `start_ms`, `end_ms`, `source` (final source-language text), `tokens: list[str]`, `translit: list[str] | None`, `lit: list[LitPair]`, `natural: str`, `notes: list[str]` (source fixes the model made), `confidence: float | None` (0..1, hybrid agreement), `flags: list[str]`, `original_text: str | None` (source before fixes), `whisper_text: str | None`. Validation: `0 <= start_ms < end_ms`; every `lit.token` indexes `tokens`; `translit` is `None` or has `len(tokens)` items; `tokens` non-empty.
-- `CueFlag` constants: `low_confidence`, `source_fixed`, `translit_mismatch`, `contamination_suspect`, `music`, `sdh_stripped`.
+- `CueFlag` constants: `low_confidence`, `source_fixed`, `translit_mismatch`, `contamination_suspect`, `music`, `sdh_stripped`, `needs_gloss`.
 
 ## 3. Shared core utilities (implemented by the scaffold PR; stdlib + httpx2 only)
 

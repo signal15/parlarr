@@ -11,6 +11,7 @@ from parlarr.core.health import CheckResult
 from parlarr.settings.sections.translation import ModelRef, TranslationSettings
 from parlarr.translate.base import LlmRequest, LlmResponse, TokenUsage
 from parlarr.translate.batch import (
+    EMPTY_LIT,
     BatchRequest,
     BatchResult,
     ContextCue,
@@ -143,6 +144,30 @@ async def test_lesson6_invalid_gloss_index_rejected_or_repaired(
     assert caught.value.retryable is False
     assert "cues 5 " in str(caught.value) and "out of range" in str(caught.value)
     assert len(anthropic_mock.calls) == 1 + translation_settings.repair_attempts
+
+
+async def test_cue_without_a_gloss_is_repaired_or_kept_for_the_verify_stage(
+    translation_settings: TranslationSettings, anthropic_mock: LlmMockServer
+) -> None:
+    # Repaired: the first answer for cue 5 has an empty lit although its tokens are words.
+    anthropic_mock.no_gloss = {5: 1}
+    request = batch(10)
+    result = await run(translation_settings, request)
+    check_complete(request, result)
+    assert sent_cue_ids(anthropic_mock, "/v1/messages") == [list(range(1, 11)), [5]]
+    repair = anthropic_mock.calls_to("POST", "/v1/messages")[1].json()["messages"][0]["content"]
+    assert f"- cue 5: {EMPTY_LIT}" in repair
+
+    # Kept: still no gloss after the repair requests and the review model. The batch completes
+    # with the cue's empty lit; the verify stage asks again and flags it.
+    anthropic_mock.reset()
+    translation_settings.models.review = REVIEW
+    anthropic_mock.no_gloss = {5: 99}
+    result = await run(translation_settings, batch(10))
+    assert [cue.i for cue in result.cues] == list(range(1, 11))
+    assert result.cues[4].lit == [] and result.cues[4].natural
+    assert all(cue.lit for cue in result.cues if cue.i != 5)
+    assert len(anthropic_mock.models) == 1 + translation_settings.repair_attempts + 1
 
 
 async def test_review_model_retries_cues_that_still_fail(

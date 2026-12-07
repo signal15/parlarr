@@ -2,7 +2,7 @@
 centred, every source word coloured and its glosses and transliteration in the same colour.
 
 Lines top to bottom: A source, B transliteration (when the cue has one), C literal glosses in
-source order, D natural translation.
+source order (when the cue has any), D natural translation.
 """
 
 from collections.abc import Sequence
@@ -130,16 +130,17 @@ def render_inline(
                 + mark(False)
                 + state.words(_by_index(palette, cue.translit), " ", bold=False, italic=False)
             )
-        tag = state.switch("".join(pair.gloss for pair in cue.lit))
-        glosses: list[tuple[str | None, str]] = [
-            (token_color(palette, pair.token), pair.gloss) for pair in cue.lit
-        ]
-        lines.append(
-            f"{{\\fs{style.gloss_size}\\i{int(style.gloss_italic)}\\b0{tag}}}"
-            + mark(reads_rtl("".join(pair.gloss for pair in cue.lit)))
-            + state.words(glosses, " ", bold=False, italic=style.gloss_italic)
-            + f"{{\\i0\\b{bold}\\fs{style.source_size}}}"
-        )
+        if cue.lit:  # a cue without glosses (needs_gloss) has no line C
+            tag = state.switch("".join(pair.gloss for pair in cue.lit))
+            glosses: list[tuple[str | None, str]] = [
+                (token_color(palette, pair.token), pair.gloss) for pair in cue.lit
+            ]
+            lines.append(
+                f"{{\\fs{style.gloss_size}\\i{int(style.gloss_italic)}\\b0{tag}}}"
+                + mark(reads_rtl("".join(pair.gloss for pair in cue.lit)))
+                + state.words(glosses, " ", bold=False, italic=style.gloss_italic)
+                + f"{{\\i0\\b{bold}\\fs{style.source_size}}}"
+            )
         tag = state.switch(cue.natural)
         lines.append(
             f"{{\\c{tag_color(style.natural_color)}\\fs{style.natural_size}\\b0{tag}}}"

@@ -102,9 +102,13 @@ class BatchResult(CamelModel):
 class CueProblem(CamelModel):
     i: int
     message: str  # e.g. "lit[2].token 7 is out of range (6 tokens)"
+    # The parsed cue when its only problem is EMPTY_LIT: the batch keeps it if every repair
+    # request comes back without a gloss too.
+    cue: TranslatedCue | None = None
 
 
 MISSING = "missing from the answer"
+EMPTY_LIT = "lit is empty: give at least one gloss for the words of this cue"
 REFUSED = "the model declined to answer (refusal)"
 # Anthropic stop_reason and OpenAI-compatible finish_reason of an answer withheld by the provider.
 REFUSAL_STOPS = frozenset({"refusal", "content_filter"})
@@ -144,7 +148,8 @@ class LlmTranslator:
     ) -> BatchResult:
         """Run the batch protocol: one request, then repair requests for cues that failed
         validation or are missing (resuming from the first missing cue), then one try with the
-        review model. Raises TranslationError naming the cues that still fail."""
+        review model. A cue whose only problem is still an empty lit (EMPTY_LIT) comes back with
+        it; raises TranslationError naming the cues that still fail otherwise."""
         s = self._settings
         reference = request.reference if s.reference_mode else None
         system = render(s.system_template, template_values(request, request.cues, reference))
@@ -152,6 +157,7 @@ class LlmTranslator:
         done: dict[int, TranslatedCue] = {}
         problems: dict[int, str] = {}
         pending = list(request.cues)
+        glossless: dict[int, TranslatedCue] = {}  # cues answered with only EMPTY_LIT wrong
         spent: list[ModelUsage] = []
         requests, model = 0, request.model.model
         repairs_left = s.repair_attempts
@@ -169,6 +175,7 @@ class LlmTranslator:
             subset = request.model_copy(update={"cues": pending})
             valid, found = validate_batch(response.data or {}, subset)
             done.update((cue.i, cue) for cue in valid)
+            glossless.update((p.i, p.cue) for p in found if p.cue is not None)
             pending = [cue for cue in pending if cue.i not in done]
             problems.clear()
             problems.update((p.i, p.message) for p in found if p.i not in done)
@@ -206,6 +213,13 @@ class LlmTranslator:
             sub = request.model_copy(update={"cues": pending, "model": review})
             await ask(review, render(s.user_template, template_values(sub, pending, reference)))
 
+        # A cue still answered without a gloss keeps its empty lit instead of failing the batch:
+        # the verify stage asks the review model again and finally flags it needs_gloss.
+        kept = [cue.i for cue in pending if cue.i in glossless]
+        if kept:
+            logger.info("cues %s still have no gloss; kept for the verify stage", kept)
+            done.update((i, glossless[i]) for i in kept)
+            pending = [cue for cue in pending if cue.i not in done]
         if pending:
             listed = _problems(pending, problems)
             invalid_only = all(
@@ -268,9 +282,11 @@ def validate_batch(
     data: Mapping[str, Any], request: BatchRequest
 ) -> tuple[list[TranslatedCue], list[CueProblem]]:
     """Validate a model answer: object with "cues"; each i in the request, no duplicates; tokens
-    non-empty strings; 0 <= lit.token < len(tokens); gloss non-empty; translit with len(tokens)
-    items when request.translit (else coerced to null); vocalized likewise when want_vocalized;
-    natural non-empty. Missing cues are problems. Valid cues come back in request order."""
+    non-empty strings; 0 <= lit.token < len(tokens); gloss non-empty; lit non-empty when a token
+    contains a letter (str.isalpha, any script; EMPTY_LIT, the problem carries the parsed cue);
+    translit with len(tokens) items when request.translit (else coerced to null); vocalized
+    likewise when want_vocalized; natural non-empty. Missing cues are problems. Valid cues come
+    back in request order."""
     wanted = {cue.i for cue in request.cues}
     want_translit = request.translit is not None
     want_vocalized = request.translit is not None and request.translit.want_vocalized
@@ -293,6 +309,8 @@ def validate_batch(
         result = _parse_item(item, want_translit, want_vocalized)
         if isinstance(result, str):
             problems.append(CueProblem(i=i, message=result))
+        elif not result.lit and any(c.isalpha() for token in result.tokens for c in token):
+            problems.append(CueProblem(i=i, message=EMPTY_LIT, cue=result))
         else:
             valid[i] = result
     problems.extend(CueProblem(i=c.i, message=MISSING) for c in request.cues if c.i not in seen)
