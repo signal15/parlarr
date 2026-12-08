@@ -23,7 +23,9 @@ from parlarr.pipeline.context import PipelineSnapshot, StageContext, WorkDir
 from parlarr.pipeline.cuestore import load_cues
 from parlarr.pipeline.models import PreparedCue, SourceChoice, SourcePlan
 from parlarr.pipeline.stages.acquire import AcquireStage
+from parlarr.pipeline.stages.clean import CleanStage
 from parlarr.pipeline.stages.render import RenderStage
+from parlarr.pipeline.stages.segment import SegmentStage
 from parlarr.pipeline.stages.select import SelectStage
 from parlarr.pipeline.stages.transcribe import TranscribeStage
 from parlarr.pipeline.stages.translate import TranslateStage
@@ -224,6 +226,22 @@ class FakeTranslator:
 
     async def aclose(self) -> None:
         return None
+
+
+async def test_segment_and_clean_stages_remove_asterisk_sound_descriptions(
+    tmp_path: Path,
+) -> None:
+    ctx, _ = context(tmp_path, source_plan=plan(SourceKind.WHISPER))
+    segments = [
+        TranscriptSegment(start_ms=1000, end_ms=2000, text=" *bruit*"),
+        TranscriptSegment(start_ms=5000, end_ms=7000, text=" *cris* Viens ici !"),
+    ]
+    ctx.work.write_json("transcript.json", Transcript(segments=segments))
+    assert await SegmentStage().run(ctx) == {"cues": 2}
+    assert await CleanStage().run(ctx) == {"cues": 1, "dropped": 1}
+    (cue,) = ctx.work.read_list("prepared.json", PreparedCue)
+    assert (cue.text, cue.start_ms, cue.end_ms) == ("Viens ici !", 5000, 7000)
+    assert cue.flags == [CueFlag.SDH_STRIPPED.value]
 
 
 async def test_translate_stage_batches_budget_and_resume(tmp_path: Path) -> None:

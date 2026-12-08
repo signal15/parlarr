@@ -1100,7 +1100,7 @@ def batch_ranges(count: int, size: int) -> list[tuple[int, int]]:
 def is_music(text: str) -> bool: ...
 def strip_sdh(
     text: str,
-) -> str: ...  # [..], (..) sound tags, speaker labels "NAME:"; keeps dialogue
+) -> str: ...  # [..], (..), *..* sound tags (not masked "m*rde"), "NAME:" labels; keeps dialogue
 def clean_cues(
     cues: Sequence[PreparedCue], config: CleaningConfig, junk_patterns: Sequence[str]
 ) -> list[PreparedCue]:
@@ -1270,6 +1270,21 @@ async def update_cue(
 ```
 
 `GeneratedFileInfo` is defined in `parlarr.core.events` (§9) and reused here.
+
+Job warnings of the `select` stage (issue #37):
+
+- `transcription_unavailable`: the transcription check failed, so the plan was rebuilt without
+  Whisper and Hybrid; the message is the check's message.
+- `hybrid_skipped`: the priority list chose the source (no forced `source`), the plan's primary
+  is Whisper and Hybrid is enabled and ranked above Whisper. The message is "Hybrid was not used,
+  so this job uses Whisper alone: " followed by Hybrid's skipped reason. That reason names every
+  text kind in list order: a disabled kind as `<kind>: disabled`, an enabled one with its own
+  reason, including the gate rejections of same-language text and image tracks (an image track
+  says it needs OCR) and whether Bazarr was asked (`no Bazarr connection is configured`, or
+  `Bazarr has no <language> subtitle for this file`). It is added after the model check, so a
+  job that pauses there and resumes warns once.
+  A transcription fallback during the job (`transcription_fallback`) drops it: the new plan has
+  no Whisper, and the fallback warning names the source the job continues with.
 
 ---
 
@@ -1661,6 +1676,7 @@ class JobContext(Protocol):
     ) -> None: ...  # raises BudgetPaused; model names it in a price_unknown pause
     async def record_usage(self, entry: UsageEntry) -> int | None: ...  # returns cost_microusd
     def warn(self, code: str, message: str, *, stage: str | None = None) -> None: ...
+    def drop_warning(self, code: str) -> None: ...  # removes every warning with that code
     async def stages(self) -> list[StageState]: ...
     async def init_stages(self, stages: Sequence[str]) -> None: ...  # idempotent
     async def set_stage(

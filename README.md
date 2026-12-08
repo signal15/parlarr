@@ -82,8 +82,11 @@ to them in [`docs/examples/`](docs/examples/).
 Where does the text come from? Parlarr picks the best source for each title, in an order you
 choose: a text subtitle track inside the video, a subtitle file next to it, a subtitle Bazarr
 downloaded, Whisper speech recognition of the audio, or OCR of image subtitles. **Hybrid** mode
-combines Whisper's timing with the subtitle text. A quality gate rejects tracks that only cover
-part of the film (forced tracks, partial tracks). A language model (Claude, an OpenAI-compatible
+combines Whisper's timing with the subtitle text. It needs a text subtitle in the language you
+learn: inside the video, next to it, or from Bazarr. If there is only an image subtitle or a
+subtitle in another language, Parlarr uses the next source in your order, usually Whisper alone,
+and the job says why. A quality gate rejects tracks that only cover part of the film (forced
+tracks, partial tracks). A language model (Claude, an OpenAI-compatible
 API or a local Ollama) then writes the gloss and the translation, fixes obvious typos in the source
 and records what it changed.
 

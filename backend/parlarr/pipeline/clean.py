@@ -10,7 +10,9 @@ from parlarr.pipeline.merge import PreparedLike
 from parlarr.pipeline.segment import MUSIC_NOTES, compile_junk
 from parlarr.settings.sections.processing import CleaningConfig
 
-_SOUND_TAG = re.compile(r"\[[^\]\n]*\]|\([^)\n]*\)")
+# [..], (..) and *..*; an asterisk tag starts with a letter and is not attached to a word on
+# either side, so masked words ("m*rde", "f***") stay.
+_SOUND_TAG = re.compile(r"\[[^\]\n]*\]|\([^)\n]*\)|(?<!\w)\*[^\W\d_][^*\n]*\*(?!\w)")
 # "NAME:" or "- NAME:" at the start of a line; the name is checked for capitals separately.
 _SPEAKER = re.compile(r"^(\s*-?\s*)([^\W\d_][^\W_]*(?:[ .'\-][^\W_]+)*)\s*:\s+")
 
@@ -38,7 +40,9 @@ def _strip_speaker(line: str) -> str:
 
 
 def strip_sdh(text: str) -> str:
-    """Remove [..] and (..) sound tags and upper-case speaker labels ("NAME:"); keep dialogue.
+    """Remove [..], (..) and *..* sound tags and upper-case speaker labels ("NAME:"); keep
+    dialogue. An asterisk tag starts with a letter and is not attached to a word ("*rires*" goes,
+    "m*rde" and "f***" stay).
 
     Lines left empty (or holding only a dialogue dash) are removed.
     """

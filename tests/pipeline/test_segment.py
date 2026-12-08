@@ -4,7 +4,13 @@ import pytest
 from pydantic import ValidationError
 
 from parlarr.core.models import Transcript, TranscriptSegment, Word
-from parlarr.pipeline.segment import batch_ranges, filter_segments, segment_transcript
+from parlarr.pipeline.segment import (
+    OPEN_TAG_EXTRA_MS,
+    OPEN_TAG_MAX_CHARS_FACTOR,
+    batch_ranges,
+    filter_segments,
+    segment_transcript,
+)
 from parlarr.settings.sections import processing
 from parlarr.settings.sections.processing import (
     HallucinationConfig,
@@ -209,6 +215,74 @@ def test_segment_joins_unspaced_script_words_without_spaces() -> None:
 
 def test_segment_without_word_timings_becomes_one_cue() -> None:
     assert texts([segment(" Bah ouais, grave.", 4, 6)]) == ["Bah ouais, grave."]
+
+
+def words_segment(*words: Word) -> TranscriptSegment:
+    return TranscriptSegment(
+        start_ms=words[0].start_ms,
+        end_ms=words[-1].end_ms,
+        text="".join(w.text for w in words),
+        words=list(words),
+    )
+
+
+def test_segment_keeps_an_asterisk_description_in_one_cue() -> None:
+    # Long word timings would split the description at max_duration_ms (7 s) into three pieces.
+    seg = words_segment(
+        word(" *Bruit", 0, 9),
+        word(" de", 9, 18),
+        word(" bruit*", 18, 27),
+        word(" Viens", 27.2, 27.6),
+    )
+    assert texts([seg]) == ["*Bruit de bruit*", "Viens"]
+
+
+def test_segment_masked_word_does_not_hold_a_cue_open() -> None:
+    seg = SegmentationConfig(max_duration_ms=2000)
+
+    def split(text: str) -> list[str]:
+        slow = spoken(text, 0, step=0.7)
+        return [c.text for c in segment_transcript(Transcript(segments=[slow]), seg, HALL)]
+
+    masked = split("Quelle m*rde un deux trois quatre cinq six")
+    assert masked == ["Quelle m*rde un", "deux trois quatre", "cinq six"]
+    # A real opening asterisk at the same place holds the cue open.
+    assert split("Quelle *rires un deux trois quatre cinq six") == [
+        "Quelle *rires un deux trois quatre cinq six"
+    ]
+
+
+def test_segment_unclosed_asterisk_holds_a_cue_open_for_a_limited_time() -> None:
+    limit = SEG.max_duration_ms + OPEN_TAG_EXTRA_MS
+    # Words 4 s apart: without the open description every one would be a cue of its own.
+    seg = words_segment(
+        word(" *bruit", 0, 1), *(word(" la", k * 5, k * 5 + 1) for k in range(1, 13))
+    )
+    cues = segment_transcript(Transcript(segments=[seg]), SEG, HALL)
+    assert cues[0].text == "*bruit" + " la" * 7
+    assert SEG.max_duration_ms < cues[0].end_ms - cues[0].start_ms <= limit
+    assert [c.text for c in cues[1:]] == ["la"] * 5
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        # Zero-length timings: the time limit is never reached.
+        [word(" la", 1, 1) for _ in range(2000)],
+        # Timings that go backwards from the opening asterisk.
+        [word(" la", k * 0.02, k * 0.02) for k in range(2000)],
+    ],
+    ids=["zero-length", "backwards"],
+)
+def test_segment_unclosed_asterisk_holds_a_cue_open_for_limited_characters(
+    later: list[Word],
+) -> None:
+    limit = SEG.max_chars_per_line * SEG.max_lines * OPEN_TAG_MAX_CHARS_FACTOR
+    seg = words_segment(word(" *a", 60, 60), *later)
+    cues = segment_transcript(Transcript(segments=[seg]), SEG, HALL)
+    assert len(cues) > 1
+    assert all(len(c.text) <= limit for c in cues)
+    assert limit - 3 <= len(cues[0].text) <= limit
 
 
 @pytest.mark.parametrize("language", ["fr", "ja"])
