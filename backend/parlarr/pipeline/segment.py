@@ -18,6 +18,12 @@ from parlarr.settings.sections.processing import HallucinationConfig, Segmentati
 _SENTENCE_END = frozenset(".?!\u3002\uff1f\uff01\u061f\u0964")
 _NEXT_CUE_GAP_MS = 50  # a stretched cue ends this long before the next one starts
 MUSIC_NOTES = "♪♫♬♩"
+# Text ending inside an asterisk sound description ("*bruit de"): an asterisk that starts with a
+# letter and is not attached to a word, with no closing asterisk after it. Asterisks inside a
+# masked word ("m*rde") neither open nor close one.
+_OPEN_ASTERISK_TAG = re.compile(r"(?<!\w)\*[^\W\d_](?:[^*\n]|\*(?=\w))*\Z")
+# An open description holds its cue together for at most this long past max_duration_ms.
+OPEN_TAG_EXTRA_MS = 30_000
 _NO_MUSIC = str.maketrans("", "", MUSIC_NOTES)
 
 
@@ -110,6 +116,11 @@ def segment_transcript(
     characters, a duration over max_duration_ms, or a sentence end after sentence_end_min_chars;
     stretch short cues to min_duration_ms without reaching the next cue (less 50 ms).
 
+    No break happens while an asterisk sound description is open (a word starting with "*" and a
+    letter opens one, a word ending with "*" closes it; masked words such as "m*rde" do neither),
+    so ``clean.strip_sdh`` sees the whole description in one cue. A stray asterisk holds a cue
+    open for at most OPEN_TAG_EXTRA_MS past max_duration_ms.
+
     A segment without word timings counts as one word spanning the segment. ``keep_music`` is
     passed to ``filter_segments``.
     """
@@ -126,12 +137,17 @@ def segment_transcript(
     for word in words:
         if current:
             text = _join(current, spaced)
-            if (
-                word.start_ms - current[-1].end_ms > seg.gap_split_ms
-                or len(_join([*current, word], spaced)) > max_chars
-                or word.end_ms - current[0].start_ms > seg.max_duration_ms
-                or (text[-1] in _SENTENCE_END and len(text) > seg.sentence_end_min_chars)
-            ):
+            duration = word.end_ms - current[0].start_ms
+            if _OPEN_ASTERISK_TAG.search(text):
+                split = duration > seg.max_duration_ms + OPEN_TAG_EXTRA_MS
+            else:
+                split = (
+                    word.start_ms - current[-1].end_ms > seg.gap_split_ms
+                    or len(_join([*current, word], spaced)) > max_chars
+                    or duration > seg.max_duration_ms
+                    or (text[-1] in _SENTENCE_END and len(text) > seg.sentence_end_min_chars)
+                )
+            if split:
                 groups.append(current)
                 current = []
         current.append(word)
