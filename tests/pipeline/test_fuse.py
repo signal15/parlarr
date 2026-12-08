@@ -18,10 +18,12 @@ from parlarr.db.session import session_scope
 from parlarr.jobs import queue
 from parlarr.jobs.context import BudgetPaused
 from parlarr.jobs.payloads import GeneratePayload, RequestedBy, StageStatus
+from parlarr.pipeline.align import AlignedCue
 from parlarr.pipeline.cuestore import load_cues
 from parlarr.pipeline.models import PreparedCue, SourceChoice
 from parlarr.pipeline.stages import fuse as fuse_stage
-from parlarr.pipeline.stages.fuse import FuseStage
+from parlarr.pipeline.stages.fuse import FuseStage, long_unheard_runs, warn_unheard
+from parlarr.pipeline.stages.transcribe import clock
 from parlarr.settings.sections.sources import SourceKind
 from parlarr.sources.models import TrackRef
 from parlarr.translate.base import TokenUsage, TranslationError
@@ -36,6 +38,7 @@ from tests.synth.timeline import script
 pytestmark = pytest.mark.anyio
 
 LOW = CueFlag.LOW_CONFIDENCE.value
+UNHEARD = "hybrid_unheard"
 FUSION_MODEL = "claude-test-review"  # a priced test model other than the translation model
 SUBTITLES = [
     SourceCue(index=0, start_ms=1000, end_ms=2600, text="Salut Margaux, t'as vu mon vélo ?"),
@@ -167,6 +170,7 @@ async def test_fused_cues_keep_subtitle_boundaries_with_word_timing_and_confiden
         "unheardCues": 1,
     }
     assert [(u.task, u.model) for u in job.usage] == [("fusion", "claude-haiku-5-5")]
+    assert [c for c, _ in job.warnings if c == UNHEARD] == []  # a lone unheard cue: no warning
 
 
 async def test_threshold_minimum_duration_and_window_come_from_settings(
@@ -196,11 +200,17 @@ async def test_budget_is_checked_before_every_batch_and_batches_resume(
         TranscriptSegment(start_ms=a, end_ms=b, text=" x", words=words(a, b, f"Ligne {k} la"))
         for k, (a, b) in enumerate(spans)
     ]
-    ctx.work.write_json("source_cues.json", [*SUBTITLES, *more])
+    # Two consecutive cues Whisper did not hear, after the song (a lone unheard cue).
+    quiet = [
+        SourceCue(index=30, start_ms=60_000, end_ms=61_500, text="Chut."),
+        SourceCue(index=31, start_ms=62_000, end_ms=63_500, text="Écoute."),
+    ]
+    ctx.work.write_json("source_cues.json", [*SUBTITLES, *more, *quiet])
     ctx.work.write_json("transcript.json", Transcript(segments=[*transcript().segments, *heard]))
     job.pause_on_budget_call = 2
     with pytest.raises(BudgetPaused):
         await FuseStage().run(ctx)
+    assert job.warnings == []  # the paused run leaves no warning
     rows = job.batch_rows["fuse"]
     assert [r.status for r in rows] == [
         StageStatus.COMPLETED,
@@ -221,7 +231,103 @@ async def test_budget_is_checked_before_every_batch_and_batches_resume(
     # Each check covers only the cues left; the paused one is repeated on resume.
     assert job.budget[0] > job.budget[1] == job.budget[2] > job.budget[3]
     cues = ctx.work.read_list("fused.json", PreparedCue)
-    assert len(cues) == 17
+    assert len(cues) == 19
+    assert job.warnings == [
+        (UNHEARD, "Whisper heard nothing from 01:00 to 01:03; the subtitle's 2 lines were used")
+    ]  # the resumed run warns exactly once
+
+
+def aligned_cue(index: int, start: int, end: int, *, heard: bool) -> AlignedCue:
+    cue = SourceCue(index=index, start_ms=start, end_ms=end, text=f"Ligne {index}")
+    said = words(start, end, cue.text) if heard else []
+    return AlignedCue(
+        cue=cue, words=said, whisper_text=cue.text if heard else "", agreement=float(heard)
+    )
+
+
+def test_a_single_unheard_cue_is_no_run() -> None:
+    aligned = [
+        aligned_cue(0, 0, 1000, heard=True),
+        aligned_cue(1, 1000, 2000, heard=False),
+        aligned_cue(2, 2000, 3000, heard=True),
+    ]
+    assert long_unheard_runs(aligned) == []
+
+
+def test_two_runs_split_by_a_heard_cue_with_the_latest_end() -> None:
+    aligned = [
+        aligned_cue(0, 0, 9000, heard=False),  # ends after the next cue
+        aligned_cue(1, 1000, 2000, heard=False),
+        aligned_cue(2, 9500, 10_000, heard=True),
+        aligned_cue(3, 11_000, 12_000, heard=False),
+        aligned_cue(4, 12_500, 13_000, heard=False),
+        aligned_cue(5, 13_500, 14_000, heard=False),
+    ]
+    assert long_unheard_runs(aligned) == [(0, 9000, 2), (11_000, 14_000, 3)]
+
+
+def test_unheard_runs_sort_cues_by_time_first() -> None:
+    aligned = [
+        aligned_cue(2, 4000, 5000, heard=False),
+        aligned_cue(0, 0, 1000, heard=False),
+        aligned_cue(3, 6000, 7000, heard=True),
+        aligned_cue(1, 2000, 3000, heard=False),
+    ]
+    assert long_unheard_runs(aligned) == [(0, 5000, 3)]
+
+
+async def test_the_five_longest_unheard_stretches_are_named_and_the_rest_summed_up(
+    tmp_path: Path, fake_fuser: type[FakeFuser]
+) -> None:
+    """Seven runs of unheard cues, each split from the next by a heard cue: the five longest
+    get a warning each, in time order; one more warning covers the other two."""
+    ctx, job = hybrid_context(tmp_path)
+    lengths = [3, 2, 5, 2, 4, 6, 3]  # cues per run, 2 s per cue: runs 2 and 4 (2 cues) are short
+    cues: list[SourceCue] = []
+    heard: list[TranscriptSegment] = []
+    at = 60_000
+    for run in lengths:
+        for _ in range(run):
+            cues.append(SourceCue(index=len(cues), start_ms=at, end_ms=at + 1500, text="Chut."))
+            at += 2000
+        text = f"Bon {len(cues)} alors"
+        cues.append(SourceCue(index=len(cues), start_ms=at, end_ms=at + 1500, text=text))
+        heard.append(
+            TranscriptSegment(start_ms=at, end_ms=at + 1500, text=f" {text}",
+                              words=words(at, at + 1500, text))
+        )  # fmt: skip
+        at += 30_000  # silence between runs keeps every heard word inside its own cue
+    ctx.work.write_json("source_cues.json", cues)
+    ctx.work.write_json("transcript.json", Transcript(segments=heard))
+    summary = await FuseStage().run(ctx)
+    messages = [m for c, m in job.warnings if c == UNHEARD]
+    starts = [60_000 + sum(n * 2000 + 30_000 for n in lengths[:k]) for k in range(7)]
+    named = [
+        f"Whisper heard nothing from {clock(starts[k])} to "
+        f"{clock(starts[k] + (lengths[k] - 1) * 2000 + 1500)}; the subtitle's {lengths[k]} lines "
+        "were used"
+        for k in (0, 2, 4, 5, 6)
+    ]
+    assert messages == [
+        *named,
+        "Whisper also heard nothing in 2 shorter stretches; the subtitle's 4 lines were used there",
+    ]
+    assert summary["unheardCues"] == sum(lengths)
+
+
+def test_one_remaining_stretch_is_named_in_the_singular(tmp_path: Path) -> None:
+    ctx, job = hybrid_context(tmp_path)
+    aligned = [
+        aligned_cue(k * 3 + n, (k * 3 + n) * 1000, (k * 3 + n) * 1000 + 900, heard=n == 2)
+        for k in range(6)
+        for n in range(3)
+    ]  # six runs of two unheard cues, each followed by a heard cue
+    warn_unheard(ctx, aligned)
+    assert len(job.warnings) == 6
+    assert job.warnings[-1] == (
+        UNHEARD,
+        "Whisper also heard nothing in 1 shorter stretch; the subtitle's 2 lines were used there",
+    )
 
 
 async def test_a_failed_batch_is_marked_and_raised(
@@ -354,6 +460,15 @@ async def test_lesson5_hybrid_keeps_cues_whisper_skipped(pipeline: Pipeline) -> 
     text = media.video.with_name(f"{media.video.stem}.fr.learn.ass").read_text("utf-8-sig")
     assert lines[0][2]["tokens"][0] in text  # the skipped song cue is rendered
     assert fusion_requests(pipeline) == []  # every heard cue matched its subtitle exactly
+    start, end = lines[0][0], max(line[1] for line in lines[:3])
+    assert [w for w in job.warnings if w["code"] == UNHEARD] == [
+        {
+            "code": UNHEARD,
+            "message": f"Whisper heard nothing from {clock(start)} to {clock(end)}; the "
+            "subtitle's 3 lines were used",
+            "stage": "fuse",
+        }
+    ]
 
 
 @pytest.mark.integration

@@ -13,11 +13,12 @@ from typing import Any, ClassVar
 from parlarr.core.models import CueFlag, SourceCue, Transcript, TranscriptSegment
 from parlarr.jobs.context import BatchState
 from parlarr.jobs.payloads import Resource, StageStatus
-from parlarr.pipeline.align import AlignedCue, align
+from parlarr.pipeline.align import AlignedCue, align, unheard_runs
 from parlarr.pipeline.context import StageContext
 from parlarr.pipeline.models import PreparedCue
 from parlarr.pipeline.segment import _NEXT_CUE_GAP_MS, batch_ranges, segment_transcript
 from parlarr.pipeline.stages import StageId
+from parlarr.pipeline.stages.transcribe import clock
 from parlarr.pipeline.stages.translate import record_batch_usage
 from parlarr.settings.sections.sources import SourceKind
 from parlarr.translate.base import TranslationError
@@ -30,6 +31,8 @@ from parlarr.translate.fusion import (
 )
 
 LOW = CueFlag.LOW_CONFIDENCE.value
+_MIN_RUN = 2  # a lone unheard cue (a song line, a shout) only counts in unheardCues
+_MAX_RUN_WARNINGS = 5
 
 
 def batch_name(index: int) -> str:
@@ -40,6 +43,36 @@ def needs_model(cue: AlignedCue) -> bool:
     """Cues Whisper heard differently from the subtitle; identical letters keep the subtitle
     text as it is (nothing to fuse, no cost)."""
     return bool(cue.words) and cue.agreement < 1.0
+
+
+def long_unheard_runs(aligned: Sequence[AlignedCue]) -> list[tuple[int, int, int]]:
+    """(start_ms, latest end_ms, cues) of each run of at least _MIN_RUN consecutive subtitle
+    cues, in time order, that no Whisper word fell into."""
+    return [
+        (run[0].start_ms, max(c.end_ms for c in run), len(run))
+        for run in unheard_runs(aligned)
+        if len(run) >= _MIN_RUN
+    ]
+
+
+def warn_unheard(ctx: StageContext, aligned: Sequence[AlignedCue]) -> None:
+    """One hybrid_unheard warning for each of the longest unheard runs, in time order, and one
+    that sums up the rest (issue #40)."""
+    ranked = sorted(long_unheard_runs(aligned), key=lambda r: r[0] - r[1])  # longest first
+    shown, rest = ranked[:_MAX_RUN_WARNINGS], ranked[_MAX_RUN_WARNINGS:]
+    for start, end, count in sorted(shown):
+        ctx.warn(
+            "hybrid_unheard",
+            f"Whisper heard nothing from {clock(start)} to {clock(end)}; the subtitle's "
+            f"{count} lines were used",
+        )
+    if rest:
+        stretches = f"{len(rest)} shorter stretch" + ("es" if len(rest) > 1 else "")
+        ctx.warn(
+            "hybrid_unheard",
+            f"Whisper also heard nothing in {stretches}; the subtitle's "
+            f"{sum(r[2] for r in rest)} lines were used there",
+        )
 
 
 def fused_cues(
@@ -209,6 +242,8 @@ class FuseStage:
         )
         cues = fused_cues(ctx, aligned, fused, extra)
         ctx.work.write_json("fused.json", cues)
+        # After the last batch, so a run resumed after a budget pause warns only once.
+        warn_unheard(ctx, aligned)
         return {
             "batches": total,
             "cues": len(cues),
