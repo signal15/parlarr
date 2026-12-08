@@ -11,7 +11,9 @@ from parlarr.settings.sections.processing import (
     ProcessingSettings,
     SegmentationConfig,
 )
+from parlarr.transcribe import parse_verbose_json
 from tests.synth import timeline
+from tests.transcribe.test_parse import STRETCHED
 
 SEG = SegmentationConfig()
 HALL = HallucinationConfig()
@@ -307,3 +309,12 @@ def test_music_notes_are_junk_unless_keep_music() -> None:
     assert segment_transcript(transcript, SEG, HALL) == []
     (cue,) = segment_transcript(transcript, SEG, HALL, keep_music=True)
     assert cue.text == "♪ La nuit tombe ♪"
+
+
+def test_a_stretched_first_word_stays_with_its_sentence() -> None:
+    """A first token timed from the start of the silence before it used to become a cue of its
+    own lasting 16 s; parse_verbose_json caps it at MAX_WORD_MS, so the sentence is one cue."""
+    cues = segment_transcript(parse_verbose_json(STRETCHED), SEG, HALL)
+    assert [(c.text, c.start_ms, c.end_ms) for c in cues] == [
+        ("Alors on y va maintenant.", 114400, 117500)
+    ]
