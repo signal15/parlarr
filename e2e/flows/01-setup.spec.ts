@@ -92,7 +92,7 @@ test('setup: a fresh demo goes through the wizard, shows the API key and logs in
   await expect(baseUrl).toHaveValue(demo.mocks.anthropic.url);
   await page.getByLabel(/API key/).fill(demo.mocks.anthropic.apiKey!);
   await page.getByRole('button', { name: 'Test' }).click();
-  await expect(page.getByTestId('test-result')).toContainText('claude-sonnet-5-5 is available');
+  await expect(page.getByTestId('test-result')).toContainText('claude-haiku-5-5 is available');
   await shot(page, 'translation');
   await next(page);
   await expect(confirm).toHaveCount(0);

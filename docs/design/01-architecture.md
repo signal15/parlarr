@@ -742,7 +742,7 @@ Port, URL base, database URL and config dir are env-only (D9) and shown read-onl
 | openai_compatible.api_key | SecretStr \| None | None | S | |
 | openai_compatible.structured_output | Lit["auto","json_schema","tools","prompt"] | `"auto"` | | `auto` tries json_schema, then tools, then prompt-only |
 | openai_compatible.allow_link_local | bool | False | | |
-| models.translation | ModelRef | `provider="anthropic"`, model = current Sonnet-class id (PR-08 picks from Anthropic's model list) | | `ModelRef.model` has `x-widget: model-select` (#11); the daily `model_check` task warns when a configured model is retired |
+| models.translation | ModelRef | `provider="anthropic"`, model = current Haiku-class id (PR-08 picks from Anthropic's model list) | | `ModelRef.model` has `x-widget: model-select` (#11); the daily `model_check` task warns when a configured model is retired |
 | models.fusion | ModelRef \| None | None | | None = translation model |
 | models.review | ModelRef \| None | None | | None = translation model |
 | temperature | float 0–2 | 0.2 | | |

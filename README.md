@@ -448,13 +448,14 @@ running whisper-server or speaches.
 
 A language model writes the word-for-word gloss, the alignment and the natural translation of every
 cue. Configure it in Settings → Translation; the model per task (translation, Hybrid fusion,
-review of cues that still fail checks) is chosen there too. The provider you choose receives the
-subtitle text and the title of the film or episode from your library; it never receives file
-names, paths, audio or video.
+review of cues that still fail checks) is chosen there too. If the gloss or alignment is not good
+enough for a language, choose `claude-sonnet-5-5` in Settings → Translation. The provider you
+choose receives the subtitle text and the title of the film or episode from your library; it never
+receives file names, paths, audio or video.
 
 | Provider | Settings |
 |---|---|
-| **Anthropic** (default) | Anthropic API key from the Anthropic Console. The default model is `claude-sonnet-5-5`. |
+| **Anthropic** (default) | Anthropic API key from the Anthropic Console. The default model is `claude-haiku-5-5`; `claude-sonnet-5-5` is the stronger alternative. |
 | **OpenAI** | OpenAI-compatible, Base URL `https://api.openai.com/v1`, your OpenAI API key, and the model ID as OpenAI names it. |
 | **OpenRouter** | OpenAI-compatible, Base URL `https://openrouter.ai/api/v1`, your OpenRouter key, and a model ID as OpenRouter lists it (`vendor/model`). |
 | **Ollama** | OpenAI-compatible, Base URL `http://<ollama-host>:11434/v1`, no API key, and a model you pulled with `ollama pull`. Free and private; small models misalign words more often. |
@@ -470,7 +471,7 @@ Estimated translation cost per title with the default settings and price table (
 prices; edit them in Settings → Translation → Costs). The first figure is the estimate, the
 range in brackets is what Parlarr shows before a job (0.7 to 1.5 times the estimate).
 
-| Title | Cues | `claude-haiku-5-5` | `claude-sonnet-5-5` (default) | `claude-opus-5-5` |
+| Title | Cues | `claude-haiku-5-5` (default) | `claude-sonnet-5-5` | `claude-opus-5-5` |
 |---|---|---|---|---|
 | TV episode, 22 min | 308 | $0.02 ($0.01–$0.03) | $0.43 ($0.30–$0.64) | $0.85 ($0.60–$1.28) |
 | TV episode, 45 min | 630 | $0.04 ($0.03–$0.07) | $0.87 ($0.61–$1.31) | $1.75 ($1.22–$2.62) |

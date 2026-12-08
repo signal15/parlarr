@@ -114,8 +114,8 @@ def hybrid_context(tmp_path: Path, **hybrid: Any) -> tuple[Any, FakeJob]:
     )
     snap = snapshot(
         sources={"hybrid": {"batch_size": 5, **hybrid}},
-        translation={"price_table": [{"provider": "anthropic", "model": "claude-sonnet-5-5",
-                     "input_per_mtok_usd": 2.0, "output_per_mtok_usd": 10.0}]},
+        translation={"price_table": [{"provider": "anthropic", "model": "claude-haiku-5-5",
+                     "input_per_mtok_usd": 0.1, "output_per_mtok_usd": 0.5}]},
     )  # fmt: skip
     ctx, job = context(tmp_path, snap=snap, source_plan=source_plan)
     ctx.work.write_json("transcript.json", transcript())
@@ -166,7 +166,7 @@ async def test_fused_cues_keep_subtitle_boundaries_with_word_timing_and_confiden
         "extraCues": 1,
         "unheardCues": 1,
     }
-    assert [(u.task, u.model) for u in job.usage] == [("fusion", "claude-sonnet-5-5")]
+    assert [(u.task, u.model) for u in job.usage] == [("fusion", "claude-haiku-5-5")]
 
 
 async def test_threshold_minimum_duration_and_window_come_from_settings(

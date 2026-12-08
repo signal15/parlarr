@@ -122,7 +122,7 @@ def test_readme_without_cost_table_markers_is_reported(tmp_path: Path) -> None:
 
 def test_cost_table_comes_from_the_estimator_with_the_default_model_marked() -> None:
     table = gen.cost_table()
-    assert "`claude-sonnet-5-5` (default)" in table
+    assert "`claude-haiku-5-5` (default)" in table
     assert "| Film, 1 h 40 min | 1,400 |" in table
     assert gen.cost_table() in README.read_text(encoding="utf-8")
 
