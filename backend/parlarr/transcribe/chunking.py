@@ -57,6 +57,17 @@ def _cut(seg: TranscriptSegment, lo: float, hi: float) -> TranscriptSegment | No
     return seg if len(words) == len(seg.words) else _with_words(seg, words)
 
 
+def merge_clip(transcript: Transcript, clip: Transcript, lo: float, hi: float) -> Transcript:
+    """transcript plus the parts of clip's segments whose words start in [lo, hi) (see _cut),
+    all in time order. A clip re-sent for an unheard stretch (issue #39) passes the hole of
+    transcript around that stretch, so the words its padding repeats are not added twice."""
+    kept = [s for seg in clip.segments if (s := _cut(seg, lo, hi)) is not None]
+    if not kept:
+        return transcript
+    segments = sorted([*transcript.segments, *kept], key=lambda s: s.start_ms)
+    return transcript.model_copy(update={"segments": segments})
+
+
 def _cut_point(transcript: Transcript, lo: float, hi: float) -> float:
     """Where to cut the overlap [lo, hi): the middle of the widest silence between this chunk's
     words (segments without words count as one span) within a quarter overlap of the midpoint,

@@ -4,6 +4,7 @@ import pytest
 
 from parlarr.core.models import Transcript, TranscriptSegment, Word
 from parlarr.transcribe import BYTES_PER_SECOND, ChunkSpec, plan_chunks, stitch
+from parlarr.transcribe.chunking import merge_clip
 
 
 def test_one_chunk_without_limit_or_when_it_fits() -> None:
@@ -169,3 +170,40 @@ def test_stitch_of_one_part_is_that_transcript() -> None:
     only = Transcript(language="fr", segments=[segment((100, "seul"))])
     assert stitch([(ChunkSpec(0, 0, 1000), only)], overlap_ms=0).segments == only.segments
     assert stitch([], overlap_ms=0) == Transcript()
+
+
+def _seg(*words: tuple[int, int, str]) -> TranscriptSegment:
+    timed = [Word(start_ms=a, end_ms=b, text=f" {t}") for a, b, t in words]
+    text = "".join(w.text for w in timed)
+    return TranscriptSegment(start_ms=words[0][0], end_ms=words[-1][1], text=text, words=timed)
+
+
+def test_merge_clip_keeps_only_the_words_in_the_hole_in_time_order() -> None:
+    """Issue #39: the transcript heard words up to 10.5 s and from 20 s; a clip re-sent for the
+    stretch between repeats both neighbours in its padding and times them a little apart."""
+    transcript = Transcript(
+        language="fr", segments=[_seg((9000, 10_500, "avant")), _seg((20_000, 21_000, "après"))]
+    )
+    clip = Transcript(
+        language="fr",
+        segments=[
+            _seg((9050, 10_450, "avant"), (11_000, 12_000, "un")),  # split at the hole's start
+            _seg((15_000, 16_000, "deux")),
+            TranscriptSegment(start_ms=17_000, end_ms=18_000, text=" trois", words=[]),
+            _seg((19_000, 19_500, "quatre"), (20_000, 21_000, "après")),  # split at its end
+            TranscriptSegment(start_ms=22_000, end_ms=23_000, text=" après", words=[]),
+        ],
+    )
+    merged = merge_clip(transcript, clip, 10_500, 20_000)
+    assert [s.text.strip() for s in merged.segments] == [
+        "avant",
+        "un",
+        "deux",
+        "trois",
+        "quatre",
+        "après",
+    ]
+    assert [s.start_ms for s in merged.segments] == [9000, 11_000, 15_000, 17_000, 19_000, 20_000]
+    assert merged.language == "fr"
+    # A clip with nothing in the hole leaves the transcript as it was.
+    assert merge_clip(transcript, clip, 10_500, 10_900) is transcript
