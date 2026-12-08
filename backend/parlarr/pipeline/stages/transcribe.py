@@ -128,7 +128,7 @@ class TranscribeStage:
                 # (issue #15). Cached chunks were warned about in the run that wrote them.
                 ctx.warn(
                     "transcript_chunk_empty",
-                    f"no text kept from {_clock(spec.start_ms)} to {_clock(spec.end_ms)}: the "
+                    f"no text kept from {clock(spec.start_ms)} to {clock(spec.end_ms)}: the "
                     "transcription of this part was empty or held only text that the "
                     "hallucination filter removed",
                 )
@@ -299,14 +299,15 @@ async def _send_clip(ctx: StageContext, resend: _Resend, start: int, end: int) -
 
 
 def gaps_message(gaps: Sequence[Sequence[SourceCue]], label: str) -> str:
-    ranges = [f"{_clock(run[0].start_ms)} to {_clock(max(c.end_ms for c in run))}" for run in gaps]
+    ranges = [f"{clock(run[0].start_ms)} to {clock(max(c.end_ms for c in run))}" for run in gaps]
     more = len(ranges) - GAP_RANGES
     shown = ", ".join(ranges[:GAP_RANGES]) + (f", and {more} more" if more > 0 else "")
     count = f"{len(gaps)} stretch" + ("es" if len(gaps) > 1 else "")
     return f"no words transcribed in {count} where {label} has lines: {shown}"
 
 
-def _clock(ms: int) -> str:
+def clock(ms: int) -> str:
+    """mm:ss, the time format of every stage warning that names a stretch of the film."""
     return f"{ms // 60_000:02d}:{ms // 1000 % 60:02d}"
 
 
