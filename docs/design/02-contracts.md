@@ -1100,7 +1100,7 @@ def batch_ranges(count: int, size: int) -> list[tuple[int, int]]:
 def is_music(text: str) -> bool: ...
 def strip_sdh(
     text: str,
-) -> str: ...  # [..], (..) sound tags, speaker labels "NAME:"; keeps dialogue
+) -> str: ...  # [..], (..), *..* sound tags (not masked "m*rde"), "NAME:" labels; keeps dialogue
 def clean_cues(
     cues: Sequence[PreparedCue], config: CleaningConfig, junk_patterns: Sequence[str]
 ) -> list[PreparedCue]:
