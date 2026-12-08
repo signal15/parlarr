@@ -222,6 +222,9 @@ async def _fall_back(ctx: StageContext, error: Exception, ids: tuple[StageId, ..
         await job.set_stage(StageId.TRANSCRIBE, StageStatus.FAILED, error=str(exc))
         raise exc from error
     reason = f"{failure}; continuing with {ctx.need_plan().primary.label}"
+    # The first plan's "uses Whisper alone" note is no longer true: the new plan has no Whisper,
+    # and the fallback warning names the source the job continues with.
+    job.drop_warning("hybrid_skipped")
     ctx.warn("transcription_fallback", reason)
     ctx.included = _included(ctx, ids)  # transcribe (and fuse) no longer count
     ctx.progress(0.0, reason)

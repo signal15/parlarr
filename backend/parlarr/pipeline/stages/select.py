@@ -127,6 +127,20 @@ class SelectStage:
         await model_check.ensure_available(
             snapshot.translation, hybrid=result.primary.kind is SourceKind.HYBRID
         )
+        # After the model check, so a job that pauses there and resumes warns once. Only when the
+        # priority list chose the source: a forced source is the owner's choice (forced Hybrid
+        # fails with the reason instead).
+        kinds = [item.kind for item in priority if item.enabled]
+        if (
+            ctx.payload.source is None
+            and result.primary.kind is SourceKind.WHISPER
+            and SourceKind.HYBRID in kinds
+            and kinds.index(SourceKind.HYBRID) < kinds.index(SourceKind.WHISPER)
+        ):
+            reason = next(s.reason for s in result.skipped if s.kind is SourceKind.HYBRID)
+            ctx.warn(
+                "hybrid_skipped", f"Hybrid was not used, so this job uses Whisper alone: {reason}"
+            )
         await selection.save_verdicts(probe.video_path, language.code, result.verdicts)
         # A Whisper transcript is checked against a text track's cue times (issue #38).
         reference = None

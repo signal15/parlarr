@@ -101,6 +101,7 @@ class JobContext(Protocol):
     ) -> None: ...
     async def record_usage(self, entry: UsageEntry) -> int | None: ...  # returns cost_microusd
     def warn(self, code: str, message: str, *, stage: str | None = None) -> None: ...
+    def drop_warning(self, code: str) -> None: ...  # removes every warning with that code
     async def stages(self) -> list[StageState]: ...
     async def init_stages(self, stages: Sequence[str]) -> None: ...  # idempotent
     async def set_stage(
@@ -388,6 +389,10 @@ class WorkerContext:
         message = redact(message)
         log.warning("job %s warning %s: %s", self.job_id, code, message)
         self.warnings = [*self.warnings, {"code": code, "message": message, "stage": stage}]
+        self._dirty = True
+
+    def drop_warning(self, code: str) -> None:
+        self.warnings = [w for w in self.warnings if w["code"] != code]
         self._dirty = True
 
     # --- resources and money ---
