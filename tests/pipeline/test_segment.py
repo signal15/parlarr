@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from parlarr.core.models import Transcript, TranscriptSegment, Word
 from parlarr.pipeline.segment import (
     OPEN_TAG_EXTRA_MS,
+    OPEN_TAG_MAX_CHARS_FACTOR,
     batch_ranges,
     filter_segments,
     segment_transcript,
@@ -259,6 +260,27 @@ def test_segment_unclosed_asterisk_holds_a_cue_open_for_a_limited_time() -> None
     assert cues[0].text == "*bruit" + " la" * 7
     assert SEG.max_duration_ms < cues[0].end_ms - cues[0].start_ms <= limit
     assert [c.text for c in cues[1:]] == ["la"] * 5
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        # Zero-length timings: the time limit is never reached.
+        [word(" la", 1, 1) for _ in range(2000)],
+        # Timings that go backwards from the opening asterisk.
+        [word(" la", k * 0.02, k * 0.02) for k in range(2000)],
+    ],
+    ids=["zero-length", "backwards"],
+)
+def test_segment_unclosed_asterisk_holds_a_cue_open_for_limited_characters(
+    later: list[Word],
+) -> None:
+    limit = SEG.max_chars_per_line * SEG.max_lines * OPEN_TAG_MAX_CHARS_FACTOR
+    seg = words_segment(word(" *a", 60, 60), *later)
+    cues = segment_transcript(Transcript(segments=[seg]), SEG, HALL)
+    assert len(cues) > 1
+    assert all(len(c.text) <= limit for c in cues)
+    assert limit - 3 <= len(cues[0].text) <= limit
 
 
 @pytest.mark.parametrize("language", ["fr", "ja"])

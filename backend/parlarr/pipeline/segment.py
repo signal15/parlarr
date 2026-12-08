@@ -22,8 +22,11 @@ MUSIC_NOTES = "♪♫♬♩"
 # letter and is not attached to a word, with no closing asterisk after it. Asterisks inside a
 # masked word ("m*rde") neither open nor close one.
 _OPEN_ASTERISK_TAG = re.compile(r"(?<!\w)\*[^\W\d_](?:[^*\n]|\*(?=\w))*\Z")
-# An open description holds its cue together for at most this long past max_duration_ms.
+# An open description holds its cue together for at most this long past max_duration_ms, and
+# for at most this many times max_chars_per_line * max_lines characters (word timings may be
+# zero-length or go backwards, so the time limit alone does not end a cue).
 OPEN_TAG_EXTRA_MS = 30_000
+OPEN_TAG_MAX_CHARS_FACTOR = 4
 _NO_MUSIC = str.maketrans("", "", MUSIC_NOTES)
 
 
@@ -119,7 +122,8 @@ def segment_transcript(
     No break happens while an asterisk sound description is open (a word starting with "*" and a
     letter opens one, a word ending with "*" closes it; masked words such as "m*rde" do neither),
     so ``clean.strip_sdh`` sees the whole description in one cue. A stray asterisk holds a cue
-    open for at most OPEN_TAG_EXTRA_MS past max_duration_ms.
+    open for at most OPEN_TAG_EXTRA_MS past max_duration_ms and at most
+    OPEN_TAG_MAX_CHARS_FACTOR times the cue character limit.
 
     A segment without word timings counts as one word spanning the segment. ``keep_music`` is
     passed to ``filter_segments``.
@@ -139,7 +143,10 @@ def segment_transcript(
             text = _join(current, spaced)
             duration = word.end_ms - current[0].start_ms
             if _OPEN_ASTERISK_TAG.search(text):
-                split = duration > seg.max_duration_ms + OPEN_TAG_EXTRA_MS
+                split = (
+                    duration > seg.max_duration_ms + OPEN_TAG_EXTRA_MS
+                    or len(_join([*current, word], spaced)) > max_chars * OPEN_TAG_MAX_CHARS_FACTOR
+                )
             else:
                 split = (
                     word.start_ms - current[-1].end_ms > seg.gap_split_ms
