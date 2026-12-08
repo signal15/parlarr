@@ -6,11 +6,15 @@ from typing import Any
 
 import pytest
 
+from parlarr.core.models import SourceCue
 from parlarr.db.models.jobs import Job
 from parlarr.jobs import queue
 from parlarr.jobs.maintenance import model_check
 from parlarr.jobs.payloads import GeneratePayload, JobType, RequestedBy
+from parlarr.pipeline.stages import acquire
 from parlarr.settings.sections.sources import SourceKind
+from parlarr.sources import ocr
+from parlarr.transcribe import remote
 from parlarr.translate.base import ModelUnavailable
 from tests.pipeline.test_select import add_forced_sidecar
 from tests.plugins.jobs import wait_status
@@ -137,3 +141,33 @@ async def test_select_paused_at_the_model_check_warns_once(
     assert job.status == "completed", (job.error_code, job.error_message)
     assert calls == 2
     assert len(hybrid_warnings(job)) == 1
+
+
+async def test_a_transcription_fallback_drops_the_warning(
+    pipeline: Pipeline, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only a PGS track, OCR enabled after Whisper: select warns, then the transcription server
+    fails during the job and the job continues with OCR, so "uses Whisper alone" is dropped and
+    only the fallback warning remains."""
+
+    async def installed() -> set[str]:
+        return {"eng", "fra"}
+
+    async def read_bitmaps(*args: Any, **kwargs: Any) -> list[SourceCue]:
+        lines = ["Le chat dort.", "Il pleut encore.", "On part demain."]
+        return [
+            SourceCue(index=k, start_ms=k * 3000, end_ms=k * 3000 + 2000, text=lines[k % 3])
+            for k in range(30)
+        ]
+
+    monkeypatch.setattr(ocr, "tesseract_languages", installed)
+    monkeypatch.setattr(acquire, "ocr_track", read_bitmaps)
+    monkeypatch.setattr(remote, "RETRY_BACKOFF_S", 0.0)
+    await pipeline.configure(
+        sources={"priority": [{"kind": k.value, "enabled": True} for k in SourceKind]}
+    )
+    pipeline.whisper.fail("POST /v1/audio/transcriptions", status=503, times=None)
+    job = await pipeline.generate(pipeline.media("image_only").video, language="fr")
+    assert job.status == "completed", (job.error_code, job.error_message)
+    assert job.result is not None and job.result["source_kind"] == "ocr"
+    assert [w["code"] for w in job.warnings] == ["transcription_fallback"]

@@ -1278,6 +1278,8 @@ Job warnings of the `select` stage (issue #37):
   says it needs OCR) and whether Bazarr was asked (`no Bazarr connection is configured`, or
   `Bazarr has no <language> subtitle for this file`). It is added after the model check, so a
   job that pauses there and resumes warns once.
+  A transcription fallback during the job (`transcription_fallback`) drops it: the new plan has
+  no Whisper, and the fallback warning names the source the job continues with.
 
 ---
 
@@ -1669,6 +1671,7 @@ class JobContext(Protocol):
     ) -> None: ...  # raises BudgetPaused; model names it in a price_unknown pause
     async def record_usage(self, entry: UsageEntry) -> int | None: ...  # returns cost_microusd
     def warn(self, code: str, message: str, *, stage: str | None = None) -> None: ...
+    def drop_warning(self, code: str) -> None: ...  # removes every warning with that code
     async def stages(self) -> list[StageState]: ...
     async def init_stages(self, stages: Sequence[str]) -> None: ...  # idempotent
     async def set_stage(
