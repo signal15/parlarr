@@ -254,7 +254,7 @@ async def _retry_gaps(
                 return (
                     transcript,
                     retried,
-                    f"re-sending unheard stretches stopped: {exc or type(exc).__name__}",
+                    f"re-sending unheard stretches stopped: {str(exc) or type(exc).__name__}",
                 )
         k = bisect.bisect_left(words, at_ms, key=lambda w: w.start_ms)
         lo = max((w.end_ms for w in words[:k]), default=-math.inf)

@@ -239,20 +239,27 @@ async def test_a_failed_clip_stops_the_retries_and_keeps_the_transcript(
     assert data is not None and data["retriedGaps"] == 0 and data["recoveredCues"] == 0
 
 
+@pytest.mark.parametrize(
+    ("message", "reason"),
+    [("no answer within 600 s", "no answer within 600 s"), ("", "TranscriptionError")],
+)
 async def test_a_failed_clip_without_a_reported_stretch_is_logged(
     job_db: None,
     tmp_path: Path,
     synth_media_factory: SynthFactory,
     caplog: pytest.LogCaptureFixture,
+    message: str,
+    reason: str,
 ) -> None:
-    """A single unheard cue is never reported, so the reason the retry stopped goes to the log."""
-    failure = TranscriptionError("no answer within 600 s", retryable=True)
+    """A single unheard cue is never reported, so the reason the retry stopped goes to the log.
+    An error without a message is named by its type."""
+    failure = TranscriptionError(message, retryable=True)
     transcriber = Resends({CUE}, clip=failure)
     ctx, job, _ = await whisper_job(tmp_path, synth_media_factory, transcriber)
     with caplog.at_level(logging.WARNING, logger=stage.__name__):
         data = await TranscribeStage().run(ctx)
     assert job.warnings == []
-    assert "re-sending unheard stretches stopped: no answer within 600 s" in caplog.text
+    assert f"re-sending unheard stretches stopped: {reason}\n" in caplog.text + "\n"
     assert data is not None and data["unheardCues"] == 1 and data["retriedGaps"] == 0
 
 
