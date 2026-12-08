@@ -2,12 +2,16 @@
 stitch the chunks (02-contracts.md section 3). The hallucination filter is applied to every
 chunk through the transcriber's segment filter (lesson 5)."""
 
+import asyncio
+from collections.abc import Sequence
 from typing import Any, ClassVar
 
 from parlarr.core.errors import ParlarrError
-from parlarr.core.models import Transcript
+from parlarr.core.models import SourceCue, Transcript
 from parlarr.jobs.payloads import Resource, StageStatus
+from parlarr.pipeline.align import align, unheard_runs
 from parlarr.pipeline.context import StageContext
+from parlarr.pipeline.models import PreparedCue
 from parlarr.pipeline.stages import StageId
 from parlarr.settings.sections.sources import SourceKind
 from parlarr.sources.models import ProbeResult, TrackKind
@@ -21,6 +25,12 @@ from parlarr.transcribe import (
     stitch,
 )
 from parlarr.translate.base import TokenUsage
+
+# transcript_gaps reports a run of unheard reference cues (issue #38) of at least GAP_CUES cues
+# spanning at least GAP_MS from its first start to its latest end, and names at most GAP_RANGES.
+GAP_CUES = 3
+GAP_MS = 10_000
+GAP_RANGES = 10
 
 
 class TranscribeStage:
@@ -119,7 +129,42 @@ class TranscribeStage:
             parts.append((spec, result.transcript))
         transcript = stitch(parts, overlap_ms=overlap_ms)
         ctx.work.write_json("transcript.json", transcript)
-        return {"chunks": total, "segments": len(transcript.segments)}
+        data: dict[str, Any] = {"chunks": total, "segments": len(transcript.segments)}
+        if plan.primary.kind is SourceKind.WHISPER:
+            data |= await _check_coverage(ctx, transcript)
+        return data
+
+
+async def _check_coverage(ctx: StageContext, transcript: Transcript) -> dict[str, Any]:
+    """Compare the transcript with the coverage reference that select wrote (issue #38): warn
+    about long stretches where the subtitle track has lines and no word was transcribed.
+    Without a valid reference holding cues there is no check and no data."""
+    name = "coverage_reference.json"
+    reference = ctx.work.read_list(name, PreparedCue) if ctx.work.valid(name) else []
+    if not reference:
+        return {}
+    # The alignment window fuse uses; CPU-bound on large inputs, so off the event loop.
+    aligned, _ = await asyncio.to_thread(
+        align, transcript, reference, max_offset_ms=ctx.snapshot.sources.hybrid.max_offset_ms
+    )
+    gaps = [
+        run
+        for run in unheard_runs(aligned)
+        if len(run) >= GAP_CUES and max(c.end_ms for c in run) - run[0].start_ms >= GAP_MS
+    ]
+    if gaps:
+        label = ctx.results.get(StageId.SELECT, {}).get("coverageReference")
+        ctx.warn("transcript_gaps", gaps_message(gaps, label or "the subtitle track"))
+    unheard = sum(1 for a in aligned if not a.words)
+    return {"coverage": round(1 - unheard / len(aligned), 3), "unheardCues": unheard}
+
+
+def gaps_message(gaps: Sequence[Sequence[SourceCue]], label: str) -> str:
+    ranges = [f"{_clock(run[0].start_ms)} to {_clock(max(c.end_ms for c in run))}" for run in gaps]
+    more = len(ranges) - GAP_RANGES
+    shown = ", ".join(ranges[:GAP_RANGES]) + (f", and {more} more" if more > 0 else "")
+    count = f"{len(gaps)} stretch" + ("es" if len(gaps) > 1 else "")
+    return f"no words transcribed in {count} where {label} has lines: {shown}"
 
 
 def _clock(ms: int) -> str:
