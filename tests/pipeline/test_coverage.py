@@ -14,7 +14,7 @@ from parlarr.db.models.jobs import JobStage
 from parlarr.db.session import session_scope
 from parlarr.jobs.payloads import GeneratePayload
 from parlarr.pipeline.models import PreparedCue
-from parlarr.pipeline.stages import StageId
+from parlarr.pipeline.stages import StageId, transcribe
 from parlarr.pipeline.stages.select import SelectStage
 from parlarr.pipeline.stages.transcribe import TranscribeStage, gaps_message
 from parlarr.settings.sections.sources import SourceKind
@@ -146,10 +146,12 @@ async def test_transcribe_warns_about_long_unheard_stretches(
     job_db: None,
     tmp_path: Path,
     synth_media_factory: SynthFactory,
+    monkeypatch: pytest.MonkeyPatch,
     spans: list[tuple[int, int]],
     unheard: range | list[int],
     expected: str | None,
 ) -> None:
+    monkeypatch.setattr(transcribe, "RETRY_SHARE", 0.0)  # the warning alone, no clip re-sent
     media = synth_media_factory("audio_only")
     ctx, job = context(
         tmp_path,
@@ -167,6 +169,8 @@ async def test_transcribe_warns_about_long_unheard_stretches(
         "segments": len(heard),
         "coverage": round(len(heard) / len(spans), 3),
         "unheardCues": len(spans) - len(heard),
+        "retriedGaps": 0,
+        "recoveredCues": 0,
     }
     assert data["coverage"] < 1
     gaps = [(GAPS, f"no words transcribed in {expected}")] if expected else []
