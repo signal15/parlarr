@@ -54,6 +54,15 @@ def test_is_music(text: str, expected: bool) -> None:
         pytest.param("Note: c'est fermé.", "Note: c'est fermé.", id="mixed-case-label-kept"),
         pytest.param("Il est 8:30.", "Il est 8:30.", id="time-kept"),
         pytest.param("[musique]", "", id="only-tag"),
+        pytest.param("*bruit*", "", id="only-asterisk-tag"),
+        pytest.param("*bruit de pas*", "", id="asterisk-tag-several-words"),
+        pytest.param("*cris* Viens ici !", "Viens ici !", id="asterisk-tag-first"),
+        pytest.param("Viens ici ! *rires*", "Viens ici !", id="asterisk-tag-last"),
+        pytest.param("Allez. *rires* Viens.", "Allez. Viens.", id="asterisk-tag-inside"),
+        pytest.param("-*rires*\n- Arrête !", "- Arrête !", id="asterisk-tag-with-dash"),
+        pytest.param("C'est de la m*rde !", "C'est de la m*rde !", id="masked-word-kept"),
+        pytest.param("What the f*** is this", "What the f*** is this", id="masked-end-kept"),
+        pytest.param("p*tain de m*rde", "p*tain de m*rde", id="two-masked-words-kept"),
     ],
 )
 def test_strip_sdh(text: str, expected: str) -> None:
@@ -89,8 +98,17 @@ def test_clean_keeps_sdh_when_asked() -> None:
 
 
 def test_clean_drops_cues_left_empty() -> None:
-    cues = [cue(0, "[musique]"), cue(1, "..."), cue(2, "  \n  "), cue(3, "Oui.")]
+    cues = [cue(0, "[musique]"), cue(1, "..."), cue(2, "  \n  "), cue(3, "Oui."), cue(4, "*bruit*")]
     assert [c.index for c in clean(cues)] == [3]
+
+
+def test_clean_strips_asterisk_tag_and_keeps_cue_times() -> None:
+    original = cue(2, "*cris* Viens ici !")
+    (c,) = clean([original])
+    assert (c.text, c.flags) == ("Viens ici !", ["sdh_stripped"])
+    assert (c.start_ms, c.end_ms) == (original.start_ms, original.end_ms)
+    (kept,) = clean([original], keep_sdh=True)
+    assert (kept.text, kept.flags) == ("*cris* Viens ici !", [])
 
 
 def test_clean_removes_empty_lines_inside_a_cue() -> None:
