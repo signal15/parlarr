@@ -450,6 +450,8 @@ Remote request: `POST {base_url}{endpoint_path}` multipart with `file` (or `shar
 
 For the same reason the local backend calls faster-whisper with `condition_on_previous_text=False`. When a chunk it has just transcribed has no segment left after the filter, the transcribe stage adds the job warning `transcript_chunk_empty`, naming the chunk's range as `mm:ss to mm:ss`; a resumed run that reuses the chunk's file does not repeat it.
 
+Whisper can also return nothing for a stretch of speech inside a chunk that kept other text, and another run of the same audio misses other stretches (issue #38). For a Whisper primary, `select` therefore keeps a coverage reference: among the text tracks it read, a track that is not partial (not forced and without a title keyword the gate flagged) first, then one in the job's language, then the one with the most cues left after `clean_cues` with the default `CleaningConfig()` and the job's junk patterns. Any language will do, because only cue times are compared. It writes that track's cleaned cues to `coverage_reference.json` and the track's label to its stage data as `coverageReference` (`null` when there is none). After stitching, the transcribe stage aligns the transcript with the reference (`pipeline.align.align`, window `sources.hybrid.max_offset_ms`); a reference cue that gets no word is unheard, and `pipeline.align.unheard_runs` returns every run of consecutive unheard cues in time order, single cues included. A run of at least 3 cues spanning at least 10 s, from its first start to its latest end, is reported in one job warning, `transcript_gaps`: `no words transcribed in N stretches where <track label> has lines: mm:ss to mm:ss, …`, at most 10 ranges, then `and N more`. The stage data gains `coverage` (the share of reference cues that got words, 3 decimals) and `unheardCues`. Without a valid reference holding cues there is no check, no warning and no new key; the check never fails the job, and Hybrid jobs are not checked here (fuse compares words with cues).
+
 Hallucination filtering is not done here: the raw `Transcript` keeps `avg_logprob`, `no_speech_prob`, `compression_ratio` and the `segment` stage filters it (`pipeline.segment.filter_segments`).
 
 ---
@@ -1007,6 +1009,7 @@ class WorkDir:
 |---|---|---|
 | `probe.json` | `ProbeResult` | probe |
 | `plan.json` | `SourcePlan` | select |
+| `coverage_reference.json` | `list[PreparedCue]` | select (Whisper primary with a text track holding dialogue) |
 | `audio/chunk_NNN.flac` / `.opus` | audio | transcribe |
 | `transcript/chunk_NNN.json` | `Transcript` (absolute times) | transcribe |
 | `transcript.json` | `Transcript` | transcribe |

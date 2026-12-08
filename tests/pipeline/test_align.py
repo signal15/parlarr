@@ -3,7 +3,7 @@
 import time
 
 from parlarr.core.models import SourceCue, Transcript, TranscriptSegment, Word
-from parlarr.pipeline.align import AlignedCue, align, transcript_words
+from parlarr.pipeline.align import AlignedCue, align, transcript_words, unheard_runs
 from parlarr.pipeline.stages.fuse import needs_model
 
 
@@ -226,3 +226,19 @@ def test_long_cues_differing_only_in_the_middle_go_to_fusion() -> None:
     assert needs_model(long_cue(heard, text))
     assert long_cue(text, text).agreement == 1.0
     assert not needs_model(long_cue(text, text))
+
+
+def test_unheard_runs_are_every_run_of_cues_without_words_in_time_order() -> None:
+    """Issue #38: single unheard cues are runs too (the retry resends all of them), cues given
+    out of order are ordered by time, and one heard cue splits a run."""
+    cues = [cue(k, 1000 + 2000 * k, 2600 + 2000 * k, f"Ligne {k}") for k in range(8)]
+    heard = [cues[2], cues[5]]  # 0-1 unheard, 2 heard, 3-4 unheard, 5 heard, 6-7 unheard
+    transcript = spoken(*((c.start_ms, c.end_ms, "mot") for c in heard))
+    aligned, _ = align(transcript, list(reversed(cues)), max_offset_ms=1500)
+    runs = unheard_runs(aligned)
+    assert [[c.index for c in run] for run in runs] == [[0, 1], [3, 4], [6, 7]]
+    single = spoken((cues[1].start_ms, cues[1].end_ms, "mot"))
+    aligned, _ = align(single, cues[:3], max_offset_ms=1500)
+    assert [[c.index for c in run] for run in unheard_runs(aligned)] == [[0], [2]]
+    everything = spoken(*((c.start_ms, c.end_ms, "mot") for c in cues))
+    assert unheard_runs(align(everything, cues, max_offset_ms=1500)[0]) == []
