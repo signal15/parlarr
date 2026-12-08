@@ -2,7 +2,7 @@
   "kinds": {
     "hybrid": {
       "name": "Hybrid",
-      "description": "Whisper transcript, corrected against the first enabled subtitle source with an accepted track."
+      "description": "Whisper transcript, corrected against the first enabled subtitle source with an accepted text track in the language to learn."
     },
     "embedded": {
       "name": "Embedded subtitles",

@@ -1266,6 +1266,19 @@ async def update_cue(
 
 `GeneratedFileInfo` is defined in `parlarr.core.events` (§9) and reused here.
 
+Job warnings of the `select` stage (issue #37):
+
+- `transcription_unavailable`: the transcription check failed, so the plan was rebuilt without
+  Whisper and Hybrid; the message is the check's message.
+- `hybrid_skipped`: the priority list chose the source (no forced `source`), the plan's primary
+  is Whisper and Hybrid is enabled and ranked above Whisper. The message is "Hybrid was not used,
+  so this job uses Whisper alone: " followed by Hybrid's skipped reason. That reason names every
+  text kind in list order: a disabled kind as `<kind>: disabled`, an enabled one with its own
+  reason, including the gate rejections of same-language text and image tracks (an image track
+  says it needs OCR) and whether Bazarr was asked (`no Bazarr connection is configured`, or
+  `Bazarr has no <language> subtitle for this file`). It is added after the model check, so a
+  job that pauses there and resumes warns once.
+
 ---
 
 ## 7. `parlarr.renderer` (PR-05; column PR-20; preview PR-21)
