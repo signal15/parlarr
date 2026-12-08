@@ -131,7 +131,8 @@ class SelectStage:
         # A Whisper transcript is checked against a text track's cue times (issue #38).
         reference = None
         if result.primary.kind is SourceKind.WHISPER:
-            reference = selection.coverage_reference(
+            reference = await asyncio.to_thread(  # cleans every text track: off the loop
+                selection.coverage_reference,
                 probe,
                 result.verdicts,
                 track_cues[0],

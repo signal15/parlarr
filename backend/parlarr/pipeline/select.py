@@ -449,12 +449,9 @@ def coverage_reference(
     language will do. Ranked: not partial (forced, or a title keyword the gate flagged), then in
     ``language``, then the most cues left by ``clean_cues`` with the default rules, whatever the
     user's own settings keep: sound tags, lyrics and credits are not speech Whisper must hear."""
-    by_key = {v.ref.key(): v for v in verdicts}
     best: tuple[tuple[bool, bool, int], str, list[PreparedCue]] | None = None
-    for key, track in cues.items():
-        verdict = by_key.get(key)
-        if verdict is None:
-            continue
+    for verdict in verdicts:  # an image or unread track has no cues
+        track = cues.get(verdict.ref.key(), ())
         prepared = [PreparedCue.model_validate(cue.model_dump()) for cue in track]
         dialogue = clean_cues(prepared, CleaningConfig(), junk_patterns)
         if not dialogue:
