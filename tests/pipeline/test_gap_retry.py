@@ -4,6 +4,7 @@ primary the transcribe stage sends every run of unheard reference cues once more
 padded by 2 s, keeps the words that start in the transcript's hole around the run, and checks
 the coverage again, so ``transcript_gaps`` lists only what is still unheard."""
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -190,6 +191,20 @@ async def test_a_clip_over_the_cap_is_not_sent_and_stays_reported(
     assert data["unheardCues"] == last - 4
 
 
+async def test_a_local_backend_sends_a_clip_longer_than_one_upload(
+    job_db: None, tmp_path: Path, synth_media_factory: SynthFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only the remote backend uploads, so only it limits a clip to max_upload_mb."""
+    monkeypatch.setattr(stage, "RETRY_SHARE", 1.0)
+    transcriber = Resends(range(5, 21))
+    transcriber.name = "local_whisper"
+    sections = {"transcription": {"remote": {"max_upload_mb": 1}}}
+    ctx, job, duration = await whisper_job(tmp_path, synth_media_factory, transcriber, **sections)
+    data = await TranscribeStage().run(ctx)
+    assert transcriber.calls == [(0, duration), clip_of(5, 20)]
+    assert job.warnings == [] and data is not None and data["recoveredCues"] == 16
+
+
 @pytest.mark.parametrize("error", ["transcription", "ffmpeg"])
 async def test_a_failed_clip_stops_the_retries_and_keeps_the_transcript(
     job_db: None,
@@ -222,6 +237,36 @@ async def test_a_failed_clip_stops_the_retries_and_keeps_the_transcript(
     )
     assert len(heard(ctx)) == 21 and len(job.usage) == 1
     assert data is not None and data["retriedGaps"] == 0 and data["recoveredCues"] == 0
+
+
+async def test_a_failed_clip_without_a_reported_stretch_is_logged(
+    job_db: None,
+    tmp_path: Path,
+    synth_media_factory: SynthFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A single unheard cue is never reported, so the reason the retry stopped goes to the log."""
+    failure = TranscriptionError("no answer within 600 s", retryable=True)
+    transcriber = Resends({CUE}, clip=failure)
+    ctx, job, _ = await whisper_job(tmp_path, synth_media_factory, transcriber)
+    with caplog.at_level(logging.WARNING, logger=stage.__name__):
+        data = await TranscribeStage().run(ctx)
+    assert job.warnings == []
+    assert "re-sending unheard stretches stopped: no answer within 600 s" in caplog.text
+    assert data is not None and data["unheardCues"] == 1 and data["retriedGaps"] == 0
+
+
+async def test_a_cue_past_the_end_of_the_audio_gets_no_clip(
+    job_db: None, tmp_path: Path, synth_media_factory: SynthFactory
+) -> None:
+    """A reference cue that starts more than the padding after the audio ends has nothing to
+    re-send."""
+    transcriber = Resends(set())
+    ctx, _, duration = await whisper_job(tmp_path, synth_media_factory, transcriber)
+    ctx.work.write_json(REFERENCE, reference([*SPANS, (duration + 2500, duration + 4000)]))
+    data = await TranscribeStage().run(ctx)
+    assert transcriber.calls == [(0, duration)]
+    assert data is not None and data["unheardCues"] == 1 and data["retriedGaps"] == 0
 
 
 async def test_an_empty_clip_answer_leaves_the_stretch_reported(
