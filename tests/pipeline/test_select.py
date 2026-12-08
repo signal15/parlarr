@@ -415,6 +415,8 @@ async def test_job_uses_whisper_when_only_a_forced_track_exists(pipeline: Pipeli
         stage = await session.get(JobStage, (job.id, "select"))
     assert stage is not None
     assert any("forced" in s["reason"] for s in stage.data["skipped"] if s["kind"] == "sidecar")
+    (warning,) = [w for w in job.warnings or [] if w["code"] == "hybrid_skipped"]
+    assert "Marked as forced in the file name" in warning["message"]
 
     await pipeline.configure(transcription={"backend": "none"})
     failed = await pipeline.generate(media.video, language="fr", regenerate=True)
@@ -469,6 +471,9 @@ async def test_lesson10_estimate_plans_the_kind_the_job_selects(
     kind = SourceKind(job.result["source_kind"])
     assert kind is _SELECTED[variant, first]
     assert unprobed.source_kind is kind and probed.source_kind is kind
+    # Issue #37: Hybrid ranks above Whisper here, so a Whisper job says why Hybrid was not used.
+    hybrid_skipped = [w for w in job.warnings or [] if w["code"] == "hybrid_skipped"]
+    assert len(hybrid_skipped) == (kind is SourceKind.WHISPER)
     if kind in (SourceKind.HYBRID, SourceKind.WHISPER):  # the transcription time is included
         assert probed.duration_seconds > probed.cue_count * estimates.DEFAULT_TRANSLATE_S_PER_CUE
     if kind is SourceKind.HYBRID:
