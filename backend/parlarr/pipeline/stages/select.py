@@ -128,6 +128,21 @@ class SelectStage:
             snapshot.translation, hybrid=result.primary.kind is SourceKind.HYBRID
         )
         await selection.save_verdicts(probe.video_path, language.code, result.verdicts)
+        # A Whisper transcript is checked against a text track's cue times (issue #38).
+        reference = None
+        if result.primary.kind is SourceKind.WHISPER:
+            reference = await asyncio.to_thread(  # cleans every text track: off the loop
+                selection.coverage_reference,
+                probe,
+                result.verdicts,
+                track_cues[0],
+                language.code,
+                snapshot.processing.hallucination.junk_patterns,
+            )
+        if reference is None:  # a re-run (transcription fallback) leaves no stale file
+            ctx.work.path("coverage_reference.json").unlink(missing_ok=True)
+        else:
+            ctx.work.write_json("coverage_reference.json", reference[1])
         ctx.work.write_json("plan.json", result)
         ctx.plan, ctx.language = result, language
         return {
@@ -135,4 +150,5 @@ class SelectStage:
             "source": result.primary.kind,
             "label": result.primary.label,
             "skipped": [s.model_dump(mode="json") for s in result.skipped],
+            "coverageReference": reference[0] if reference else None,
         }

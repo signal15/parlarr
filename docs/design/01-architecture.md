@@ -468,7 +468,7 @@ Order is fixed (`pipeline.runner.GENERATE_STAGES`). A stage that does not apply 
 | # | Stage | What it does | Resource | Batches | Artefacts written (in work dir) | Owner |
 |---|---|---|---|---|---|---|
 | 1 | `probe` | ffprobe + sidecars; store `probe_results` | ffmpeg | — | `probe.json` | 10 |
-| 2 | `select` | resolve language; evaluate gate; build `SourcePlan` from the effective priority list | — (network for Bazarr check) | — | `plan.json` | 10 (hybrid availability 18) |
+| 2 | `select` | resolve language; evaluate gate; build `SourcePlan` from the effective priority list | — (network for Bazarr check) | — | `plan.json`; `coverage_reference.json` (Whisper primary with a text track holding dialogue) | 10 (hybrid availability 18) |
 | 3 | `transcribe` | extract audio, chunk, transcribe, stitch (plan needs Whisper) | ffmpeg, transcription | one per chunk | `audio/`, `transcript/chunk_NNN.json`, `transcript.json` | 10 |
 | 4 | `acquire` | read primary text source (embedded/sidecar/Bazarr/OCR), the hybrid reference, and the native-language reference track when `translation.reference_mode` | ffmpeg | — | `source_cues.json` (primary text source, or the hybrid reference), `native_reference.json` | 10 |
 | 5 | `fuse` | hybrid: align Whisper words to subtitle cues, LLM fusion, confidence | translation | one per `sources.hybrid.batch_size` cues | `fuse/batch_NNN.json`, `fused.json` | 18 |
