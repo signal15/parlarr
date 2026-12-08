@@ -526,10 +526,14 @@ async def build_plan(
             if not transcription_ok:
                 return whisper_reason()
             # The reference is the first enabled text kind, in list order, with an accepted
-            # track; a disabled kind is never a reference (01-architecture.md section 4.4).
+            # track; a disabled kind is never a reference (01-architecture.md section 4.4), but
+            # it is named, so the reason always says whether Bazarr was asked.
             reasons = []
             for item in priority:
-                if not item.enabled or item.kind not in _TEXT_KINDS:
+                if item.kind not in _TEXT_KINDS:
+                    continue
+                if not item.enabled:
+                    reasons.append(f"{item.kind}: disabled")
                     continue
                 choice = await available(item.kind)
                 if isinstance(choice, SourceChoice):
@@ -551,11 +555,11 @@ async def build_plan(
             best = best_text(verdicts, {kind.value})
             if best is not None:
                 return SourceChoice(kind=kind, ref=best.ref, label=best.label)
+            # Image tracks in the language are named too: their reason says they need OCR.
             rejected = [
                 v
                 for v in verdicts
                 if v.ref.origin == kind.value
-                and _is_text(probe, v.ref)
                 and _track_language(probe, v.ref) in (language.code, None)
             ]
             return f"no accepted {kind} {name} text track{_rejections(rejected)}"

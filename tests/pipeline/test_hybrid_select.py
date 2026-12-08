@@ -96,6 +96,7 @@ async def test_disabled_kind_is_never_the_reference(
     reasons = {s.kind: s.reason for s in plan.skipped}
     assert reasons[SourceKind.HYBRID] == (
         "no enabled text subtitle source has an accepted French track"
+        " (embedded: disabled; sidecar: disabled; bazarr: disabled)"
     )
 
 
@@ -155,6 +156,22 @@ async def test_forced_hybrid_kind_without_transcription_fails(
         await plan_for(result, tmp_path, force_kind=SourceKind.HYBRID)
     assert caught.value.code == "source_unavailable"
     assert caught.value.message.endswith("hybrid: transcription is not configured")
+
+
+async def test_forced_hybrid_kind_without_a_text_track_fails_with_the_reason(
+    synth_media_factory: SynthFactory, tmp_path: Path
+) -> None:
+    """Issue #37: a forced Hybrid source never falls back to Whisper alone; the error names the
+    same-language image track Hybrid cannot use."""
+    media = synth_media_factory("image_only")
+    result = await probe.probe(media.video)
+    with pytest.raises(ParlarrError) as caught:
+        await plan_for(result, tmp_path, force_kind=SourceKind.HYBRID, transcription_ok=True)
+    assert caught.value.code == "source_unavailable"
+    message = caught.value.message
+    assert "hybrid: no enabled text subtitle source has an accepted French track" in message
+    assert "PGS" in message and "need OCR" in message
+    assert "bazarr: no Bazarr connection is configured" in message
 
 
 async def test_job_with_whisper_down_falls_through_to_the_sidecar(pipeline: Pipeline) -> None:

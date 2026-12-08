@@ -125,7 +125,8 @@ async def test_no_other_source_fails_the_stage_with_every_reason(pipeline: Pipel
     reason = "transcription failed during the job (transcription server answered HTTP 503"
     assert (stages["transcribe"].message or "").startswith(reason)
     assert (job.progress_message or "").startswith(reason)
-    assert [w["code"] for w in job.warnings] == []
+    # No fallback warning; only the select stage's note that Hybrid was passed over (issue #37).
+    assert [w["code"] for w in job.warnings] == ["hybrid_skipped"]
     await queue.cancel(ref.id)
 
 
