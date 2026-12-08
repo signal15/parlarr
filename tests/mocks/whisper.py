@@ -141,13 +141,16 @@ class WhisperMock(MockServer):
         duration = audio_duration_ms(upload) if upload is not None else None
         return JSONResponse(self.verbose_json(duration or timeline.DURATION_MS))
 
-    def verbose_json(self, duration_ms: int) -> dict[str, Any]:
-        """The canned answer for audio of duration_ms, in the configured flavor."""
+    def verbose_json(self, duration_ms: int, offset_ms: int = 0) -> dict[str, Any]:
+        """The canned answer for audio of duration_ms, in the configured flavor. A clip that
+        starts offset_ms into the timeline (issue #39) gets the cues that start inside it, timed
+        from its start."""
         name = LANGUAGE_NAMES.get(self.language, self.language)
         segments: list[dict[str, Any]] = []
         top_words: list[dict[str, Any]] = []
-        for k, (start, end, line) in enumerate(timeline.script(self.language)):
-            if k in self.drop or start >= duration_ms:
+        for k, (at, until, line) in enumerate(timeline.script(self.language)):
+            start, end = at - offset_ms, until - offset_ms
+            if k in self.drop or not 0 <= start < duration_ms:
                 continue
             if k in self.overrides:
                 line = {"text": self.overrides[k], "tokens": self.overrides[k].split()}
