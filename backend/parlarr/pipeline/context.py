@@ -99,6 +99,7 @@ _ADAPTERS: dict[str, TypeAdapter[Any]] = {
     "transcript.json": TypeAdapter(Transcript),
     "source_cues.json": TypeAdapter(list[SourceCue]),
     "native_reference.json": TypeAdapter(list[SourceCue]),
+    "coverage_reference.json": TypeAdapter(list[PreparedCue]),
     "fused.json": TypeAdapter(list[PreparedCue]),
     "segmented.json": TypeAdapter(list[PreparedCue]),
     "prepared.json": TypeAdapter(list[PreparedCue]),

@@ -25,10 +25,12 @@ from parlarr.core.paths import PathNotAllowedError, resolve_within
 from parlarr.db.models.pipeline import GeneratedFile, ProbeResultRow
 from parlarr.db.session import dialect_insert, session_scope
 from parlarr.jobs import payloads
+from parlarr.pipeline.clean import clean_cues
 from parlarr.pipeline.context import PipelineSnapshot, live_snapshot
-from parlarr.pipeline.models import SkippedSource, SourceChoice, SourcePlan
+from parlarr.pipeline.models import PreparedCue, SkippedSource, SourceChoice, SourcePlan
 from parlarr.pipeline.outputs import check_targets, target_paths
 from parlarr.settings.sections.output_style import LayoutMode
+from parlarr.settings.sections.processing import CleaningConfig
 from parlarr.settings.sections.sources import SourceKind, SourcePriorityItem
 from parlarr.settings.sections.transcription import TranscriptionSettings
 from parlarr.sources import gate, ocr, read
@@ -433,6 +435,37 @@ def best_text(verdicts: Sequence[TrackVerdict], origins: set[str]) -> TrackVerdi
         )
     )
     return accepted[0] if accepted else None
+
+
+def coverage_reference(
+    probe: ProbeResult,
+    verdicts: Sequence[TrackVerdict],
+    cues: Mapping[str, Sequence[SourceCue]],
+    language: str,
+    junk_patterns: Sequence[str],
+) -> tuple[str, list[PreparedCue]] | None:
+    """The text track a Whisper transcript is checked against (issue #38) as (label, dialogue
+    cues), or None when no track read has dialogue left. Only cue times are compared, so any
+    language will do. Ranked: not partial (forced, or a title keyword the gate flagged), then in
+    ``language``, then the most cues left by ``clean_cues`` with the default rules, whatever the
+    user's own settings keep: sound tags, lyrics and credits are not speech Whisper must hear."""
+    by_key = {v.ref.key(): v for v in verdicts}
+    best: tuple[tuple[bool, bool, int], str, list[PreparedCue]] | None = None
+    for key, track in cues.items():
+        verdict = by_key.get(key)
+        if verdict is None:
+            continue
+        prepared = [PreparedCue.model_validate(cue.model_dump()) for cue in track]
+        dialogue = clean_cues(prepared, CleaningConfig(), junk_patterns)
+        if not dialogue:
+            continue
+        partial = _forced(probe, verdict.ref) or any(
+            r.code is VerdictCode.TITLE_KEYWORD for r in verdict.reasons
+        )
+        rank = (partial, _track_language(probe, verdict.ref) != language, -len(dialogue))
+        if best is None or rank < best[0]:
+            best = (rank, verdict.label, dialogue)
+    return None if best is None else (best[1], best[2])
 
 
 def _audio_stream(probe: ProbeResult, language: str) -> int | None:

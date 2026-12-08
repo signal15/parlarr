@@ -6,6 +6,7 @@ their agreement with the subtitle text is the cue's confidence.
 
 import heapq
 from collections.abc import Sequence
+from itertools import groupby
 
 from parlarr.core.models import CamelModel, SourceCue, Transcript, Word
 from parlarr.pipeline.segment import _join as join_words
@@ -108,3 +109,14 @@ def align(
             )
         )
     return aligned, unmatched
+
+
+def unheard_runs(aligned: Sequence[AlignedCue]) -> list[list[SourceCue]]:
+    """Every run of consecutive cues, in time order, that got no word, single cues included
+    (issue #38 reports the long ones; a retry sends each run's stretch again)."""
+    ordered = sorted(aligned, key=lambda a: (a.cue.start_ms, a.cue.end_ms))
+    return [
+        [a.cue for a in run]
+        for heard, run in groupby(ordered, key=lambda a: bool(a.words))
+        if not heard
+    ]

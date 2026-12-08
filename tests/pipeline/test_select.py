@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from parlarr.core.errors import ParlarrError
 from parlarr.core.languages import get_language
+from parlarr.core.models import SourceCue
 from parlarr.db.models.jobs import JobStage
 from parlarr.db.models.pipeline import ProbeResultRow
 from parlarr.db.session import session_scope
@@ -23,10 +24,10 @@ from parlarr.pipeline.context import PipelineSnapshot
 from parlarr.pipeline.select import TitleOverrides, build_plan, effective_priority
 from parlarr.settings.sections.sources import SourceKind, SourcePriorityItem
 from parlarr.sources import ocr, probe
-from parlarr.sources.models import ProbeResult, TrackRef, TrackVerdict
+from parlarr.sources.models import ProbeResult, TrackInfo, TrackKind, TrackRef, TrackVerdict
 from tests.plugins.pipeline import Pipeline
 from tests.plugins.synth import SynthFactory
-from tests.synth.media import write_srt
+from tests.synth.media import _sdh, write_srt
 from tests.synth.timeline import FORCED, script
 
 pytestmark = [pytest.mark.anyio, pytest.mark.integration, pytest.mark.usefixtures("ffmpeg")]
@@ -475,3 +476,85 @@ async def test_lesson10_estimate_plans_the_kind_the_job_selects(
         cost = job.result["cost_usd"]
         assert probed.low_usd is not None and probed.high_usd is not None
         assert probed.low_usd <= cost <= probed.high_usd, (probed, cost)
+
+
+# --- the coverage reference of a Whisper job (issue #38) ---
+
+
+def subtitle(index: int, language: str, title: str | None = None, **flags: bool) -> TrackInfo:
+    return TrackInfo(
+        index=index,
+        kind=TrackKind.SUBTITLE,
+        codec="subrip",
+        language=language,
+        raw_language=language,
+        title=title,
+        forced=flags.get("forced", False),
+        default=False,
+        hearing_impaired=flags.get("hearing_impaired", False),
+        is_text=True,
+        is_image=False,
+    )
+
+
+def lines(field: str, count: int = 28) -> list[SourceCue]:
+    """The synthetic timeline's French ``text`` or English ``natural`` lines."""
+    return [
+        SourceCue(index=k, start_ms=a, end_ms=b, text=line[field])
+        for k, (a, b, line) in enumerate(script("fr", count))
+    ]
+
+
+def coverage_reference(
+    *tracks: tuple[TrackInfo, list[SourceCue]], language: str = "fr"
+) -> tuple[str, list[Any]] | None:
+    """Gate a hand-built probe holding ``tracks`` (in order) and choose its reference."""
+    result = ProbeResult(
+        video_path="/media/movies/Invented Film (2021).mkv",
+        size=1,
+        mtime_ns=1,
+        duration_ms=60_000,
+        format_name="matroska",
+        tracks=[track for track, _ in tracks],
+        sidecars=[],
+    )
+    cues = {f"embedded:{track.index}": track_cues for track, track_cues in tracks}
+    snap = snapshot()
+    verdicts = select.evaluate(result, language, snap, cues, {}, ocr_ok=False)
+    junk = snap.processing.hallucination.junk_patterns
+    return select.coverage_reference(result, verdicts, cues, language, junk)
+
+
+def test_coverage_reference_prefers_a_full_track_then_the_language_then_dialogue() -> None:
+    forced = subtitle(2, "fr", forced=True)
+    signs = subtitle(3, "fr", title="Signs")
+    english = subtitle(4, "en", title="English")
+    french = subtitle(5, "fr", title="Français")
+    sdh = subtitle(6, "en", "English SDH", hearing_impaired=True)
+    # A forced track or one titled with a gate keyword is partial, whatever its language or size.
+    chosen = coverage_reference(
+        (forced, lines("text")), (signs, lines("text")), (english, lines("natural", 10))
+    )
+    assert chosen is not None and chosen[0].startswith("Embedded #4 ")
+    # The job's language wins over more cues in another language; the cue times are kept.
+    chosen = coverage_reference((english, lines("natural")), (french, lines("text", 12)))
+    assert chosen is not None and chosen[0].startswith("Embedded #5 ")
+    assert [(c.start_ms, c.end_ms) for c in chosen[1]] == [
+        (c.start_ms, c.end_ms) for c in lines("text", 12)
+    ]
+    # Otherwise the most dialogue after cleaning: the synthetic SDH track keeps 23 of 28 cues,
+    # so a plain 28-cue track beats it although the SDH track comes first.
+    sdh_text = _sdh([(c.start_ms, c.end_ms, c.text) for c in lines("natural")])
+    sdh_cues = [
+        c.model_copy(update={"text": t})
+        for c, (_, _, t) in zip(lines("natural"), sdh_text, strict=True)
+    ]
+    chosen = coverage_reference((sdh, sdh_cues))
+    assert chosen is not None and len(chosen[1]) == 23
+    chosen = coverage_reference((sdh, sdh_cues), (english, lines("natural")))
+    assert chosen is not None and chosen[0].startswith("Embedded #4 ") and len(chosen[1]) == 28
+    # Any language will do when it is the only one; no dialogue left means no reference.
+    assert coverage_reference((english, lines("natural")), language="ja") is not None
+    tags = [c.model_copy(update={"text": "[door slams]"}) for c in lines("text")]
+    assert coverage_reference((french, tags)) is None
+    assert coverage_reference() is None
