@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 
 from parlarr.transcribe import TranscriptionError, parse_verbose_json
+from parlarr.transcribe.parse import MAX_WORD_MS
 from tests.helpers import TESTS_DIR
 
 TRANSCRIPTS = TESTS_DIR / "fixtures" / "transcripts"
@@ -192,3 +193,66 @@ def test_words_both_nested_and_top_level_are_not_doubled() -> None:
     data = load("nested_words.json")
     data["words"] = [w for s in data["segments"] for w in s["words"]]
     assert words_of(data) == words_of(load("nested_words.json"))
+
+
+# A whisper.cpp segment whose first token was timed from the start of the silence before it.
+STRETCHED: dict[str, Any] = {
+    "language": "french",
+    "segments": [
+        {
+            "start": 100.0,
+            "end": 117.5,
+            "text": " Alors on y va maintenant.",
+            "words": [
+                {"word": " Al", "start": 100.0, "end": 116.2},
+                {"word": "ors", "start": 116.2, "end": 116.4},
+                {"word": " on", "start": 116.4, "end": 116.6},
+                {"word": " y", "start": 116.6, "end": 116.8},
+                {"word": " va", "start": 116.8, "end": 117.0},
+                {"word": " maintenant", "start": 117.0, "end": 117.4},
+                {"word": ".", "start": 117.4, "end": 117.5},
+            ],
+        }
+    ],
+}
+
+
+def test_a_stretched_first_word_keeps_its_end_and_lasts_max_word_ms() -> None:
+    assert MAX_WORD_MS == 2000
+    assert words_of(STRETCHED)[:2] == [(114400, 116400, " Alors"), (116400, 116600, " on")]
+
+
+def test_a_word_exactly_max_word_ms_long_keeps_its_start() -> None:
+    data = {
+        "segments": [
+            {
+                "start": 1.0,
+                "end": 5.9,
+                "text": " Bon ben voilà",
+                "words": [
+                    {"word": " Bon", "start": 1.0, "end": 3.0},
+                    {"word": " ben", "start": 3.0, "end": 5.5},
+                    {"word": " voilà", "start": 5.5, "end": 5.9},
+                ],
+            }
+        ]
+    }
+    assert words_of(data) == [(1000, 3000, " Bon"), (3500, 5500, " ben"), (5500, 5900, " voilà")]
+
+
+def test_top_level_words_are_capped_too() -> None:
+    data = {
+        "text": "Alors on y va.",
+        "segments": [{"start": 10.0, "end": 16.0, "text": "Alors on y va."}],
+        "words": [
+            {"word": "Alors", "start": 10.0, "end": 15.0},
+            {"word": "on", "start": 15.0, "end": 15.3},
+        ],
+    }
+    assert words_of(data) == [(13000, 15000, " Alors"), (15000, 15300, " on")]
+
+
+def test_segments_without_words_are_not_capped() -> None:
+    data = {"segments": [{"start": 0.0, "end": 9.0, "text": " Bah ouais, grave."}]}
+    (seg,) = parse_verbose_json(data).segments
+    assert (seg.start_ms, seg.end_ms, seg.words) == (0, 9000, [])

@@ -14,6 +14,8 @@ from parlarr.core.models import Transcript, TranscriptSegment, Word
 from parlarr.core.scripts import Script, dominant_script
 from parlarr.transcribe.base import TranscriptionError
 
+MAX_WORD_MS = 2_000  # about ten syllables; a word timed longer ran into the silence before it
+
 # Scripts written without spaces: their tokens are words of their own and are never merged.
 _UNSPACED = frozenset(
     {
@@ -122,7 +124,8 @@ def _restore_spaces(text: str, words: Sequence[Word]) -> list[Word]:
 def parse_verbose_json(data: Mapping[str, Any], *, offset_ms: int = 0) -> Transcript:
     """OpenAI verbose_json: words nested in segments (whisper.cpp, speaches) or top-level
     (OpenAI) are both accepted and assigned to segments by time; seconds -> ms; language name
-    or code -> get_language().code."""
+    or code -> get_language().code. No word lasts longer than MAX_WORD_MS: a longer word keeps
+    its end and starts MAX_WORD_MS before it (its start had run into the silence before it)."""
     raw_segments = data.get("segments")
     if not isinstance(raw_segments, list):
         raise TranscriptionError(
@@ -160,7 +163,10 @@ def parse_verbose_json(data: Mapping[str, Any], *, offset_ms: int = 0) -> Transc
             for seg in segments:
                 seg.words = _restore_spaces(seg.text, seg.words)
         for seg in segments:
-            seg.words = _merge_tokens(seg.words)
+            seg.words = [
+                w.model_copy(update={"start_ms": max(w.start_ms, w.end_ms - MAX_WORD_MS)})
+                for w in _merge_tokens(seg.words)
+            ]
         duration = data.get("duration")
         duration_ms = _ms(duration, 0) if duration is not None else None
         language = data.get("language")

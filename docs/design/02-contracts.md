@@ -432,7 +432,9 @@ async def extract_audio(
 
 def parse_verbose_json(data: Mapping[str, Any], *, offset_ms: int = 0) -> Transcript:
     """OpenAI verbose_json: words nested in segments (whisper.cpp, speaches) or top-level (OpenAI) are both
-    accepted and assigned to segments by time; seconds -> ms; language name or code -> get_language().code."""
+    accepted and assigned to segments by time; seconds -> ms; language name or code -> get_language().code.
+    No word lasts longer than MAX_WORD_MS (2000, a module constant): a longer word keeps its end and starts
+    MAX_WORD_MS before it. Segments without words are unchanged."""
 
 
 async def leaves_local_network(url: str) -> bool:
