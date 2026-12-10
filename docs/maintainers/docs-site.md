@@ -14,6 +14,7 @@ assets (no Worker code runs) and deployed by `release.yml`.
 | `scripts/check_site.py` | Checks the built site before it is published (stdlib only) |
 | `scripts/subset_site_fonts.py` | Cuts the fonts of the language examples to the characters the page uses (fontTools, run by hand) |
 | `scripts/cf_www_redirect.py` | Sends `www.parlarr.app` to `parlarr.app` (stdlib only) |
+| `scripts/indexnow.py` | Holds the IndexNow key and sends the sitemap's URLs to IndexNow after a deploy (stdlib only) |
 | `wrangler.jsonc` | The Cloudflare Worker `parlarr-site` that serves `site/` |
 | `site/` | The build (not committed) |
 
@@ -26,6 +27,7 @@ assets (no Worker code runs) and deployed by `release.yml`.
 | `/404.html` | a copy of the docs' 404 page (`overrides/404.html`, with links home and to the docs), for missing paths outside `/docs/` |
 | `/sitemap.xml` | `scripts/build_site.py`: one sitemap for the whole site, the landing page first, then the docs pages of Zensical's `/docs/sitemap.xml` in its order (which stays where it is) |
 | `/robots.txt` | `website/robots.txt`, unchanged: it allows all crawlers and names `/sitemap.xml` |
+| `/<key>.txt` | `scripts/build_site.py`: the IndexNow key file, named after the key in `scripts/indexnow.py` and holding only the key (UTF-8, no trailing newline) |
 | `_headers` | `website/_headers` (read by Cloudflare, not served) |
 
 The landing page owns the root paths in the first rows; Zensical writes only under `site/docs/`,
@@ -329,6 +331,31 @@ It prints each change. To see what it would change without changing anything:
 export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
 python3 scripts/cf_www_redirect.py --dry-run
 ```
+
+## IndexNow (`scripts/indexnow.py`)
+
+[IndexNow](https://www.indexnow.org/documentation) lets a site tell the participating search
+engines about its pages right after they change, instead of waiting for the next crawl. One request
+to `https://api.indexnow.org/indexnow` reaches all of them.
+
+- **What:** every URL of `site/sitemap.xml`, in one POST with a JSON body of `host`
+  (`parlarr.app`), `key`, `keyLocation` (the key file's URL) and `urlList`. There is no change
+  detection: the site has about twenty pages and deploys a few times a week.
+- **When:** in the `site` job, right after "Deploy to Cloudflare Workers", on pushes to `main` only
+  and with the same Cloudflare condition as the deploy. A `v*` tag deploys the same pages again a
+  few minutes later, so it sends nothing. The step gets no secret.
+- **Answers:** 200 and 202 (the engine has not checked the key file yet) count as success. Any
+  other status, a network error or a timeout prints a `::warning::` with the reason; so does a
+  sitemap URL outside `https://parlarr.app/`, which is refused before any request. The script
+  always exits 0, so IndexNow never fails a release.
+- **The key** is the `KEY` constant in `scripts/indexnow.py`, the only place it lives.
+  `scripts/build_site.py` writes it to `site/<key>.txt`, which covers every URL of the host, and
+  `scripts/check_site.py` checks that file. The key is not a secret: it only shows that the request
+  comes from whoever controls the site.
+- **Changing the key:** generate a new one (8 to 128 characters of `a-z`, `A-Z`, `0-9` and `-`;
+  for example `python3 -c "import secrets; print(secrets.token_hex(16))"`) and replace `KEY`. The
+  file name follows the key, so the next deploy serves the new file, and the engines check it on
+  the next request.
 
 ## Deploys and rollback
 

@@ -201,7 +201,8 @@ jobs:
   # docs.yml does, then deployed to Cloudflare Workers. Only on pushes to main and v* tags, only
   # with PUBLISH_ENABLED, in the publish environment, which holds the two Cloudflare secrets.
   # Without them the job warns and deploys nothing. The Web Analytics token is a repository
-  # variable: without it the pages carry no beacon.
+  # variable: without it the pages carry no beacon. After a deploy from main (not from a v* tag),
+  # scripts/indexnow.py sends every URL of the sitemap to IndexNow, without any secret.
   site:
     needs: release-lint
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && vars.PUBLISH_ENABLED == 'true'
@@ -277,6 +278,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: usage/node_modules/.bin/wrangler deploy
+      # IndexNow: every URL of site/sitemap.xml in one request. Main only (a v* tag deploys the
+      # same pages again), no secret; the script warns on any failure and never fails the job.
+      - name: Tell search engines about the pages (IndexNow)
+        if: steps.cloudflare.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: python3 scripts/indexnow.py
 
   # The anonymous usage collector at usage.parlarr.app (usage/, docs/maintainers/usage.md). Same
   # gate as `publish`: main pushes and v* tags only, PUBLISH_ENABLED, the publish environment. The

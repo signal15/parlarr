@@ -8,6 +8,7 @@ import importlib.util
 import json
 import re
 import subprocess
+import sys
 import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -38,6 +39,9 @@ def load(name: str) -> ModuleType:
     return module
 
 
+# build_site and check_site import the IndexNow key from scripts/indexnow.py, which Python finds
+# next to them when they run as scripts; here the scripts folder has to be on the path.
+sys.path.insert(0, str(ROOT / "scripts"))
 build_site = load("build_site")
 check_site = load("check_site")
 
@@ -107,7 +111,7 @@ def test_build_puts_the_landing_page_at_the_root_next_to_the_docs(site: Path) ->
     assert (site / "favicon.ico").is_file()
     assert {p.name for p in site.iterdir()} == {
         "index.html", "favicon.ico", "css", "js", "fonts", "img", "docs", "unraid", "404.html",
-        "_headers", "sitemap.xml", "robots.txt",
+        "_headers", "sitemap.xml", "robots.txt", "be6ed76cf1c1a4546a89e29c9a15447f.txt",
     }  # fmt: skip
     assert (site / "docs" / "install" / "index.html").is_file()
     # The frames keep their folder and get hashed names; their rights file stays in the repository.
@@ -273,6 +277,33 @@ def test_main_reads_the_token_from_the_environment(
     assert check_site.main([str(site)]) == 0
     monkeypatch.delenv("CF_WEB_ANALYTICS_TOKEN")
     assert check_site.main([str(site)]) == 1
+
+
+# --- the IndexNow key file (issue #56) ---------------------------------------------------------
+
+
+def test_build_writes_the_indexnow_key_file_with_exactly_the_key(site: Path) -> None:
+    key = site / "be6ed76cf1c1a4546a89e29c9a15447f.txt"
+    assert key.read_bytes() == b"be6ed76cf1c1a4546a89e29c9a15447f"  # no trailing newline
+
+
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        (None, "be6ed76cf1c1a4546a89e29c9a15447f.txt (the IndexNow key file) is missing"),
+        (b"be6ed76cf1c1a4546a89e29c9a15447f\n", "does not hold exactly the IndexNow key"),
+        (b"0123456789abcdef0123456789abcdef", "does not hold exactly the IndexNow key"),
+    ],
+)
+def test_check_finds_a_missing_or_wrong_indexnow_key_file(
+    site: Path, content: bytes | None, problem: str
+) -> None:
+    key = site / "be6ed76cf1c1a4546a89e29c9a15447f.txt"
+    if content is None:
+        key.unlink()
+    else:
+        key.write_bytes(content)
+    assert any(problem in p for p in check_site.check(site)), check_site.check(site)
 
 
 # --- response headers --------------------------------------------------------------------------
@@ -611,12 +642,12 @@ def test_wrangler_is_pinned_to_one_exact_version_everywhere() -> None:
 def test_site_build_has_no_dependency_beyond_the_standard_library() -> None:
     allowed = {
         "argparse", "hashlib", "os", "re", "shutil", "sys", "pathlib", "json",
-        "functools", "html", "urllib", "collections", "typing", "xml",
+        "functools", "html", "urllib", "collections", "typing", "xml", "http",
     }  # fmt: skip
-    for name in ("build_site", "check_site", "cf_www_redirect"):
+    for name in ("build_site", "check_site", "cf_www_redirect", "indexnow"):
         text = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")
         imported = set(re.findall(r"^(?:from|import) (\w+)", text, re.M))
-        assert imported <= allowed, (name, imported - allowed)
+        assert imported <= allowed | {"indexnow"}, (name, imported - allowed)
 
 
 def test_copied_website_has_no_stray_files() -> None:
