@@ -25,8 +25,9 @@ REPOSITORY = "https://github.com/signal15/parlarr"
 # The docs theme's footer on every page: the social link of mkdocs.yml (extra.social).
 THEME_SOCIAL = f'<a href="{REPOSITORY}" target="_blank" rel="noopener" title="GitHub">'
 # The copyright text of mkdocs.yml, which the theme puts in the same footer.
-SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 THEME_PRIVACY = '<div class="md-copyright"><a href="/docs/privacy/">Privacy</a></div>'
+# The XML namespace of the sitemap protocol, used to parse sitemap.xml.
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
 def load(name: str) -> ModuleType:
