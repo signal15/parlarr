@@ -8,7 +8,7 @@ assets (no Worker code runs) and deployed by `release.yml`.
 
 | In the repository | What it is |
 |---|---|
-| `website/` | The landing page: `index.html`, `css/site.css`, `js/site.js`, `fonts/` (with the font licence), `img/`, `favicon.ico`, the response headers `_headers` and the source of the social image `og/` |
+| `website/` | The landing page: `index.html`, `css/site.css`, `js/site.js`, `fonts/` (with the font licence), `img/`, `favicon.ico`, the response headers `_headers`, `robots.txt` and the source of the social image `og/` |
 | `docs/`, `mkdocs.yml` | The documentation, built by Zensical |
 | `scripts/build_site.py` | Puts the landing page and the rest around the built docs (stdlib only) |
 | `scripts/check_site.py` | Checks the built site before it is published (stdlib only) |
@@ -24,6 +24,8 @@ assets (no Worker code runs) and deployed by `release.yml`.
 | `/docs/` | Zensical (`site_url: https://parlarr.app/docs/`, `site_dir: site/docs`) |
 | `/unraid/parlarr.xml`, `/unraid/parlarr-icon-512.png` | `docker/unraid/parlarr.xml` and `assets/brand/png/parlarr-icon-512.png` |
 | `/404.html` | a copy of the docs' 404 page (`overrides/404.html`, with links home and to the docs), for missing paths outside `/docs/` |
+| `/sitemap.xml` | `scripts/build_site.py`: one sitemap for the whole site, the landing page first, then the docs pages of Zensical's `/docs/sitemap.xml` in its order (which stays where it is) |
+| `/robots.txt` | `website/robots.txt`, unchanged: it allows all crawlers and names `/sitemap.xml` |
 | `_headers` | `website/_headers` (read by Cloudflare, not served) |
 
 The landing page owns the root paths in the first rows; Zensical writes only under `site/docs/`,

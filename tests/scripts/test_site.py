@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import unicodedata
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import ModuleType
 
@@ -25,6 +26,8 @@ REPOSITORY = "https://github.com/signal15/parlarr"
 THEME_SOCIAL = f'<a href="{REPOSITORY}" target="_blank" rel="noopener" title="GitHub">'
 # The copyright text of mkdocs.yml, which the theme puts in the same footer.
 THEME_PRIVACY = '<div class="md-copyright"><a href="/docs/privacy/">Privacy</a></div>'
+# The XML namespace of the sitemap protocol, used to parse sitemap.xml.
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
 def load(name: str) -> ModuleType:
@@ -64,6 +67,22 @@ def fake_docs(site: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(docs_page(ids), encoding="utf-8")
     (site / "docs" / "404.html").write_text(docs_page({"not-found"}), encoding="utf-8")
+    docs_sitemap(site, [f"https://parlarr.app{path}" for path in pages])
+
+
+def docs_sitemap(site: Path, urls: list[str]) -> None:
+    """The sitemap Zensical writes for the docs: <loc> only, in the sitemaps.org namespace."""
+    entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
+    (site / "docs" / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{SITEMAP_NS}">{entries}</urlset>',
+        encoding="utf-8",
+    )
+
+
+def sitemap_urls(site: Path) -> list[str]:
+    root = ET.parse(site / "sitemap.xml").getroot()  # noqa: S314 (our own build output)
+    assert root.tag == f"{{{SITEMAP_NS}}}urlset"
+    return [loc.text or "" for loc in root.iter(f"{{{SITEMAP_NS}}}loc")]
 
 
 @pytest.fixture
@@ -88,7 +107,7 @@ def test_build_puts_the_landing_page_at_the_root_next_to_the_docs(site: Path) ->
     assert (site / "favicon.ico").is_file()
     assert {p.name for p in site.iterdir()} == {
         "index.html", "favicon.ico", "css", "js", "fonts", "img", "docs", "unraid", "404.html",
-        "_headers",
+        "_headers", "sitemap.xml", "robots.txt",
     }  # fmt: skip
     assert (site / "docs" / "install" / "index.html").is_file()
     # The frames keep their folder and get hashed names; their rights file stays in the repository.
@@ -138,6 +157,80 @@ def test_a_rebuild_replaces_the_landing_page_and_keeps_the_docs(site: Path) -> N
 
 def test_the_built_site_passes_its_checks(site: Path) -> None:
     assert check_site.check(site) == []
+
+
+# --- sitemap.xml and robots.txt (issue #53) -----------------------------------------------------
+
+
+def test_sitemap_lists_the_landing_page_then_the_docs_pages_in_order(tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    fake_docs(out)
+    docs = ["https://parlarr.app/docs/install/", "https://parlarr.app/docs/faq/"]
+    docs_sitemap(out, [*docs, docs[0]])  # a duplicate is listed once
+    build_site.build(out)
+    assert sitemap_urls(out) == ["https://parlarr.app/", *docs]
+    assert (out / "docs" / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == 3
+    assert check_site.check(out) == []
+
+
+def test_sitemap_keeps_the_unraid_template_and_the_404_page_out(site: Path) -> None:
+    urls = sitemap_urls(site)
+    assert urls[0] == "https://parlarr.app/" and len(urls) == len(set(urls))
+    assert not [u for u in urls if "/unraid/" in u or u.endswith("404.html")]
+
+
+def test_build_without_the_docs_sitemap_fails_with_a_message(tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    fake_docs(out)
+    (out / "docs" / "sitemap.xml").unlink()
+    with pytest.raises(SystemExit, match=r"docs/sitemap\.xml is missing"):
+        build_site.build(out)
+
+
+def test_build_with_an_empty_docs_sitemap_fails_with_a_message(tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    fake_docs(out)
+    docs_sitemap(out, [])
+    with pytest.raises(SystemExit, match="lists no page"):
+        build_site.build(out)
+
+
+def test_robots_txt_is_copied_unchanged_and_names_the_sitemap(site: Path) -> None:
+    robots = (site / "robots.txt").read_bytes()
+    assert robots == (ROOT / "website" / "robots.txt").read_bytes()
+    assert robots.decode() == (
+        "User-agent: *\nAllow: /\n\nSitemap: https://parlarr.app/sitemap.xml\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("<loc>https://parlarr.app/docs/faq/</loc>", "<loc>https://example.org/docs/faq/</loc>",
+         "https://example.org/docs/faq/ is outside https://parlarr.app/"),
+        ("<loc>https://parlarr.app/docs/faq/</loc>", "<loc>https://parlarr.app/docs/gone/</loc>",
+         "https://parlarr.app/docs/gone/ is not a page of the site"),
+        ("<loc>https://parlarr.app/docs/faq/</loc>", "<loc>https://parlarr.app/docs/install/</loc>",
+         "https://parlarr.app/docs/install/ is listed twice"),
+        ("<loc>https://parlarr.app/</loc>", "<loc>https://parlarr.app/docs/gone/</loc>",
+         "does not list https://parlarr.app/"),
+        ("</urlset>", "", "sitemap.xml: cannot be read"),
+    ],
+)  # fmt: skip
+def test_check_finds_sitemap_mistakes(site: Path, old: str, new: str, problem: str) -> None:
+    text = (site / "sitemap.xml").read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    (site / "sitemap.xml").write_text(text.replace(old, new), encoding="utf-8")
+    assert any(problem in p for p in check_site.check(site)), check_site.check(site)
+
+
+def test_check_finds_a_robots_txt_without_the_sitemap_line(site: Path) -> None:
+    (site / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    assert "robots.txt: no line 'Sitemap: https://parlarr.app/sitemap.xml'" in check_site.check(
+        site
+    )
+    (site / "robots.txt").unlink()
+    assert "robots.txt is missing" in check_site.check(site)
 
 
 def test_web_analytics_beacon_is_on_every_page_only_with_the_token(site: Path) -> None:
@@ -518,7 +611,7 @@ def test_wrangler_is_pinned_to_one_exact_version_everywhere() -> None:
 def test_site_build_has_no_dependency_beyond_the_standard_library() -> None:
     allowed = {
         "argparse", "hashlib", "os", "re", "shutil", "sys", "pathlib", "json",
-        "functools", "html", "urllib", "collections", "typing",
+        "functools", "html", "urllib", "collections", "typing", "xml",
     }  # fmt: skip
     for name in ("build_site", "check_site", "cf_www_redirect"):
         text = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")
@@ -527,9 +620,9 @@ def test_site_build_has_no_dependency_beyond_the_standard_library() -> None:
 
 
 def test_copied_website_has_no_stray_files() -> None:
-    """Only the page, the social image source and the headers live in website/."""
+    """Only the page, the social image source, the headers and robots.txt live in website/."""
     top = {p.name for p in (ROOT / "website").iterdir()}
-    assert top == set(build_site.PAGE) | {"og", "_headers"}
+    assert top == set(build_site.PAGE) | {"og", "_headers", "robots.txt"}
 
 
 # --- the language examples (issue #106) --------------------------------------------------------

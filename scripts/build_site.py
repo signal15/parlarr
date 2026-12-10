@@ -17,6 +17,9 @@ The documentation comes first, from Zensical, into site/docs/; this script adds 
   element, so that no page has an inline <script>;
 - the documentation's 404 page at /404.html as well, for missing paths outside /docs/;
 - the response headers (website/_headers);
+- one sitemap for the whole site at /sitemap.xml: the landing page first, then every page of the
+  sitemap Zensical writes for the docs (site/docs/sitemap.xml, which stays as it is), in its order;
+- website/robots.txt, unchanged, at /robots.txt: it allows all crawlers and names the sitemap;
 - the Cloudflare Web Analytics beacon in every page, only when CF_WEB_ANALYTICS_TOKEN is set.
 
 Stdlib only. scripts/check_site.py checks the result.
@@ -29,6 +32,7 @@ import os
 import re
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +56,8 @@ INLINE_SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
 THEME_CONFIG = re.compile(r'<script id="__config" type="application/json">(.*?)</script>', re.S)
 THEME_SCRIPTS = "docs/assets/javascripts/inline"
 DOCS_IMG_REF = re.compile(r'((?:src|href)=")(/img/[^"]+)"')
+SITE_URL = "https://parlarr.app/"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
 def beacon(token: str) -> str:
@@ -153,6 +159,23 @@ def set_beacon(out: Path, token: str) -> int:
     return len(pages) if token else 0
 
 
+def sitemap(out: Path) -> int:
+    """Write site/sitemap.xml: the landing page, then the docs pages of Zensical's sitemap in its
+    order without duplicates (<loc> only: Zensical writes no lastmod); return how many URLs."""
+    docs_map = out / "docs" / "sitemap.xml"
+    if not docs_map.is_file():
+        raise SystemExit(f"{docs_map} is missing: the docs build writes it (make site)")
+    tree = ET.parse(docs_map)  # noqa: S314 (written by our own docs build, not untrusted input)
+    locs = [(loc.text or "").strip() for loc in tree.iter(f"{{{SITEMAP_NS}}}loc")]
+    if not any(locs):
+        raise SystemExit(f"{docs_map} lists no page")
+    urls = list(dict.fromkeys([SITE_URL, *filter(None, locs)]))
+    entries = "".join(f"  <url><loc>{html.escape(url)}</loc></url>\n" for url in urls)
+    head = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{SITEMAP_NS}">\n'
+    (out / "sitemap.xml").write_text(head + entries + "</urlset>\n", encoding="utf-8")
+    return len(urls)
+
+
 def build(out: Path, token: str = "") -> None:
     docs = out / "docs"
     if not (docs / "index.html").is_file() or not (docs / "404.html").is_file():
@@ -180,7 +203,10 @@ def build(out: Path, token: str = "") -> None:
     (out / "404.html").write_text(not_found, encoding="utf-8")
     pages = set_beacon(out, token)
     shutil.copy2(WEBSITE / "_headers", out / "_headers")
+    shutil.copy2(WEBSITE / "robots.txt", out / "robots.txt")
+    urls = sitemap(out)
     print(f"{out}: landing page with {hashed} hashed assets, docs under /docs/, Unraid template")
+    print(f"sitemap.xml: {urls} URLs (the landing page and the docs), robots.txt")
     print(f"docs: {moved} inline theme scripts moved into {THEME_SCRIPTS}/")
     print(f"Web Analytics beacon in {pages} pages" if token else "Web Analytics: off (no token)")
 
