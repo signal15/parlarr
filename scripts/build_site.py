@@ -20,6 +20,8 @@ The documentation comes first, from Zensical, into site/docs/; this script adds 
 - one sitemap for the whole site at /sitemap.xml: the landing page first, then every page of the
   sitemap Zensical writes for the docs (site/docs/sitemap.xml, which stays as it is), in its order;
 - website/robots.txt, unchanged, at /robots.txt: it allows all crawlers and names the sitemap;
+- the IndexNow key file at /<key>.txt, holding the key of scripts/indexnow.py and nothing else
+  (no trailing newline); the release workflow runs that script after each deploy from main;
 - the Cloudflare Web Analytics beacon in every page, only when CF_WEB_ANALYTICS_TOKEN is set.
 
 Stdlib only. scripts/check_site.py checks the result.
@@ -34,6 +36,8 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from indexnow import KEY, KEY_FILE
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
@@ -204,9 +208,11 @@ def build(out: Path, token: str = "") -> None:
     pages = set_beacon(out, token)
     shutil.copy2(WEBSITE / "_headers", out / "_headers")
     shutil.copy2(WEBSITE / "robots.txt", out / "robots.txt")
+    (out / KEY_FILE).write_bytes(KEY.encode())
     urls = sitemap(out)
     print(f"{out}: landing page with {hashed} hashed assets, docs under /docs/, Unraid template")
     print(f"sitemap.xml: {urls} URLs (the landing page and the docs), robots.txt")
+    print(f"IndexNow key file: /{KEY_FILE}")
     print(f"docs: {moved} inline theme scripts moved into {THEME_SCRIPTS}/")
     print(f"Web Analytics beacon in {pages} pages" if token else "Web Analytics: off (no token)")
 

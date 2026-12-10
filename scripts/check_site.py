@@ -14,6 +14,7 @@
   image the pages load from the site (img src and srcset).
 - sitemap.xml parses and lists the landing page; every URL in it is a built page of the site
   and none appears twice. robots.txt names that sitemap.
+- The IndexNow key file (scripts/indexnow.py) is at the site root and holds exactly the key.
 - The beacon is on every page when CF_WEB_ANALYTICS_TOKEN is set, and on none otherwise.
 - _headers gives every response exactly one Content-Security-Policy and at most one
   Cache-Control, and the landing page its strict policy; no policy allows inline scripts or
@@ -32,6 +33,8 @@ from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+from indexnow import KEY, KEY_FILE
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://parlarr.app"
@@ -254,6 +257,15 @@ def sitemap_problems(site: Path) -> list[str]:
     return problems
 
 
+def indexnow_problems(site: Path) -> list[str]:
+    path = site / KEY_FILE
+    if not path.is_file():
+        return [f"{KEY_FILE} (the IndexNow key file) is missing"]
+    if path.read_bytes() != KEY.encode():
+        return [f"{KEY_FILE}: does not hold exactly the IndexNow key (and no newline)"]
+    return []
+
+
 def beacon_problems(site: Path, token: str) -> list[str]:
     problems = []
     for page_path in sorted(site.rglob("*.html")):
@@ -360,6 +372,7 @@ def check(site: Path, token: str = "") -> list[str]:
         + retired_problems(site)
         + link_problems(site)
         + sitemap_problems(site)
+        + indexnow_problems(site)
         + beacon_problems(site, token)
         + header_problems(site)
     )
