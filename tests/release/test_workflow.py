@@ -458,8 +458,12 @@ def test_site_job_warns_and_deploys_nothing_without_the_cloudflare_secrets() -> 
     assert first["id"] == "cloudflare"
     assert "::warning::" in first["run"] and "ready=false" in first["run"]
     assert set(first["env"]) == {"CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"}
-    for step in rest:
+    *build_and_deploy, indexnow = rest
+    for step in build_and_deploy:
         assert step.get("if") == READY, step.get("name") or step.get("uses")
+    # Issue #56: IndexNow only after a deploy from main, never from a v* tag.
+    assert indexnow["if"] == READY + " && github.ref == 'refs/heads/main'"
+    assert indexnow["run"] == "python3 scripts/indexnow.py"
 
 
 def test_secrets_check_sets_ready_only_with_both_secrets(tmp_path: Path) -> None:
@@ -514,8 +518,10 @@ def test_site_is_deployed_with_the_locked_wrangler_and_only_the_deploy_gets_the_
     only the deploy step runs it with the Cloudflare token and account ID."""
     runs = [s.get("run") for s in SITE["steps"]]
     install = SITE["steps"][runs.index(LOCKED_WRANGLER_INSTALL)]
-    deploy = SITE["steps"][-1]
-    assert runs.index(LOCKED_WRANGLER_INSTALL) == len(runs) - 2
+    deploy = SITE["steps"][runs.index(LOCKED_WRANGLER_DEPLOY)]
+    # The install runs right before the deploy; only the IndexNow step (issue #56) follows it.
+    assert runs.index(LOCKED_WRANGLER_INSTALL) == runs.index(LOCKED_WRANGLER_DEPLOY) - 1
+    assert runs[runs.index(LOCKED_WRANGLER_DEPLOY) + 1 :] == ["python3 scripts/indexnow.py"]
     assert "env" not in install and "secrets." not in yaml.safe_dump(install)
     assert deploy["run"] == LOCKED_WRANGLER_DEPLOY  # from the root: the site's wrangler.jsonc
     assert "uses" not in deploy and "working-directory" not in deploy
