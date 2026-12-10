@@ -12,6 +12,8 @@
 - Every link into the site (/... or https://parlarr.app/... on any page)
   resolves to a built file and, with a #fragment, to an element id on that page; so does every
   image the pages load from the site (img src and srcset).
+- sitemap.xml parses and lists the landing page; every URL in it is a built page of the site
+  and none appears twice. robots.txt names that sitemap.
 - The beacon is on every page when CF_WEB_ANALYTICS_TOKEN is set, and on none otherwise.
 - _headers gives every response exactly one Content-Security-Policy and at most one
   Cache-Control, and the landing page its strict policy; no policy allows inline scripts or
@@ -25,6 +27,7 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
@@ -47,6 +50,8 @@ LOADING_LINKS = {"stylesheet", "icon", "preload", "modulepreload", "apple-touch-
 # The donation platform the project no longer uses, written in two parts so that a search of the
 # repository for its name finds nothing.
 RETIRED = "pat" + "reon"
+SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+ROBOTS_SITEMAP = f"Sitemap: {SITE_URL}/sitemap.xml"
 TEXT_FILES = {".html", ".css", ".js", ".json", ".xml", ".txt", ".svg"}
 
 
@@ -220,6 +225,35 @@ def link_problems(site: Path) -> list[str]:
     return problems
 
 
+def sitemap_problems(site: Path) -> list[str]:
+    problems = []
+    try:
+        root = ET.parse(site / "sitemap.xml").getroot()  # noqa: S314 (our own build output)
+    except (OSError, ET.ParseError) as error:
+        problems.append(f"sitemap.xml: cannot be read ({error})")
+    else:
+        if root.tag != SITEMAP_NS + "urlset":
+            problems.append("sitemap.xml: is not a sitemaps.org <urlset>")
+        urls = [(loc.text or "").strip() for loc in root.iter(SITEMAP_NS + "loc")]
+        if SITE_URL + "/" not in urls:
+            problems.append(f"sitemap.xml: does not list {SITE_URL}/")
+        seen: set[str] = set()
+        for url in urls:
+            if url in seen:
+                problems.append(f"sitemap.xml: {url} is listed twice")
+            seen.add(url)
+            if not url.startswith(SITE_URL + "/"):
+                problems.append(f"sitemap.xml: {url} is outside {SITE_URL}/")
+            elif resolve(site, urlsplit(url).path) is None:
+                problems.append(f"sitemap.xml: {url} is not a page of the site")
+    robots = site / "robots.txt"
+    if not robots.is_file():
+        problems.append("robots.txt is missing")
+    elif ROBOTS_SITEMAP not in robots.read_text(encoding="utf-8").splitlines():
+        problems.append(f"robots.txt: no line {ROBOTS_SITEMAP!r}")
+    return problems
+
+
 def beacon_problems(site: Path, token: str) -> list[str]:
     problems = []
     for page_path in sorted(site.rglob("*.html")):
@@ -325,6 +359,7 @@ def check(site: Path, token: str = "") -> list[str]:
         + inline_script_problems(site)
         + retired_problems(site)
         + link_problems(site)
+        + sitemap_problems(site)
         + beacon_problems(site, token)
         + header_problems(site)
     )
