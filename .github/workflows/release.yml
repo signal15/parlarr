@@ -282,6 +282,7 @@ jobs:
       # same pages again), no secret; the script warns on any failure and never fails the job.
       - name: Tell search engines about the pages (IndexNow)
         if: steps.cloudflare.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         run: python3 scripts/indexnow.py
 
   # The anonymous usage collector at usage.parlarr.app (usage/, docs/maintainers/usage.md). Same

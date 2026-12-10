@@ -11,12 +11,13 @@ and scripts/check_site.py checks that file. The key is not a secret: it only sho
 request comes from whoever controls the site.
 
 200 and 202 (the key file is not verified yet) count as success. Any other answer, a network
-error or a timeout prints a GitHub Actions warning, and so does a sitemap URL outside the site,
-which is refused before any request. The script always exits 0: a release never fails because of
-IndexNow.
+error, a malformed answer or a timeout prints a GitHub Actions warning, and so does a sitemap URL
+outside the site, which is refused before any request. The script always exits 0: a release never
+fails because of IndexNow.
 """
 
 import argparse
+import http.client
 import json
 import sys
 import urllib.error
@@ -58,8 +59,10 @@ def submit(urls: list[str]) -> str | None:
     except urllib.error.HTTPError as err:
         err.close()
         status = err.code
-    except OSError as err:  # URLError, a timeout, a dropped connection
-        return f"request failed: {getattr(err, 'reason', err)}"
+    except (OSError, http.client.HTTPException) as err:
+        # URLError, a timeout, a dropped connection, or a malformed answer (BadStatusLine,
+        # LineTooLong, IncompleteRead), which http.client does not raise as OSError.
+        return f"request failed: {type(err).__name__}: {getattr(err, 'reason', err)}"
     print(f"indexnow: {len(urls)} URLs sent, HTTP {status}")
     return None if status in (200, 202) else f"HTTP {status}"
 

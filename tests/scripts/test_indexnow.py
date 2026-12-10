@@ -1,9 +1,11 @@
 """scripts/indexnow.py and its step in the release workflow (issue #56). Every request is faked:
 no test ever reaches api.indexnow.org or a search engine."""
 
+import http.client
 import importlib.util
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -115,13 +117,21 @@ def test_any_other_status_warns_and_exits_0(
 
 
 @pytest.mark.parametrize(
-    "error", [urllib.error.URLError("name resolution failed"), TimeoutError("timed out")]
+    ("error", "shown"),
+    [
+        (urllib.error.URLError("name resolution failed"), "URLError: name resolution failed"),
+        (TimeoutError("timed out"), "TimeoutError: timed out"),
+        (http.client.BadStatusLine(""), "BadStatusLine"),
+        (http.client.LineTooLong("status line"), "LineTooLong"),
+        (http.client.IncompleteRead(b""), "IncompleteRead"),
+    ],
 )
-def test_a_network_error_or_timeout_warns_and_exits_0(
+def test_a_network_error_timeout_or_malformed_answer_warns_and_exits_0(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     error: Exception,
+    shown: str,
 ) -> None:
     def urlopen(req: urllib.request.Request, timeout: float) -> Answer:
         raise error
@@ -129,7 +139,7 @@ def test_a_network_error_or_timeout_warns_and_exits_0(
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     assert indexnow.main([str(write_sitemap(tmp_path / "site", URLS))]) == 0
     out = capsys.readouterr().out
-    assert "::warning::IndexNow: request failed:" in out and str(error.args[0]) in out
+    assert f"::warning::IndexNow: request failed: {shown}" in out
 
 
 @pytest.mark.parametrize(
@@ -159,13 +169,19 @@ def test_a_missing_or_empty_sitemap_warns_without_a_request(
 
 
 def test_the_command_line_refuses_an_outside_url_and_exits_0(tmp_path: Path) -> None:
-    """As the release workflow runs it; the refusal comes before any request is made."""
+    """As the release workflow runs it; the refusal comes before any request is made. The
+    autouse network guard covers only this process, so the child gets a dead local proxy: if the
+    refusal ever broke, its request would fail on this machine instead of reaching IndexNow."""
     site = write_sitemap(tmp_path / "site", ["https://example.org/"])
+    dead_proxy = "http://127.0.0.1:9"
+    env = os.environ | {"HTTPS_PROXY": dead_proxy, "https_proxy": dead_proxy}
+    env |= {"NO_PROXY": "", "no_proxy": ""}
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "indexnow.py"), str(site)],
         capture_output=True,
         text=True,
         check=False,
+        env=env,
     )
     assert result.returncode == 0
     assert "::warning::IndexNow: not sent" in result.stdout
@@ -192,5 +208,5 @@ def test_release_workflow_notifies_after_the_deploy_on_main_only_and_without_sec
     step = steps[deploy + 1]
     assert step.splitlines()[0].startswith("name: Tell search engines")
     assert "if: steps.cloudflare.outputs.ready == 'true' && github.ref == 'refs/heads/main'" in step
-    assert "python3 scripts/indexnow.py" in step
+    assert "python3 scripts/indexnow.py" in step and "continue-on-error: true" in step
     assert "secrets." not in step and "env:" not in step

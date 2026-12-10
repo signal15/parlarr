@@ -642,7 +642,7 @@ def test_wrangler_is_pinned_to_one_exact_version_everywhere() -> None:
 def test_site_build_has_no_dependency_beyond_the_standard_library() -> None:
     allowed = {
         "argparse", "hashlib", "os", "re", "shutil", "sys", "pathlib", "json",
-        "functools", "html", "urllib", "collections", "typing", "xml",
+        "functools", "html", "urllib", "collections", "typing", "xml", "http",
     }  # fmt: skip
     for name in ("build_site", "check_site", "cf_www_redirect", "indexnow"):
         text = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")
