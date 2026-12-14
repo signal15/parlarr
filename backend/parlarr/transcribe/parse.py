@@ -99,9 +99,9 @@ def _merge_tokens(words: Sequence[Word]) -> list[Word]:
 
 
 def _restore_spaces(text: str, words: Sequence[Word]) -> list[Word]:
-    """OpenAI's top-level words carry neither spaces nor punctuation: give each word the leading
-    space and the trailing punctuation it has in the segment text (the last word takes the rest
-    of the line when only punctuation is left, e.g. a French " ?")."""
+    """Restore spaces and punctuation around OpenAI's bare top-level words from the segment
+    text. Keep opening marks with the following word, including internal spaces like " « bonjour".
+    The last word takes any remaining punctuation, e.g. a French " ?"."""
     out: list[Word] = []
     pos = 0
     for n, word in enumerate(words):
@@ -110,13 +110,20 @@ def _restore_spaces(text: str, words: Sequence[Word]) -> list[Word]:
         if i < 0:
             out.append(word.model_copy(update={"text": " " + bare}))
             continue
+        start = i
+        while start > pos and not text[start - 1].isalnum():
+            start -= 1
+        if start > pos:
+            # The word list skipped some text. Leave its trailing punctuation behind too.
+            while start < i and not text[start].isspace():
+                start += 1
         end = i + len(bare)
         while end < len(text) and not text[end].isspace() and not text[end].isalnum():
             end += 1
         if n == len(words) - 1 and not any(c.isalnum() for c in text[end:]):
             end = len(text)
-        lead = " " if i == 0 or text[i - 1].isspace() else ""
-        out.append(word.model_copy(update={"text": lead + text[i:end].rstrip()}))
+        lead = " " if start == 0 or text[start].isspace() else ""
+        out.append(word.model_copy(update={"text": lead + text[start:end].strip()}))
         pos = end
     return out
 

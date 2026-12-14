@@ -53,6 +53,47 @@ def test_openai_top_level_words_are_assigned_to_segments_by_time() -> None:
     assert first.compression_ratio == 1.12
 
 
+@pytest.mark.parametrize(
+    ("text", "bare", "expected"),
+    [
+        (" ¿Qué pasa? ¡Vamos!", ["Qué", "pasa", "Vamos"], [" ¿Qué", " pasa?", " ¡Vamos!"]),
+        (
+            " Il a dit « bonjour ».",
+            ["Il", "a", "dit", "bonjour"],
+            [" Il", " a", " dit", " « bonjour »."],
+        ),
+        (" *cris* Viens ici !", ["cris", "Viens", "ici"], [" *cris*", " Viens", " ici !"]),
+        (" (rires) Viens.", ["rires", "Viens"], [" (rires)", " Viens."]),
+        (' "Hello," she said.', ["Hello", "she", "said"], [' "Hello,"', " she", " said."]),
+    ],
+)
+def test_top_level_words_keep_opening_punctuation(
+    text: str, bare: list[str], expected: list[str]
+) -> None:
+    data = {
+        "segments": [{"start": 0, "end": len(bare), "text": text}],
+        "words": [{"word": word, "start": i, "end": i + 1} for i, word in enumerate(bare)],
+    }
+    restored = [word for _, _, word in words_of(data)]
+    assert "".join(restored) == text
+    assert restored == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "second"),
+    [("Oui, alors, viens.", " viens."), ("Oui, alors,   « viens ».", " « viens ».")],
+)
+def test_top_level_words_do_not_pick_up_missing_dialogue(text: str, second: str) -> None:
+    data = {
+        "segments": [{"start": 0, "end": 2, "text": text}],
+        "words": [
+            {"word": "Oui", "start": 0, "end": 0.5},
+            {"word": "viens", "start": 1, "end": 2},
+        ],
+    }
+    assert words_of(data) == [(0, 500, " Oui,"), (1000, 2000, second)]
+
+
 def test_nested_and_top_level_forms_give_the_same_word_starts() -> None:
     nested = [s for s, _, _ in words_of(load("nested_words.json"))]
     top = [s for s, _, _ in words_of(load("openai_top_level_words.json"))]

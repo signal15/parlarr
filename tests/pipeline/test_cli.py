@@ -19,6 +19,7 @@ from parlarr.settings import service as settings_service
 from parlarr.settings.registry import load_sections
 from parlarr.settings.sections.translation import TranslationSettings
 from tests.mocks.llm_responder import LlmMockServer
+from tests.mocks.whisper import WhisperMock
 from tests.plugins.pipeline import configure
 from tests.plugins.synth import SynthFactory
 
@@ -80,6 +81,28 @@ def test_cli_generate_writes_learning_file(
     assert set(colours_c) <= set(colours_a)  # each gloss shares its word's colour
     assert first[2].endswith("Hi Margaux, have you seen my bike?")
     assert anthropic_mock.calls_to("POST", "/v1/messages")
+
+
+def test_cli_generate_removes_sound_tags_from_top_level_words(
+    settings: Any,
+    synth_media_factory: SynthFactory,
+    whisper_mock: WhisperMock,
+    whisper_url: str,
+) -> None:
+    settings(transcription={"backend": "remote", "remote": {"base_url": whisper_url}})
+    whisper_mock.responder = lambda call: {
+        "language": "fr",
+        "segments": [{"start": 1, "end": 2, "text": " (rires) Viens."}],
+        "words": [
+            {"word": "rires", "start": 1, "end": 1.4},
+            {"word": "Viens", "start": 1.5, "end": 2},
+        ],
+    }
+    video = synth_media_factory("audio_only").video
+    assert cli.main(["generate", str(video), "--language", "fr", "--source", "whisper"]) == 0
+    (line,) = dialogues(video.with_name(f"{video.stem}.fr.learn.ass"))
+    assert "Viens." in line
+    assert "rires" not in line
 
 
 def test_lesson10_dry_run_prints_estimate(

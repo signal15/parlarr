@@ -329,6 +329,8 @@ Whisper. Choose the backend in Settings → Transcription:
 
 - **Remote** (recommended): any OpenAI-compatible `/v1/audio/transcriptions` server, such as
   whisper.cpp's `whisper-server` on a Mac or a GPU machine, speaches, or the OpenAI API.
+  When the server sends a separate list of words without punctuation, Parlarr uses the transcript
+  text to restore marks such as `¿` and `¡` and to recognise sound tags such as `(rires)`.
 - **Local**: faster-whisper inside the container, on the CPU. Models download on demand into
   `/config/models`. Fine for a few titles; slow for a whole library.
 - **None**: only titles with usable subtitles are processed.
